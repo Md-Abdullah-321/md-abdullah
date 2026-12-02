@@ -2887,6 +2887,170 @@ a.rd-mini:hover {
 }
 
 /* ═══════════════════════════════════════════════════════
+   Cookie consent banner
+   Fixed region: no page overlay, no focus trap. Sits above
+   the sticky mobile CTA at ≤700px.
+   ═══════════════════════════════════════════════════════ */
+
+.rd-cc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+  font-family: var(--rd-sans);
+  font-feature-settings: normal;
+  line-height: 1.55;
+}
+.rd-cc:focus {
+  outline: none;
+}
+.rd-cc-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px;
+  background: var(--rd-ink2);
+  border: 1px solid rgba(61, 220, 132, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  color: #fff;
+}
+.rd-cc-text {
+  min-width: 0;
+}
+.rd-cc-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rd-cc-body {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-cc-policy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
+  color: var(--rd-green);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rd-cc-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rd-cc-actions .rd-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14.5px;
+}
+
+@media (max-width: 700px) {
+  .rd-cc {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    padding: 0 12px;
+  }
+  .rd-cc-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+  .rd-cc-actions .rd-btn {
+    flex: 1;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Branded 404
+   ═══════════════════════════════════════════════════════ */
+
+.rd-404 {
+  min-height: 60vh;
+  padding: 96px 0 104px;
+  display: flex;
+  align-items: center;
+}
+.rd-404 .rd-wrap {
+  width: 100%;
+}
+.rd-404 h1 {
+  margin-top: 12px;
+}
+.rd-404-body {
+  max-width: 620px;
+  margin-top: 18px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+  .rd-404 {
+    min-height: 0;
+    padding: 64px 0 72px;
+  }
+  .rd-404-body {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-404-actions .rd-btn {
+    width: 100%;
+  }
+}
+
+
+/* 404 hero: same green serif italic emphasis as the other page heroes. */
+.rd-404 h1 em {
+  font-family: var(--rd-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--rd-green);
+}
+
+/* Never let the page background show below or around the dark footer
+   (overscroll, short pages, reserved space): pages that use the redesign
+   shell sit on the footer's dark colour. */
+html:has(.rd-theme),
+body:has(.rd-theme) {
+  background-color: #040a07;
+}
+@media (max-width: 700px) {
+  /* The contact column holds the long email address, so it gets its own full
+     row instead of sharing half a row (which broke the address mid-word). */
+  .rd-footer .rd-grid > div:last-child {
+    grid-column: span 2;
+  }
+  .rd-footer .rd-grid {
+    gap: 28px 24px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
    Section 4 — case-study detail (/work/[slug])
    Ported from mockup-pages.css: .dhero (+.tags), .dvid,
    .dhero-pad, .kpis/.kpi, .dbody, .dlayout, .prose/.sec,
@@ -3518,169 +3682,12 @@ a.rd-mini:hover {
   .rd-cs-pnc.rd-cs-r {
     text-align: left;
     align-items: flex-start;
-   Cookie consent banner
-   Fixed region: no page overlay, no focus trap. Sits above
-   the sticky mobile CTA at ≤700px.
-   ═══════════════════════════════════════════════════════ */
-
-.rd-cc {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 16px;
-  z-index: 70;
-  display: flex;
-  justify-content: center;
-  padding: 0 16px;
-  pointer-events: none;
-  font-family: var(--rd-sans);
-  font-feature-settings: normal;
-  line-height: 1.55;
-}
-.rd-cc:focus {
-  outline: none;
-}
-.rd-cc-inner {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 780px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 22px;
-  background: var(--rd-ink2);
-  border: 1px solid rgba(61, 220, 132, 0.35);
-  border-radius: 18px;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
-  color: #fff;
-}
-.rd-cc-text {
-  min-width: 0;
-}
-.rd-cc-title {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.rd-cc-body {
-  margin: 0;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.78);
-}
-.rd-cc-policy {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 2px;
-  color: var(--rd-green);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.rd-cc-actions {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.rd-cc-actions .rd-btn {
-  min-height: 44px;
-  padding: 10px 20px;
-  font-size: 14.5px;
-}
-
-@media (max-width: 700px) {
-  .rd-cc {
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    padding: 0 12px;
-  }
-  .rd-cc-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    padding: 16px;
-  }
-  .rd-cc-actions .rd-btn {
-    flex: 1;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════
-   Branded 404
-   ═══════════════════════════════════════════════════════ */
-
-.rd-404 {
-  min-height: 60vh;
-  padding: 96px 0 104px;
-  display: flex;
-  align-items: center;
-}
-.rd-404 .rd-wrap {
-  width: 100%;
-}
-.rd-404 h1 {
-  margin-top: 12px;
-}
-.rd-404-body {
-  max-width: 620px;
-  margin-top: 18px;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.78);
-}
-.rd-404-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 30px;
-}
-
-@media (max-width: 700px) {
-  .rd-404 {
-    min-height: 0;
-    padding: 64px 0 72px;
-  }
-  .rd-404-body {
-    font-size: 17px;
   }
 }
 
 @media (max-width: 480px) {
   .rd-cs-prose h2 em {
     white-space: normal;
-  }
-  .rd-404-actions .rd-btn {
-    width: 100%;
-  }
-}
-
-
-/* 404 hero: same green serif italic emphasis as the other page heroes. */
-.rd-404 h1 em {
-  font-family: var(--rd-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--rd-green);
-}
-
-/* Never let the page background show below or around the dark footer
-   (overscroll, short pages, reserved space): pages that use the redesign
-   shell sit on the footer's dark colour. */
-html:has(.rd-theme),
-body:has(.rd-theme) {
-  background-color: #040a07;
-}
-@media (max-width: 700px) {
-  /* The contact column holds the long email address, so it gets its own full
-     row instead of sharing half a row (which broke the address mid-word). */
-  .rd-footer .rd-grid > div:last-child {
-    grid-column: span 2;
-  }
-  .rd-footer .rd-grid {
-    gap: 28px 24px;
   }
 }
 
