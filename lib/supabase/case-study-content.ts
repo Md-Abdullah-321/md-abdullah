@@ -32,6 +32,8 @@ export interface CaseStudyPage {
   labelBuiltWith: string;
   labelVideo: string;
   videoLinkLabel: string;
+  labelWebsite: string;
+  websiteLinkLabel: string;
   sideCtaTitle: string;
   sideCtaDefaultText: string;
   sideCtaLabel: string;
@@ -89,6 +91,8 @@ export function resolveCaseStudyPage(
     labelBuiltWith: row?.label_built_with || d.labelBuiltWith,
     labelVideo: row?.label_video || d.labelVideo,
     videoLinkLabel: row?.video_link_label || d.videoLinkLabel,
+    labelWebsite: d.labelWebsite,
+    websiteLinkLabel: d.websiteLinkLabel,
     sideCtaTitle: row?.side_cta_title || d.sideCtaTitle,
     sideCtaDefaultText: row?.side_cta_default_text || d.sideCtaDefaultText,
     sideCtaLabel: row?.side_cta_label || d.sideCtaLabel,
@@ -135,6 +139,7 @@ export interface CaseStudy {
   snapshotCategory: string | null;
   snapshotRole: string | null;
   builtWith: string[];
+  websiteUrl: string | null;
   sideCtaText: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
@@ -166,6 +171,7 @@ interface ProjectRow {
   work_title: string | null;
   work_slot: "featured" | "case" | null;
   work_sort: number | null;
+  work_website_url: string | null;
 }
 
 interface CaseStudyRow {
@@ -271,7 +277,9 @@ export const getCaseStudyBySlug = cache(
 
       const { data: projectData, error: projectError } = await supabase
         .from("projects")
-        .select("id, slug, title, card_title, work_title, work_slot, work_sort")
+        .select(
+          "id, slug, title, card_title, work_title, work_slot, work_sort, work_website_url",
+        )
         .eq("slug", slug)
         .eq("published", true)
         .maybeSingle();
@@ -355,6 +363,7 @@ export const getCaseStudyBySlug = cache(
         snapshotCategory: textOrNull(study.snapshot_category),
         snapshotRole: textOrNull(study.snapshot_role),
         builtWith: textArray(study.built_with),
+        websiteUrl: textOrNull(project.work_website_url),
         sideCtaText: textOrNull(study.side_cta_text),
         seoTitle: textOrNull(study.seo_title),
         seoDescription: textOrNull(study.seo_description),

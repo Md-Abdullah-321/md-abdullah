@@ -88,6 +88,8 @@ export const DEFAULT_CASE_STUDY_PAGE = {
   labelBuiltWith: "Built with",
   labelVideo: "Video",
   videoLinkLabel: "Watch walkthrough",
+  labelWebsite: "Website",
+  websiteLinkLabel: "Visit the client site",
   sideCtaTitle: "Have a similar problem?",
   sideCtaDefaultText:
     "Tell me what's happening. The first 30-minute call is free.",

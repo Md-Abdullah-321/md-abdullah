@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
     ],
   },
   allowedDevOrigins: ["192.168.110.242"],
+  async redirects() {
+    return [
+      // Temporary: the redesigned Contact page will replace the old /contact.
+      { source: "/contact", destination: "/#contact", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

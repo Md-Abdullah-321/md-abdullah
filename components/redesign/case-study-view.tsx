@@ -120,17 +120,20 @@ function Snapshot({
   study,
   page,
   labels,
+  websiteLabel,
 }: {
   study: CaseStudy;
   page: CaseStudyPage;
   labels: ShellLabels;
+  websiteLabel: string | null;
 }) {
   const hasFacts =
     Boolean(study.snapshotClient) ||
     Boolean(study.snapshotCategory) ||
     Boolean(study.snapshotRole) ||
     study.builtWith.length > 0 ||
-    Boolean(study.videoUrl);
+    Boolean(study.videoUrl) ||
+    Boolean(study.websiteUrl);
 
   return (
     <aside className="rd-cs-snap">
@@ -178,6 +181,22 @@ function Snapshot({
                     rel="noopener noreferrer"
                   >
                     {page.videoLinkLabel} <span aria-hidden="true">↗</span>
+                    <span className="rd-sr"> {labels.newTab}</span>
+                  </a>
+                </dd>
+              </div>
+            )}
+            {study.websiteUrl && (
+              <div>
+                <dt>{page.labelWebsite}</dt>
+                <dd>
+                  <a
+                    href={study.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {websiteLabel || page.websiteLinkLabel}{" "}
+                    <span aria-hidden="true">↗</span>
                     <span className="rd-sr"> {labels.newTab}</span>
                   </a>
                 </dd>
@@ -289,7 +308,12 @@ export function CaseStudyView({
               <CaseStudyProse sections={study.sections} labels={labels} />
             </article>
 
-            <Snapshot study={study} page={page} labels={labels} />
+            <Snapshot
+              study={study}
+              page={page}
+              labels={labels}
+              websiteLabel={workPage?.website_label ?? null}
+            />
           </div>
         </div>
       </section>

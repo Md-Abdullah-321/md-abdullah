@@ -3061,6 +3061,11 @@ html:has(.rd-theme),
 body:has(.rd-theme) {
   background-color: #040a07;
 }
+/* While the consent banner is open it covers the bottom of the footer; reserve
+   its measured height so the contact links and legal row stay reachable. */
+html.rd-cc-open .rd-footer {
+  padding-bottom: calc(var(--rd-cc-h, 0px) + 16px);
+}
 @media (max-width: 700px) {
   /* The contact column holds the long email address, so it gets its own full
      row instead of sharing half a row (which broke the address mid-word). */
@@ -3395,6 +3400,7 @@ body:has(.rd-theme) {
   text-transform: uppercase;
   margin-bottom: 16px;
   font-weight: 600;
+  line-height: 1.08;
 }
 .rd-cs-bacard.rd-cs-b h3 {
   color: #8a3b22;
@@ -3518,6 +3524,7 @@ body:has(.rd-theme) {
   color: var(--rd-green-d);
   margin-bottom: 16px;
   font-weight: 600;
+  line-height: 1.08;
 }
 .rd-cs-snapc dl {
   display: grid;

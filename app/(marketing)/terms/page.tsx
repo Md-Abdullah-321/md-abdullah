@@ -18,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const image =
     page.og_image_url || shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
   const imageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
+  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
 
   return {
     title: page.seo_title ? { absolute: title } : title,
@@ -27,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: `/${SLUG}`,
+      type: "website",
+      siteName,
       images: [{ url: image, alt: imageAlt, width: 1200, height: 630 }],
     },
     twitter: {
