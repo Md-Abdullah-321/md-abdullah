@@ -15,6 +15,12 @@ export const DEFAULT_PLAY_LABEL = "Play video";
 export const DEFAULT_STATS_ARIA_LABEL = "Track record";
 export const DEFAULT_STICKY_SHOW_AFTER_PX = 700;
 
+/** Breadcrumb root label when `legal_pages.breadcrumb_home_label` is empty. */
+export const DEFAULT_BREADCRUMB_HOME_LABEL = "Home";
+
+/** Label before the formatted date on the legal pages (not stored in the DB). */
+export const DEFAULT_LAST_UPDATED_LABEL = "Last updated:";
+
 /** Root metadata falls back to this when the `site_shell` SEO fields are empty. */
 export const DEFAULT_SEO = {
   siteName: "Md Abdullah",
