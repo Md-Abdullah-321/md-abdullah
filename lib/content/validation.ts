@@ -74,3 +74,8 @@ export function isValidOptionalYouTube(
   const v = (value ?? "").trim();
   return v === "" || isYouTubeUrl(v);
 }
+
+/** Six-digit hex colour, e.g. "#06100c". */
+export function isHexColor(value: string): boolean {
+  return /^#[0-9a-fA-F]{6}$/.test(value.trim());
+}

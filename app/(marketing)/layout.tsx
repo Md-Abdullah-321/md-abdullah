@@ -9,13 +9,16 @@ import { StickyCta } from "@/components/redesign/sticky-cta";
 import { ConsentGate } from "@/components/redesign/consent-gate";
 import { FirstPartyBeacon } from "@/components/analytics/first-party-beacon";
 import { getSiteShell } from "@/lib/supabase/site-content";
+import { getThemeColor } from "@/lib/supabase/settings";
 import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
 
 /** Dark browser chrome / overscroll tint, matching the manifest and footer. */
-export const viewport: Viewport = {
-  themeColor: "#06100c",
-};
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    themeColor: await getThemeColor(),
+  };
+}
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
   const shell = await getSiteShell();

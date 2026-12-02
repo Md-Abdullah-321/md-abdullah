@@ -20,13 +20,18 @@ export function LegalPageView({
   page,
   breadcrumbLabel,
   breadcrumbHomeLabel,
+  lastUpdatedLabel,
 }: {
   page: LegalPage;
   breadcrumbLabel?: string | null;
   /** Shell-level "Home" crumb; page-level field wins when present. */
   breadcrumbHomeLabel?: string | null;
+  /** Shell-level label before the date; falls back to the typed default. */
+  lastUpdatedLabel?: string | null;
 }) {
   const updated = formatMonthYear(page.last_updated);
+  const updatedLabel =
+    lastUpdatedLabel?.trim() || DEFAULT_LAST_UPDATED_LABEL;
   const governingHeading = page.governing_law_heading?.trim() ?? "";
   const governingBody = page.governing_law_body?.trim() ?? "";
   const showGoverningLaw = Boolean(governingHeading && governingBody);
@@ -44,7 +49,7 @@ export function LegalPageView({
           <h1>{page.title}</h1>
           {updated && (
             <p className="rd-updated">
-              {DEFAULT_LAST_UPDATED_LABEL} {updated}
+              {updatedLabel} {updated}
             </p>
           )}
         </div>

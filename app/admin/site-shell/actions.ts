@@ -17,6 +17,7 @@ import {
 import {
   DEFAULT_BREADCRUMB_ARIA_LABEL,
   DEFAULT_BREADCRUMB_HOME_LABEL,
+  DEFAULT_LAST_UPDATED_LABEL,
   DEFAULT_SHELL_LABELS,
 } from "@/lib/content/defaults";
 
@@ -158,6 +159,9 @@ export async function saveSiteShell(
       label_breadcrumb_home:
         field(formData, "label_breadcrumb_home") ||
         DEFAULT_BREADCRUMB_HOME_LABEL,
+      label_last_updated:
+        field(formData, "label_last_updated") ||
+        DEFAULT_LAST_UPDATED_LABEL,
     });
   } catch (e) {
     console.error("[Admin] Save site shell error:", e);

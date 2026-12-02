@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { updateSiteSettings } from "@/lib/supabase/settings";
+import { isHexColor } from "@/lib/content/validation";
 import { parseVideoUrl } from "@/lib/videos/providers";
 
 interface ActionResult {
@@ -32,6 +33,7 @@ export async function saveSettings(
   const hero_video_url = (formData.get("hero_video_url") as string)?.trim() || null;
   const site_title = (formData.get("site_title") as string)?.trim() ?? "";
   const site_description = (formData.get("site_description") as string)?.trim() ?? "";
+  const theme_color = (formData.get("theme_color") as string)?.trim() ?? "";
 
   // Validation
   if (!name) return { success: false, error: "Name is required." };
@@ -39,6 +41,13 @@ export async function saveSettings(
   if (name.length > 100) return { success: false, error: "Name must be under 100 characters." };
   if (public_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(public_email)) {
     return { success: false, error: "Invalid email format." };
+  }
+  if (!isHexColor(theme_color)) {
+    return {
+      success: false,
+      error:
+        "Invalid theme colour. Use a six-digit hex value like #06100c.",
+    };
   }
 
   // Validate URLs
@@ -77,6 +86,7 @@ export async function saveSettings(
       hero_video_url,
       site_title,
       site_description,
+      theme_color,
     });
   } catch (e) {
     console.error("[Admin] Save settings error:", e);

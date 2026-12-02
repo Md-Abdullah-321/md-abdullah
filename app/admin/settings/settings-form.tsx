@@ -1,14 +1,50 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { SiteSettings } from "@/lib/supabase/settings";
+import { DEFAULT_THEME_COLOR } from "@/lib/content/defaults";
+import { isHexColor } from "@/lib/content/validation";
 import { saveSettings } from "./action";
 
 const initialResult = { success: false, error: undefined as string | undefined };
 
 const inputClass =
   "mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function ThemeColorField({ defaultValue }: { defaultValue: string }) {
+  const [value, setValue] = useState(defaultValue);
+  const valid = isHexColor(value);
+
+  return (
+    <div>
+      <label htmlFor="theme_color" className="block text-sm font-medium">
+        Browser/app theme colour
+      </label>
+      <div className="mt-1.5 flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="h-9 w-9 shrink-0 rounded-md border border-border"
+          style={{ backgroundColor: valid ? value.trim() : "transparent" }}
+        />
+        <input
+          type="text"
+          id="theme_color"
+          name="theme_color"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={DEFAULT_THEME_COLOR}
+          spellCheck={false}
+          className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Used for the manifest, browser chrome and PWA splash screen. Six-digit
+        hex, e.g. {DEFAULT_THEME_COLOR}.
+      </p>
+    </div>
+  );
+}
 
 interface TestimonialOption {
   id: string;
@@ -245,6 +281,7 @@ export function SettingsForm({
           />
           <p className="mt-1 text-xs text-muted-foreground">Used in browser tabs and search results.</p>
         </div>
+        <ThemeColorField defaultValue={settings.theme_color ?? DEFAULT_THEME_COLOR} />
         <div>
           <label htmlFor="site_description" className="block text-sm font-medium">Site Description</label>
           <textarea

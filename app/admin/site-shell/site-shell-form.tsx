@@ -104,6 +104,7 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
           <TextField label="Stars announcement" name="label_stars" defaultValue={shell.label_stars} hint="Use {n} for the rating, e.g. “{n} out of 5 stars”." />
           <TextField label="Breadcrumb aria-label" name="label_breadcrumb" defaultValue={shell.label_breadcrumb} hint="Screen-reader name for the page breadcrumb (e.g. “Breadcrumb”)." />
           <TextField label="Breadcrumb “Home” label" name="label_breadcrumb_home" defaultValue={shell.label_breadcrumb_home} hint="The first crumb link. Pages with their own breadcrumb home label override this. Defaults to “Home”." />
+          <TextField label="Legal: “Last updated” label" name="label_last_updated" defaultValue={shell.label_last_updated} hint="Shown before the date on /privacy and /terms. Defaults to “Last updated:”." />
         </div>
       </fieldset>
 

@@ -68,6 +68,7 @@ export interface SiteShell {
   label_stars: string;
   label_breadcrumb: string | null;
   label_breadcrumb_home: string | null;
+  label_last_updated: string | null;
   person_job_title: string | null;
   person_knows_about: string[];
   person_area_served: string[];

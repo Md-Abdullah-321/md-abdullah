@@ -5,7 +5,11 @@
  * Public reads are cached; admin updates trigger revalidation.
  */
 
+import { cache } from "react";
 import { createClient } from "./server";
+import { createPublicClient } from "./public";
+import { DEFAULT_THEME_COLOR } from "@/lib/content/defaults";
+import { isHexColor } from "@/lib/content/validation";
 
 export interface SiteSettings {
   id: string;
@@ -29,6 +33,8 @@ export interface SiteSettings {
   hero_video_url: string | null;
   site_title: string;
   site_description: string;
+  /** PWA / browser chrome colour (six-digit hex, e.g. "#06100c"). */
+  theme_color: string | null;
   updated_at: string;
 }
 
@@ -54,6 +60,7 @@ const DEFAULTS: SiteSettings = {
   site_title: "Md Abdullah | Automation & Integration Engineer",
   site_description:
     "I help businesses connect their tools, automate repetitive work, and remove manual handoffs.",
+  theme_color: DEFAULT_THEME_COLOR,
   updated_at: "",
 };
 
@@ -76,6 +83,29 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return DEFAULTS;
   }
 }
+
+/**
+ * PWA / browser chrome colour from `site_settings`, read with the cookie-free
+ * public client so `manifest.ts` and the marketing viewport stay static.
+ * Falls back to the typed default when the row is missing or the value is not
+ * a valid six-digit hex colour.
+ */
+export const getThemeColor = cache(async (): Promise<string> => {
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("theme_color")
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return DEFAULT_THEME_COLOR;
+    const value = (data as { theme_color: string | null }).theme_color?.trim();
+    return value && isHexColor(value) ? value : DEFAULT_THEME_COLOR;
+  } catch {
+    return DEFAULT_THEME_COLOR;
+  }
+});
 
 /**
  * Update site settings (admin only).

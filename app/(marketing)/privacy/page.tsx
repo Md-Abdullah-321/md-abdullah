@@ -50,6 +50,7 @@ export default async function PrivacyPage() {
       page={page}
       breadcrumbLabel={shell?.label_breadcrumb}
       breadcrumbHomeLabel={shell?.label_breadcrumb_home}
+      lastUpdatedLabel={shell?.label_last_updated}
     />
   );
 }

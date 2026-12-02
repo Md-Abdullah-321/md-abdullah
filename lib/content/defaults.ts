@@ -44,8 +44,11 @@ export const DEFAULT_NOT_FOUND = {
   secondaryHref: "/work",
 };
 
-/** Label before the formatted date on the legal pages (not stored in the DB). */
+/** Label before the formatted date on the legal pages; fallback for `site_shell.label_last_updated`. */
 export const DEFAULT_LAST_UPDATED_LABEL = "Last updated:";
+
+/** PWA / browser chrome colour; fallback for `site_settings.theme_color`. */
+export const DEFAULT_THEME_COLOR = "#06100c";
 
 /** Root metadata falls back to this when the `site_shell` SEO fields are empty. */
 export const DEFAULT_SEO = {
