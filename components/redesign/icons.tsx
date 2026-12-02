@@ -39,6 +39,12 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   code: <path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14" />,
+  document: (
+    <>
+      <path d="M5 4h14v16H5z" />
+      <path d="M9 9h6M9 13h6" />
+    </>
+  ),
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />

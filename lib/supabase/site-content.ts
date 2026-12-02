@@ -372,6 +372,7 @@ export type HomeServiceIcon =
   | "crm"
   | "connect"
   | "code"
+  | "document"
   | "mail";
 
 export type HomeContactIcon =

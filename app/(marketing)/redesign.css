@@ -1510,6 +1510,7 @@ a.rd-mini:hover {
 }
 .rd-rv.rd-cta-card h3 {
   font-size: 24px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -1872,6 +1873,7 @@ a.rd-mini:hover {
 }
 .rd-form h3 {
   font-size: 25px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.08;
   margin-bottom: 6px;

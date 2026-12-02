@@ -61,6 +61,7 @@ export const SERVICE_ICON_OPTIONS: SelectOption[] = [
   { value: "crm", label: "CRM — pipeline & records" },
   { value: "connect", label: "Connect — integrations" },
   { value: "code", label: "Code — custom build" },
+  { value: "document", label: "Document — SMS & email set-up" },
   { value: "mail", label: "Mail — email & SMS set-up" },
 ];
 
