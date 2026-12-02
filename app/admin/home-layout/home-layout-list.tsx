@@ -1,0 +1,182 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { HomeLayoutRow } from "@/lib/supabase/site-content";
+import {
+  moveHomeSection,
+  resetHomeSections,
+  toggleHomeSectionVisible,
+} from "./actions";
+
+/** Where each home section's content is edited from /admin. */
+const EDIT_HREF: Record<string, string> = {
+  hero: "/admin/home-hero#hero",
+  trust: "/admin/home-hero",
+  problems: "/admin/home-sections#problems",
+  demos: "/admin/home-sections#demos",
+  services: "/admin/home-sections#services",
+  case_studies: "/admin/projects",
+  reviews: "/admin/testimonials",
+  process: "/admin/home-sections#process",
+  faq: "/admin/home-sections#faq",
+  about: "/admin/home-sections#about",
+  contact: "/admin/home-sections#contact",
+};
+
+const ANCHOR_KEYS = [
+  "problems",
+  "demos",
+  "services",
+  "work",
+  "reviews",
+  "process",
+  "faq",
+  "about",
+  "contact",
+];
+
+export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
+  const [isPending, startTransition] = useTransition();
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  function move(key: string, direction: "up" | "down") {
+    startTransition(async () => {
+      await moveHomeSection(key, direction);
+    });
+  }
+
+  function toggle(row: HomeLayoutRow) {
+    startTransition(async () => {
+      await toggleHomeSectionVisible(row.key, !row.visible);
+    });
+  }
+
+  function reset() {
+    setConfirmReset(false);
+    startTransition(async () => {
+      await resetHomeSections();
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Rows render top to bottom in this order. Hidden sections are skipped on
+          the homepage.
+        </p>
+        {confirmReset ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={reset}
+              disabled={isPending}
+              className="rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-white hover:bg-destructive/90 disabled:opacity-60"
+            >
+              Confirm reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            disabled={isPending || rows.length === 0}
+            className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:opacity-60"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Reset to default order
+          </button>
+        )}
+      </div>
+
+      <div
+        className={cn(
+          "divide-y divide-border rounded-lg border border-border",
+          isPending && "opacity-60",
+        )}
+      >
+        {rows.map((row, index) => {
+          const isFirst = index === 0;
+          const isLast = index === rows.length - 1;
+          const editHref = EDIT_HREF[row.key];
+
+          return (
+            <div
+              key={row.key}
+              className="flex flex-wrap items-center gap-3 px-3 py-2.5"
+            >
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => move(row.key, "up")}
+                  disabled={isPending || isFirst}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                  aria-label={`Move ${row.label} up`}
+                >
+                  <ChevronUp className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(row.key, "down")}
+                  disabled={isPending || isLast}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                  aria-label={`Move ${row.label} down`}
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{row.label}</p>
+                {ANCHOR_KEYS.includes(row.key) && (
+                  <p className="text-xs text-muted-foreground">
+                    Anchor #{row.key === "case_studies" ? "work" : row.key}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => toggle(row)}
+                disabled={isPending}
+                aria-pressed={row.visible}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium disabled:opacity-60",
+                  row.visible
+                    ? "bg-success/10 text-success"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                {row.visible ? (
+                  <Eye className="h-3.5 w-3.5" />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5" />
+                )}
+                {row.visible ? "Visible" : "Hidden"}
+              </button>
+
+              {editHref && (
+                <Link
+                  href={editHref}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Edit content
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

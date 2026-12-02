@@ -1,6 +1,7 @@
 import type { SiteSettings } from "@/lib/supabase/settings";
+import type { SiteShell } from "@/lib/supabase/site-content";
 import { SITE_URL } from "@/lib/constants";
-import { DEFAULT_SEO } from "@/lib/content/defaults";
+import { DEFAULT_PERSON_JSONLD, DEFAULT_SEO } from "@/lib/content/defaults";
 import { stripInlineMarkdown } from "@/components/ui/rich-text";
 
 /** Plain text for structured data: strips inline copy markup and stars. */
@@ -8,13 +9,21 @@ function toPlainText(value: string): string {
   return stripInlineMarkdown(value).replace(/★+/g, "").trim();
 }
 
+/** Non-empty string array, or the typed fallback when the DB list is empty. */
+function textList(value: string[] | null | undefined, fallback: string[]): string[] {
+  const cleaned = (value ?? []).map((item) => item.trim()).filter(Boolean);
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
 /**
  * Generate Person JSON-LD structured data.
  * Used on the About page. `jobTitle` can be overridden with the page's own
  * editable role so the structured data matches the visible positioning.
+ * Resolution: About tag role → `site_shell.person_job_title` → typed default.
  */
 export function generatePersonJsonLd(
   settings: SiteSettings,
+  shell: SiteShell | null | undefined,
   options?: { jobTitle?: string | null },
 ) {
   const sameAs: string[] = [];
@@ -25,24 +34,21 @@ export function generatePersonJsonLd(
   if (settings.link_twitter) sameAs.push(settings.link_twitter);
   if (settings.link_fiverr) sameAs.push(settings.link_fiverr);
 
-  const jobTitle = options?.jobTitle?.trim();
+  const jobTitle =
+    options?.jobTitle?.trim() ||
+    (shell?.person_job_title ?? "").trim() ||
+    DEFAULT_PERSON_JSONLD.jobTitle;
 
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: settings.name || "Md Abdullah",
-    jobTitle: jobTitle || "GoHighLevel Automation & Integration Engineer",
+    jobTitle,
     url: SITE_URL,
     image: settings.profile_image_url || `${SITE_URL}/icon-512.png`,
     ...(settings.public_email && { email: settings.public_email }),
-    knowsAbout: [
-      "GoHighLevel",
-      "Business process automation",
-      "CRM integrations",
-      "n8n",
-      "AI voice agents",
-    ],
-    areaServed: ["US", "GB", "AU"],
+    knowsAbout: textList(shell?.person_knows_about, DEFAULT_PERSON_JSONLD.knowsAbout),
+    areaServed: textList(shell?.person_area_served, DEFAULT_PERSON_JSONLD.areaServed),
     ...(sameAs.length > 0 && { sameAs }),
   };
 }
@@ -73,6 +79,7 @@ export function generateProjectJsonLd(input: {
   description: string;
   authorName: string;
   authorUrl: string;
+  about?: string | null;
 }) {
   return {
     "@context": "https://schema.org",
@@ -85,7 +92,7 @@ export function generateProjectJsonLd(input: {
       name: input.authorName,
       url: input.authorUrl,
     },
-    about: "Business process automation",
+    about: input.about?.trim() || DEFAULT_PERSON_JSONLD.projectAbout,
     inLanguage: "en",
   };
 }

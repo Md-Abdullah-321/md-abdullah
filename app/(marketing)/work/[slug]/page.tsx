@@ -19,6 +19,7 @@ import {
   generateProjectJsonLd,
   JsonLd,
 } from "@/lib/seo/structured-data";
+import { getSiteSettings } from "@/lib/supabase/settings";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
 import { SITE_URL } from "@/lib/constants";
 
@@ -81,12 +82,13 @@ export async function generateMetadata(
 export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
   const { slug } = await props.params;
 
-  const [study, page, neighbors, shell, workPage] = await Promise.all([
+  const [study, page, neighbors, shell, workPage, settings] = await Promise.all([
     getCaseStudyBySlug(slug),
     getCaseStudyPage(),
     getCaseStudyNeighbors(slug),
     getSiteShell(),
     getWorkPage(),
+    getSiteSettings(),
   ]);
 
   if (!study) notFound();
@@ -103,8 +105,9 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           title: study.projectTitle,
           slug: study.slug,
           description,
-          authorName: "Md Abdullah",
+          authorName: settings.name || "Md Abdullah",
           authorUrl: SITE_URL,
+          about: shell?.project_jsonld_about,
         })}
       />
       <JsonLd

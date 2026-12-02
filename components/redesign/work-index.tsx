@@ -295,15 +295,15 @@ function Hero({
 }: {
   page: WorkPage;
   stats: WorkStat[];
-  breadcrumbLabel: string;
+  breadcrumbLabel: { home: string; aria: string };
 }) {
   return (
     <section className="rd-wk-phero rd-dark">
       <div className="rd-wrap">
         <PageCrumb
-          homeLabel={page.breadcrumb_home_label}
+          homeLabel={page.breadcrumb_home_label || breadcrumbLabel.home}
           currentLabel={page.breadcrumb_label ?? ""}
-          ariaLabel={breadcrumbLabel}
+          ariaLabel={breadcrumbLabel.aria}
         />
         {page.eyebrow && <span className="rd-eyebrow">{page.eyebrow}</span>}
         {page.heading && <h1>{renderInline(page.heading)}</h1>}
@@ -400,7 +400,14 @@ export function WorkIndexView({
 
   return (
     <>
-      <Hero page={page} stats={stats} breadcrumbLabel={labels.breadcrumb} />
+      <Hero
+        page={page}
+        stats={stats}
+        breadcrumbLabel={{
+          home: labels.breadcrumbHome,
+          aria: labels.breadcrumb,
+        }}
+      />
 
       {hasCases && (
         <section className="rd-wk-work rd-dark">

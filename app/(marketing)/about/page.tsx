@@ -9,11 +9,7 @@ import {
   generatePersonJsonLd,
   JsonLd,
 } from "@/lib/seo/structured-data";
-import {
-  DEFAULT_ABOUT_PAGE,
-  DEFAULT_BREADCRUMB_HOME_LABEL,
-  DEFAULT_SEO,
-} from "@/lib/content/defaults";
+import { DEFAULT_ABOUT_PAGE, DEFAULT_SEO } from "@/lib/content/defaults";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, shell] = await Promise.all([getAboutPage(), getSiteShell()]);
@@ -65,10 +61,10 @@ export default async function AboutPage() {
 
   return (
     <>
-      <JsonLd data={generatePersonJsonLd(settings, { jobTitle })} />
+      <JsonLd data={generatePersonJsonLd(settings, shell, { jobTitle })} />
       <JsonLd
         data={generateBreadcrumbJsonLd([
-          { name: DEFAULT_BREADCRUMB_HOME_LABEL, url: "/" },
+          { name: labels.breadcrumbHome, url: "/" },
           { name: crumbLabel, url: "/about" },
         ])}
       />

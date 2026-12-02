@@ -8,7 +8,8 @@
 
 import { cache } from "react";
 import { createPublicClient } from "./public";
-import { DEFAULT_CASE_STUDY_PAGE } from "@/lib/content/defaults";
+import { getSiteShell } from "./site-content";
+import { DEFAULT_BREADCRUMB_HOME_LABEL, DEFAULT_CASE_STUDY_PAGE } from "@/lib/content/defaults";
 import {
   CASE_STUDY_BLOCK_KINDS,
   normalizeBlockContent,
@@ -75,11 +76,13 @@ interface CaseStudyPageRow {
 
 export function resolveCaseStudyPage(
   row: CaseStudyPageRow | null | undefined,
+  fallbackHomeLabel?: string | null,
 ): CaseStudyPage {
   const d = DEFAULT_CASE_STUDY_PAGE;
   return {
     caseLabel: row?.case_label || d.caseLabel,
-    crumbHomeLabel: row?.crumb_home_label || d.crumbHomeLabel,
+    crumbHomeLabel:
+      row?.crumb_home_label || fallbackHomeLabel?.trim() || d.crumbHomeLabel,
     crumbWorkLabel: row?.crumb_work_label || d.crumbWorkLabel,
     crumbWorkHref: row?.crumb_work_href || d.crumbWorkHref,
     videoKicker: row?.video_kicker || d.videoKicker,
@@ -255,6 +258,9 @@ function isBlockKind(value: string): value is CaseStudyBlockKind {
 /* ─── Public getters (cached, never throw) ────────────── */
 
 export const getCaseStudyPage = cache(async (): Promise<CaseStudyPage> => {
+  const shell = await getSiteShell();
+  const homeLabel =
+    shell?.label_breadcrumb_home || DEFAULT_BREADCRUMB_HOME_LABEL;
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -263,10 +269,10 @@ export const getCaseStudyPage = cache(async (): Promise<CaseStudyPage> => {
       .limit(1)
       .maybeSingle();
 
-    if (error || !data) return resolveCaseStudyPage(null);
-    return resolveCaseStudyPage(data as CaseStudyPageRow);
+    if (error || !data) return resolveCaseStudyPage(null, homeLabel);
+    return resolveCaseStudyPage(data as CaseStudyPageRow, homeLabel);
   } catch {
-    return resolveCaseStudyPage(null);
+    return resolveCaseStudyPage(null, homeLabel);
   }
 });
 

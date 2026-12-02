@@ -19,9 +19,12 @@ function formatMonthYear(value: string): string | null {
 export function LegalPageView({
   page,
   breadcrumbLabel,
+  breadcrumbHomeLabel,
 }: {
   page: LegalPage;
   breadcrumbLabel?: string | null;
+  /** Shell-level "Home" crumb; page-level field wins when present. */
+  breadcrumbHomeLabel?: string | null;
 }) {
   const updated = formatMonthYear(page.last_updated);
   const governingHeading = page.governing_law_heading?.trim() ?? "";
@@ -33,7 +36,7 @@ export function LegalPageView({
       <section className="rd-lhero rd-dark">
         <div className="rd-wrap">
           <PageCrumb
-            homeLabel={page.breadcrumb_home_label}
+            homeLabel={page.breadcrumb_home_label || breadcrumbHomeLabel}
             currentLabel={page.title}
             ariaLabel={breadcrumbLabel}
           />

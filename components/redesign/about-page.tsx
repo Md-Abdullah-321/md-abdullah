@@ -7,7 +7,6 @@ import type {
   AboutPage,
 } from "@/lib/supabase/about-content";
 import type { ShellLabels } from "@/lib/supabase/site-content";
-import { DEFAULT_BREADCRUMB_HOME_LABEL } from "@/lib/content/defaults";
 import { PageCrumb } from "./page-crumb";
 import { SectionHead } from "./section-head";
 import { HeroVideo } from "./hero-video";
@@ -92,7 +91,7 @@ function Hero({
         <div className="rd-ab-ahero">
           <div>
             <PageCrumb
-              homeLabel={DEFAULT_BREADCRUMB_HOME_LABEL}
+              homeLabel={labels.breadcrumbHome}
               currentLabel={page.breadcrumb_label ?? ""}
               ariaLabel={labels.breadcrumb}
             />
@@ -135,8 +134,8 @@ function Hero({
               <Image
                 src={page.portrait_url}
                 alt={page.portrait_alt ?? ""}
-                width={460}
-                height={575}
+                width={page.portrait_width}
+                height={page.portrait_height}
                 priority
                 sizes="(max-width: 1020px) 90vw, 460px"
               />
