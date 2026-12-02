@@ -922,3 +922,79 @@ export async function reorderHomeRows(
   const failed = results.find((result) => result.error);
   if (failed?.error) throw failed.error;
 }
+
+/* ─── Legal pages (/privacy, /terms) ──────────────────── */
+
+export type LegalSlug = "privacy" | "terms";
+
+export interface LegalPage {
+  id: string;
+  slug: LegalSlug;
+  title: string;
+  eyebrow: string | null;
+  last_updated: string;
+  body: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  breadcrumb_home_label: string | null;
+  cta_eyebrow: string | null;
+  cta_heading: string | null;
+  cta_lead: string | null;
+  cta_primary_label: string | null;
+  cta_primary_href: string | null;
+  cta_secondary_label: string | null;
+  cta_secondary_href: string | null;
+  cta_secondary_new_tab: boolean;
+  published: boolean;
+  updated_at: string;
+}
+
+export const LEGAL_SLUGS: LegalSlug[] = ["privacy", "terms"];
+
+/** Published legal page, cached per request. Null on error or missing row. */
+export const getLegalPage = cache(
+  async (slug: LegalSlug): Promise<LegalPage | null> => {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("legal_pages")
+        .select("*")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as LegalPage;
+    } catch {
+      return null;
+    }
+  },
+);
+
+/** Every legal page (published or not) for the admin editor. Throws on error. */
+export async function getLegalPagesAdmin(): Promise<LegalPage[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("legal_pages")
+    .select("*")
+    .order("slug", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as LegalPage[];
+}
+
+/** Update one seeded legal page. The slug is fixed and used as a guard. */
+export async function updateLegalPage(
+  id: string,
+  slug: LegalSlug,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("legal_pages")
+    .update(values)
+    .eq("id", id)
+    .eq("slug", slug);
+
+  if (error) throw error;
+}

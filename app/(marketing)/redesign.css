@@ -2127,3 +2127,127 @@ a.rd-mini:hover {
     transform: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════
+   Section 3 — legal pages (/privacy, /terms)
+   Ported from mockup-pages.css: .crumb, .lhero, .legal, .cta-band.
+   `.rd-btn`, `.rd-eyebrow`, `.rd-dark`, `.rd-lead` and `.rd-wrap`
+   already exist above; only the page-specific rules live here.
+   ═══════════════════════════════════════════════════════ */
+
+.rd-crumb {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 22px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rd-crumb a {
+  color: var(--rd-green);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.rd-lhero {
+  background: var(--rd-ink);
+  color: #fff;
+  padding: 52px 0 56px;
+  font-family: var(--rd-sans);
+}
+.rd-lhero h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  max-width: 900px;
+  margin-top: 12px;
+}
+.rd-lhero .rd-updated {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15.5px;
+  margin-top: 10px;
+}
+
+.rd-legal {
+  max-width: 720px;
+  padding: 72px 0 40px;
+}
+.rd-legal h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  margin: 36px 0 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.rd-legal p,
+.rd-legal li {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: #33423b;
+}
+.rd-legal p {
+  margin-bottom: 14px;
+}
+.rd-legal ul {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.rd-legal a {
+  color: var(--rd-green-d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rd-cta-band {
+  background:
+    radial-gradient(
+      900px 500px at 15% 100%,
+      rgba(61, 220, 132, 0.26),
+      transparent 60%
+    ),
+    var(--rd-ink);
+  color: #fff;
+  padding: 96px 0;
+  font-family: var(--rd-sans);
+}
+.rd-cta-band .rd-row2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.rd-cta-band .rd-h2 {
+  font-size: clamp(34px, 4.6vw, 58px);
+  margin: 12px 0 10px;
+}
+.rd-cta-band .rd-btns {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .rd-lhero {
+    padding: 40px 0 44px;
+  }
+  .rd-legal {
+    padding: 48px 0 24px;
+  }
+  .rd-cta-band {
+    padding: 70px 0;
+  }
+  .rd-cta-band .rd-btns .rd-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
