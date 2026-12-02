@@ -15,6 +15,7 @@ import {
   Home,
   LayoutList,
   FileText,
+  BookOpen,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,7 @@ const navGroups: NavGroup[] = [
       { label: "Home hero", href: "/admin/home-hero", icon: <Home className="h-4 w-4" /> },
       { label: "Landing sections", href: "/admin/home-sections", icon: <LayoutList className="h-4 w-4" /> },
       { label: "Work page", href: "/admin/work-page", icon: <Briefcase className="h-4 w-4" /> },
+      { label: "Case studies", href: "/admin/case-studies", icon: <BookOpen className="h-4 w-4" /> },
       { label: "Legal pages", href: "/admin/legal-pages", icon: <FileText className="h-4 w-4" /> },
     ],
   },

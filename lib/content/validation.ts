@@ -34,3 +34,43 @@ export function isValidOptionalImage(value: string | null | undefined): boolean 
   const v = (value ?? "").trim();
   return v === "" || isValidImageRef(v);
 }
+
+/**
+ * YouTube watch, short or embed URL. Mirrors the public renderer's
+ * `toEmbedUrl` parsing so any URL the page can play is accepted here.
+ */
+export function isYouTubeUrl(value: string): boolean {
+  const v = value.trim();
+  if (!v) return false;
+  try {
+    const url = new URL(v);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    const host = url.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") {
+      return url.pathname.split("/").filter(Boolean).length > 0;
+    }
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      const parts = url.pathname.split("/").filter(Boolean);
+      return (
+        Boolean(url.searchParams.get("v")) ||
+        parts[0] === "embed" ||
+        parts[0] === "shorts"
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Optional YouTube URL — empty is allowed, otherwise must be a YouTube link. */
+export function isValidOptionalYouTube(
+  value: string | null | undefined,
+): boolean {
+  const v = (value ?? "").trim();
+  return v === "" || isYouTubeUrl(v);
+}

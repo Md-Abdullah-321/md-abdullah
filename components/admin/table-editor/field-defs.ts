@@ -13,12 +13,14 @@
 import {
   isValidOptionalHref,
   isValidOptionalImage,
+  isValidOptionalYouTube,
 } from "@/lib/content/validation";
 
 export type FieldType =
   | "text"
   | "textarea"
   | "url"
+  | "youtube"
   | "select"
   | "boolean"
   | "number"
@@ -45,6 +47,8 @@ export interface FieldDef {
   hint?: string;
   /** Show the inline copy convention hint (`*italic*`, `**bold**`). */
   inlineCopy?: boolean;
+  /** Show a live "n / limit characters" counter under the control. */
+  counter?: number;
   /** Only for `select`. */
   options?: SelectOption[];
   /** Only for `select`: label used for the empty option. */
@@ -211,6 +215,15 @@ export function parseFieldValue(
         error: field.image
           ? `${field.label} must be an /images/... path or an https:// URL.`
           : `${field.label} must be a /path, #anchor, mailto:, http:// or https:// link.`,
+      };
+    }
+  }
+
+  if (field.type === "youtube" && text !== "") {
+    if (!isValidOptionalYouTube(text)) {
+      return {
+        value: null,
+        error: `${field.label} must be a YouTube watch, share or embed URL.`,
       };
     }
   }

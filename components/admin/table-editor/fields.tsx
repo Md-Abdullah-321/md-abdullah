@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { FieldDef } from "./field-defs";
 import {
   arrayToLines,
@@ -5,6 +8,38 @@ import {
 } from "./field-defs";
 import { inputClass } from "@/components/admin/form-fields";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+
+/** Line under a control showing "n / limit characters", red past the limit. */
+function CharCounter({
+  id,
+  value,
+  limit,
+  hint,
+}: {
+  id: string;
+  value: string;
+  limit: number;
+  hint?: React.ReactNode;
+}) {
+  const over = value.length > limit;
+  return (
+    <div className="mt-1 flex items-center justify-between gap-2">
+      {hint ? (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      ) : (
+        <span />
+      )}
+      <p
+        id={id}
+        className={`shrink-0 text-xs ${
+          over ? "text-destructive" : "text-muted-foreground"
+        }`}
+      >
+        {value.length} / {limit} characters
+      </p>
+    </div>
+  );
+}
 
 const INLINE_NOTE = (
   <>
@@ -14,6 +49,8 @@ const INLINE_NOTE = (
 
 function FieldHint({ field }: { field: FieldDef }) {
   if (!field.hint && !field.inlineCopy) return null;
+  // Counter fields render their own hint beside the count.
+  if (typeof field.counter === "number") return null;
 
   return (
     <p className="mt-1 text-xs text-muted-foreground">
@@ -31,6 +68,58 @@ function toText(value: unknown): string {
     return String(value);
   }
   return "";
+}
+
+/** Controlled text/textarea so the counter can update as the user types. */
+function LimitedControl({
+  field,
+  id,
+  initial,
+  multiline,
+}: {
+  field: FieldDef;
+  id: string;
+  initial: string;
+  multiline: boolean;
+}) {
+  const [value, setValue] = useState(initial);
+  const limit = field.counter!;
+  const common = {
+    id,
+    name: field.name,
+    required: field.required,
+    maxLength: field.maxLength,
+    placeholder: field.placeholder,
+    value,
+    onChange: (
+      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    ) => setValue(event.target.value),
+    "aria-describedby": `${id}-count`,
+  } as const;
+
+  return (
+    <>
+      {multiline ? (
+        <textarea {...common} rows={field.rows ?? 3} className={inputClass} />
+      ) : (
+        <input {...common} type="text" className={inputClass} />
+      )}
+      <CharCounter
+        id={`${id}-count`}
+        value={value}
+        limit={limit}
+        hint={
+          field.hint || field.inlineCopy ? (
+            <>
+              {field.hint}
+              {field.hint && field.inlineCopy ? " " : null}
+              {field.inlineCopy ? INLINE_NOTE : null}
+            </>
+          ) : undefined
+        }
+      />
+    </>
+  );
 }
 
 export function FieldInput({
@@ -70,6 +159,10 @@ export function FieldInput({
     );
   }
 
+  const useCounter =
+    typeof field.counter === "number" &&
+    (field.type === "text" || field.type === "textarea");
+
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
@@ -77,7 +170,16 @@ export function FieldInput({
         {field.required && <span className="text-destructive"> *</span>}
       </label>
 
-      {field.type === "textarea" && (
+      {useCounter ? (
+        <LimitedControl
+          field={field}
+          id={id}
+          initial={toText(value)}
+          multiline={field.type === "textarea"}
+        />
+      ) : null}
+
+      {!useCounter && field.type === "textarea" && (
         <textarea
           id={id}
           name={field.name}
@@ -131,7 +233,7 @@ export function FieldInput({
         </select>
       )}
 
-      {(field.type === "text" || field.type === "url") && (
+      {!useCounter && (field.type === "text" || field.type === "url") && (
         <input
           id={id}
           name={field.name}
@@ -140,6 +242,18 @@ export function FieldInput({
           maxLength={field.maxLength}
           defaultValue={toText(value)}
           placeholder={field.placeholder}
+          className={inputClass}
+        />
+      )}
+
+      {field.type === "youtube" && (
+        <input
+          id={id}
+          name={field.name}
+          type="text"
+          required={field.required}
+          defaultValue={toText(value)}
+          placeholder={field.placeholder ?? "https://www.youtube.com/watch?v=…"}
           className={inputClass}
         />
       )}
@@ -181,7 +295,14 @@ export function FieldsGrid({
   idPrefix: string;
   columns?: 1 | 2;
 }) {
-  const wide: string[] = ["textarea", "lines", "pairs", "boolean", "image"];
+  const wide: string[] = [
+    "textarea",
+    "lines",
+    "pairs",
+    "boolean",
+    "image",
+    "youtube",
+  ];
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
