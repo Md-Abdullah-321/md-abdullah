@@ -47,6 +47,12 @@ function writeChoice(choice: Choice) {
   }
 }
 
+interface GaWindow extends Window {
+  __rdGtmLoaded?: boolean;
+  google_tag_data?: { tidr?: { destination?: unknown } };
+  google_tag_manager?: Record<string, unknown>;
+}
+
 /** Best-effort removal of Google Analytics cookies for this host. */
 function clearAnalyticsCookies() {
   try {
@@ -64,6 +70,70 @@ function clearAnalyticsCookies() {
   } catch {
     // Ignore.
   }
+}
+
+/**
+ * GA4 measurement ids seen on this page. The id lives in the GTM container,
+ * not in this codebase, so derive it at runtime from the cookies GTM wrote,
+ * the tag data object, or the loaded tag manager destinations.
+ */
+function collectGa4Ids(): string[] {
+  const ids = new Set<string>();
+  const win = window as unknown as GaWindow;
+
+  try {
+    for (const entry of document.cookie.split(";")) {
+      const name = entry.split("=")[0]?.trim() ?? "";
+      const match = name.match(/^_ga_(.+)$/);
+      if (match?.[1]) ids.add(`G-${match[1]}`);
+    }
+  } catch {
+    // Ignore cookie access errors.
+  }
+
+  const destination = win.google_tag_data?.tidr?.destination;
+  if (typeof destination === "string" && destination.startsWith("G-")) {
+    ids.add(destination);
+  } else if (destination && typeof destination === "object") {
+    for (const key of Object.keys(destination as Record<string, unknown>)) {
+      if (key.startsWith("G-")) ids.add(key);
+    }
+  }
+
+  const manager = win.google_tag_manager;
+  if (manager && typeof manager === "object") {
+    for (const key of Object.keys(manager)) {
+      if (key.startsWith("G-")) ids.add(key);
+    }
+  }
+
+  return Array.from(ids);
+}
+
+/**
+ * Tell GTM/gtag that consent is withdrawn and disable every GA4 id we can
+ * find on the page. Must run before the reload that removes GTM entirely.
+ */
+function withdrawAnalyticsConsent() {
+  const win = window as unknown as GaWindow & Record<string, unknown>;
+
+  for (const id of collectGa4Ids()) {
+    win[`ga-disable-${id}`] = true;
+  }
+
+  const dataLayer = (window.dataLayer = window.dataLayer || []);
+  // gtag-style push: GTM expects a raw `arguments` object in the dataLayer.
+  const gtag: (...args: unknown[]) => void = function () {
+    // eslint-disable-next-line prefer-rest-params -- gtag pushes the arguments object, not an array.
+    dataLayer.push(arguments);
+  };
+
+  gtag("consent", "update", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
 }
 
 function loadGtm(gtmId: string | null) {
@@ -114,6 +184,9 @@ export function CookieConsent({
   useEffect(() => {
     const stored = readStoredChoice();
     if (stored === "accepted") loadGtm(gtmId);
+    // A declined visitor may still have cookies from an earlier accept on a
+    // shared browser: remove them on every load, and never load GTM.
+    if (stored === "declined") clearAnalyticsCookies();
     // Defer the state update out of the effect body (avoids cascading renders).
     const timer = window.setTimeout(() => {
       setMounted(true);
@@ -121,6 +194,41 @@ export function CookieConsent({
     }, 0);
     return () => window.clearTimeout(timer);
   }, [gtmId]);
+
+  // While the banner is open, reserve space under the footer so it does not
+  // cover the contact links and "Cookie settings" control at the bottom.
+  useEffect(() => {
+    if (!mounted || !open) return;
+    const root = document.documentElement;
+    const node = regionRef.current;
+
+    const update = () => {
+      if (!node) {
+        root.style.setProperty("--rd-cc-h", "0px");
+        return;
+      }
+      // Distance from the viewport bottom to the banner's top: includes both
+      // the banner height and its bottom offset (larger at ≤700px).
+      const occupied = window.innerHeight - node.getBoundingClientRect().top;
+      root.style.setProperty("--rd-cc-h", `${Math.max(0, occupied)}px`);
+    };
+    root.classList.add("rd-cc-open");
+    update();
+
+    const observer =
+      node && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(update)
+        : null;
+    if (node) observer?.observe(node);
+    window.addEventListener("resize", update);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+      root.classList.remove("rd-cc-open");
+      root.style.removeProperty("--rd-cc-h");
+    };
+  }, [mounted, open]);
 
   // Re-open from the footer control.
   useEffect(() => {
@@ -141,6 +249,22 @@ export function CookieConsent({
   function decline() {
     writeChoice("declined");
     setOpen(false);
+
+    // If GTM already loaded this session, delete the cookies, disable the GA4
+    // ids and withdraw consent, then reload so the tag is guaranteed gone.
+    // Without a reload the already-running gtag keeps sending hits.
+    const gtmWasLoaded = Boolean(
+      (window as unknown as GaWindow).__rdGtmLoaded,
+    );
+    if (gtmWasLoaded) {
+      // Withdraw first: it reads the `_ga_<X>` cookie names to find the GA4
+      // ids, which the cookie clearing below removes.
+      withdrawAnalyticsConsent();
+      clearAnalyticsCookies();
+      window.location.reload();
+      return;
+    }
+
     clearAnalyticsCookies();
   }
 

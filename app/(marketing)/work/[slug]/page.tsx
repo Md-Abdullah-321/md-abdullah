@@ -19,6 +19,7 @@ import {
   generateProjectJsonLd,
   JsonLd,
 } from "@/lib/seo/structured-data";
+import { DEFAULT_SEO } from "@/lib/content/defaults";
 import { SITE_URL } from "@/lib/constants";
 
 export async function generateStaticParams() {
@@ -30,15 +31,27 @@ export async function generateMetadata(
   props: PageProps<"/work/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const study = await getCaseStudyBySlug(slug);
+  const [study, shell] = await Promise.all([
+    getCaseStudyBySlug(slug),
+    getSiteShell(),
+  ]);
   if (!study) return { title: "Not Found" };
 
-  const title =
-    stripInlineMarkdown(study.seoTitle ?? "") ||
-    `${stripInlineMarkdown(study.projectTitle)} | Work`;
+  // An admin seo_title is used exactly as typed; otherwise follow the site
+  // pattern "Title | Work | Md Abdullah".
+  const adminTitle = stripInlineMarkdown(study.seoTitle ?? "");
+  const title = adminTitle
+    ? adminTitle
+    : `${stripInlineMarkdown(study.projectTitle)} | Work | ${DEFAULT_SEO.siteName}`;
   const description =
     stripInlineMarkdown(study.seoDescription ?? study.intro ?? "") || undefined;
-  const image = study.ogImageUrl ?? study.videoPosterUrl ?? undefined;
+  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
+
+  // Prefer the study's own og image, then its video poster, then the
+  // site-wide default (with dimensions) — matching /work.
+  const ownImage = study.ogImageUrl ?? study.videoPosterUrl;
+  const image = ownImage || shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
+  const imageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
 
   return {
     title: { absolute: title },
@@ -49,13 +62,18 @@ export async function generateMetadata(
       description,
       url: `${SITE_URL}/work/${study.slug}`,
       type: "article",
-      images: image ? [{ url: image }] : undefined,
+      siteName,
+      images: [
+        ownImage
+          ? { url: image }
+          : { url: image, alt: imageAlt, width: 1200, height: 630 },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: image ? [image] : undefined,
+      images: [image],
     },
   };
 }

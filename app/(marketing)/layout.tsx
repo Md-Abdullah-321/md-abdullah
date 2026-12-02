@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { LenisProvider } from "@/components/motion/lenis-provider";
 import { MotionProvider } from "@/components/motion/provider";
@@ -9,6 +10,11 @@ import { ConsentGate } from "@/components/redesign/consent-gate";
 import { getSiteShell } from "@/lib/supabase/site-content";
 import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
+
+/** Dark browser chrome / overscroll tint, matching the manifest and footer. */
+export const viewport: Viewport = {
+  themeColor: "#06100c",
+};
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
   const shell = await getSiteShell();
