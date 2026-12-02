@@ -10,7 +10,10 @@ import {
   NAV_AREAS,
   type NavArea,
 } from "@/lib/supabase/site-content";
-import { isValidOptionalHref } from "@/lib/content/validation";
+import {
+  isValidOptionalHref,
+  isValidOptionalImage,
+} from "@/lib/content/validation";
 
 export interface ActionResult {
   success: boolean;
@@ -26,6 +29,7 @@ function optional(value: string) {
 }
 
 function revalidate() {
+  revalidatePath("/");
   revalidatePath("/", "layout");
 }
 
@@ -51,11 +55,43 @@ export async function saveSiteShell(
   const header_cta_href = field(formData, "header_cta_href");
   const sticky_primary_href = field(formData, "sticky_primary_href");
   const sticky_secondary_href = field(formData, "sticky_secondary_href");
+  const brand_href = field(formData, "brand_href");
+  const nav_aria_label = field(formData, "nav_aria_label");
+  const close_menu_label = field(formData, "close_menu_label");
+  const og_image_url = field(formData, "og_image_url");
+  const sticky_show_after_px = parseInt(
+    field(formData, "sticky_show_after_px"),
+    10,
+  );
 
   if (!brand_mark) return { success: false, error: "Brand mark is required." };
   if (!brand_name) return { success: false, error: "Brand name is required." };
+  if (!nav_aria_label) {
+    return { success: false, error: "Nav aria-label is required." };
+  }
+  if (!close_menu_label) {
+    return { success: false, error: "Close menu label is required." };
+  }
+  if (!brand_href) {
+    return { success: false, error: "Brand link is required." };
+  }
+  if (
+    !Number.isInteger(sticky_show_after_px) ||
+    sticky_show_after_px < 0 ||
+    sticky_show_after_px > 5000
+  ) {
+    return {
+      success: false,
+      error: "Sticky show-after must be a number between 0 and 5000.",
+    };
+  }
 
-  for (const href of [header_cta_href, sticky_primary_href, sticky_secondary_href]) {
+  for (const href of [
+    header_cta_href,
+    sticky_primary_href,
+    sticky_secondary_href,
+    brand_href,
+  ]) {
     if (!isValidOptionalHref(href)) {
       return {
         success: false,
@@ -64,14 +100,33 @@ export async function saveSiteShell(
     }
   }
 
+  if (!isValidOptionalImage(og_image_url)) {
+    return {
+      success: false,
+      error: `Invalid OG image: ${og_image_url}. Use an /images/... path or an https URL.`,
+    };
+  }
+
   try {
     await updateSiteShell(id, {
       brand_mark,
       brand_name,
+      brand_href,
+      nav_aria_label,
+      close_menu_label,
       skip_link_label: field(formData, "skip_link_label"),
       header_cta_label: field(formData, "header_cta_label"),
       header_cta_href,
       menu_button_label: field(formData, "menu_button_label"),
+      mobile_cta_label: optional(field(formData, "mobile_cta_label")),
+      sticky_show_after_px,
+      seo_title: optional(field(formData, "seo_title")),
+      seo_title_template: optional(field(formData, "seo_title_template")),
+      seo_description: optional(field(formData, "seo_description")),
+      og_title: optional(field(formData, "og_title")),
+      og_description: optional(field(formData, "og_description")),
+      og_image_url: optional(og_image_url),
+      og_image_alt: optional(field(formData, "og_image_alt")),
       footer_tagline: optional(field(formData, "footer_tagline")),
       footer_pages_heading: field(formData, "footer_pages_heading"),
       footer_elsewhere_heading: field(formData, "footer_elsewhere_heading"),

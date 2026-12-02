@@ -1,0 +1,30 @@
+/**
+ * Fallback copy for the site shell and root metadata.
+ *
+ * Every value here is only used when the matching `site_shell` / `home_hero`
+ * field is missing — the database value always wins. Keep these literals in
+ * one place so the public UI has a single list of non-editable fallbacks.
+ */
+
+export const DEFAULT_NAV_ARIA_LABEL = "Main";
+export const DEFAULT_BRAND_HREF = "/#top";
+export const DEFAULT_MENU_LABEL = "Menu";
+export const DEFAULT_CLOSE_MENU_LABEL = "Close menu";
+export const DEFAULT_IFRAME_TITLE = "Video";
+export const DEFAULT_PLAY_LABEL = "Play video";
+export const DEFAULT_STATS_ARIA_LABEL = "Track record";
+export const DEFAULT_STICKY_SHOW_AFTER_PX = 700;
+
+/** Root metadata falls back to this when the `site_shell` SEO fields are empty. */
+export const DEFAULT_SEO = {
+  siteName: "Md Abdullah",
+  title: "Md Abdullah | GoHighLevel & AI Automation Specialist",
+  titleTemplate: "%s | Md Abdullah",
+  description:
+    "I set up GoHighLevel and AI phone assistants so small businesses in the US, UK and Australia never miss a lead, a call or a booking. Your first 30-minute call is free.",
+  ogTitle: "Never miss a lead, a call or a booking | Md Abdullah",
+  ogDescription:
+    "GoHighLevel and AI phone assistants that answer, book and follow up on every inquiry. Book a free 30-minute call.",
+  ogImageUrl: "/images/redesign/og-image.png",
+  ogImageAlt: "Md Abdullah: never miss a lead, a call or a booking",
+};
