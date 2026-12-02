@@ -20,6 +20,7 @@ import {
   CONTACT_FIELDS,
   HEAD_FIELDS,
   HEAD_KEYS as HEAD_KEY_DEFS,
+  headFieldsForKey,
   type TableConfig,
 } from "@/components/admin/table-editor/table-configs";
 
@@ -201,16 +202,23 @@ export async function saveSingleRow(
   const fields = SINGLE_ROW_FIELDS[table];
   if (!fields) return { success: false, error: "Unknown section." };
 
-  const { values, error } = buildPayload(fields, formData);
-  if (error || !values) return { success: false, error };
-
-  // Only home_section_heads carries an extra fixed `key` column on insert.
-  const extra: Record<string, unknown> = {};
+  // Section heads only render a subset of their columns per section; validate
+  // (and write) exactly that subset so hidden fields are never nulled out.
   const scopeKey = scope?.key;
+  let activeFields = fields;
   if (table === "home_section_heads" && scopeKey) {
     if (!HEAD_KEYS.has(scopeKey)) {
       return { success: false, error: "Unknown section heading." };
     }
+    activeFields = headFieldsForKey(scopeKey);
+  }
+
+  const { values, error } = buildPayload(activeFields, formData);
+  if (error || !values) return { success: false, error };
+
+  // Only home_section_heads carries an extra fixed `key` column on insert.
+  const extra: Record<string, unknown> = {};
+  if (table === "home_section_heads" && scopeKey) {
     extra.key = scopeKey;
   }
 

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField, TextAreaField } from "@/components/admin/form-fields";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import type { SiteShell } from "@/lib/supabase/site-content";
 import { saveSiteShell, type ActionResult } from "./actions";
 
@@ -14,6 +15,115 @@ const EMPHASIS_HINT = (
     <code>**text**</code> = bold.
   </>
 );
+
+/** Text field with a live character counter that turns red past the limit. */
+function LimitedTextField({
+  label,
+  name,
+  defaultValue,
+  limit,
+  hint,
+}: {
+  label: string;
+  name: string;
+  defaultValue: string | null;
+  limit: number;
+  hint?: string;
+}) {
+  const initial = defaultValue ?? "";
+  return (
+    <div>
+      <label htmlFor={name} className="block text-sm font-medium">
+        {label}
+      </label>
+      <input
+        type="text"
+        id={name}
+        name={name}
+        defaultValue={initial}
+        aria-describedby={`${name}-count`}
+        className={`mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+        onChange={(event) => {
+          const counter = document.getElementById(`${name}-count`);
+          if (!counter) return;
+          const length = event.currentTarget.value.length;
+          const value = `${length} / ${limit} characters`;
+          counter.textContent = value;
+          counter.classList.toggle("text-destructive", length > limit);
+          counter.classList.toggle("text-muted-foreground", length <= limit);
+        }}
+      />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        <p
+          id={`${name}-count`}
+          className={`text-xs ${
+            initial.length > limit
+              ? "text-destructive"
+              : "text-muted-foreground"
+          }`}
+        >
+          {initial.length} / {limit} characters
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Textarea variant of the limited counter. */
+function LimitedTextAreaField({
+  label,
+  name,
+  defaultValue,
+  limit,
+  rows,
+  hint,
+}: {
+  label: string;
+  name: string;
+  defaultValue: string | null;
+  limit: number;
+  rows: number;
+  hint?: string;
+}) {
+  const initial = defaultValue ?? "";
+  return (
+    <div>
+      <label htmlFor={name} className="block text-sm font-medium">
+        {label}
+      </label>
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        defaultValue={initial}
+        aria-describedby={`${name}-count`}
+        className={`mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+        onChange={(event) => {
+          const counter = document.getElementById(`${name}-count`);
+          if (!counter) return;
+          const length = event.currentTarget.value.length;
+          counter.textContent = `${length} / ${limit} characters`;
+          counter.classList.toggle("text-destructive", length > limit);
+          counter.classList.toggle("text-muted-foreground", length <= limit);
+        }}
+      />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        <p
+          id={`${name}-count`}
+          className={`text-xs ${
+            initial.length > limit
+              ? "text-destructive"
+              : "text-muted-foreground"
+          }`}
+        >
+          {initial.length} / {limit} characters
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function SiteShellForm({ shell }: { shell: SiteShell }) {
   const boundAction = saveSiteShell.bind(null, shell.id);
@@ -58,17 +168,35 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
           shown by Google, Slack, WhatsApp and X. Empty fields fall back to the
           built-in defaults.
         </div>
-        <TextField label="SEO title (≤ 60 characters)" name="seo_title" defaultValue={shell.seo_title} hint="Search results truncate longer titles." />
+        <LimitedTextField
+          label="SEO title (≤ 60 characters)"
+          name="seo_title"
+          defaultValue={shell.seo_title}
+          limit={60}
+          hint="Search results truncate longer titles."
+        />
         <TextField label="Title template" name="seo_title_template" defaultValue={shell.seo_title_template} placeholder="%s | Md Abdullah" hint="Applied to inner pages. Use %s for the page title." />
-        <TextAreaField label="Meta description (≤ 160 characters)" name="seo_description" rows={3} defaultValue={shell.seo_description} hint="Search results truncate longer descriptions." />
+        <LimitedTextAreaField
+          label="Meta description (≤ 160 characters)"
+          name="seo_description"
+          rows={3}
+          defaultValue={shell.seo_description}
+          limit={160}
+          hint="Search results truncate longer descriptions."
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="OG title" name="og_title" defaultValue={shell.og_title} hint="Link-preview headline. Falls back to the SEO title." />
           <TextField label="OG description" name="og_description" defaultValue={shell.og_description} hint="Link-preview text. Falls back to the meta description." />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="OG image" name="og_image_url" defaultValue={shell.og_image_url} hint="An /images/... path or an https URL. Ideally 1200×630." />
-          <TextField label="OG image alt" name="og_image_alt" defaultValue={shell.og_image_alt} hint="Describes the image for accessibility." />
-        </div>
+        <ImageUploadField
+          label="OG image"
+          name="og_image_url"
+          defaultValue={shell.og_image_url}
+          altName="og_image_alt"
+          altLabel="OG image alt"
+          defaultAlt={shell.og_image_alt}
+          hint="Shown when the page is shared. Ideally 1200×630."
+        />
       </fieldset>
 
       <fieldset className="space-y-4">
@@ -94,6 +222,25 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
           <TextField label="Secondary link" name="sticky_secondary_href" defaultValue={shell.sticky_secondary_href} hint="Use /, #, mailto:, tel:, http:// or https://." />
         </div>
         <TextField label="Show after (px)" name="sticky_show_after_px" type="number" defaultValue={String(shell.sticky_show_after_px)} hint="Page scroll distance before the bar appears (0–5000)." />
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="text-lg font-semibold">Shared labels</legend>
+        <div className="rounded-md border border-border bg-surface-muted px-4 py-3 text-xs text-muted-foreground">
+          Labels reused across the landing page. Empty fields fall back to the
+          built-in defaults. Use <code>{"{n}"}</code> in the stars label for the
+          rating.
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Case study: goal label" name="label_goal" defaultValue={shell.label_goal} />
+          <TextField label="Case study: built label" name="label_built" defaultValue={shell.label_built} />
+          <TextField label="Case study: result label" name="label_result" defaultValue={shell.label_result} />
+          <TextField label="Case study: link label" name="label_read_case" defaultValue={shell.label_read_case} />
+          <TextField label="Case study: “for {title}” word" name="label_for" defaultValue={shell.label_for} hint="Read before the project title in the link's hidden text." />
+          <TextField label="Services: “built with” label" name="label_built_with" defaultValue={shell.label_built_with} />
+          <TextField label="New-tab announcement" name="label_new_tab" defaultValue={shell.label_new_tab} hint="Visually hidden text on external links." />
+          <TextField label="Stars announcement" name="label_stars" defaultValue={shell.label_stars} hint="Use {n} for the rating, e.g. “{n} out of 5 stars”." />
+        </div>
       </fieldset>
 
       <div className="border-t border-border pt-6">

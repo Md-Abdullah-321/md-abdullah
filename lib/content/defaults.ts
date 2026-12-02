@@ -21,10 +21,33 @@ export const DEFAULT_SEO = {
   title: "Md Abdullah | GoHighLevel & AI Automation Specialist",
   titleTemplate: "%s | Md Abdullah",
   description:
-    "I set up GoHighLevel and AI phone assistants so small businesses in the US, UK and Australia never miss a lead, a call or a booking. Your first 30-minute call is free.",
+    "I set up GoHighLevel and AI phone assistants so small businesses in the US, UK and Australia never miss a lead, a call or a booking. First 30-minute call free.",
   ogTitle: "Never miss a lead, a call or a booking | Md Abdullah",
   ogDescription:
     "GoHighLevel and AI phone assistants that answer, book and follow up on every inquiry. Book a free 30-minute call.",
   ogImageUrl: "/images/redesign/og-image.png",
   ogImageAlt: "Md Abdullah: never miss a lead, a call or a booking",
+};
+
+/** Labels rendered across the landing page; fallbacks for `site_shell.label_*`. */
+export const DEFAULT_SHELL_LABELS = {
+  goal: "The goal",
+  built: "What I built",
+  result: "Result",
+  readCase: "Read the case study",
+  for: "for",
+  builtWith: "Built with:",
+  newTab: "(opens in a new tab)",
+  stars: "{n} out of 5 stars",
+};
+
+/** Home contact form messages; fallbacks for `home_contact.error_*`. */
+export const DEFAULT_HOME_CONTACT_ERRORS = {
+  nameRequired: "Name is required.",
+  emailRequired: "Email is required.",
+  emailInvalid: "Please enter a valid email address.",
+  messageRequired: "Please describe what you're trying to improve.",
+  consentRequired: "Please tick the box to continue.",
+  summary: "Please fix the errors above.",
+  generic: "Something went wrong. Please try again or reach out directly.",
 };

@@ -1,15 +1,18 @@
 import {
   getHomeSectionHeads,
   getHomeServices,
+  getSiteShell,
+  resolveShellLabels,
 } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
 import { SectionHead } from "./section-head";
 import { SectionIcon } from "./icons";
 
 export async function HomeServices() {
-  const [heads, services] = await Promise.all([
+  const [heads, services, shell] = await Promise.all([
     getHomeSectionHeads(),
     getHomeServices(),
+    getSiteShell(),
   ]);
 
   const main = services.filter((service) => service.kind === "main");
@@ -17,14 +20,20 @@ export async function HomeServices() {
 
   if (main.length === 0 && also.length === 0) return null;
   const head = heads.services;
+  const labels = resolveShellLabels(shell);
 
   return (
-    <section id="services" className="rd-section rd-services">
+    <section
+      id="services"
+      className="rd-section rd-services"
+      aria-labelledby={head?.heading ? "services-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="services-title"
         />
 
         {main.length > 0 && (
@@ -52,7 +61,7 @@ export async function HomeServices() {
                 )}
                 {service.built_with && (
                   <p className="rd-tg">
-                    <b>Built with:</b> {service.built_with}
+                    <b>{labels.builtWith}</b> {service.built_with}
                   </p>
                 )}
               </article>

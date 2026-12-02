@@ -14,6 +14,7 @@ import {
   isValidOptionalHref,
   isValidOptionalImage,
 } from "@/lib/content/validation";
+import { DEFAULT_SHELL_LABELS } from "@/lib/content/defaults";
 
 export interface ActionResult {
   success: boolean;
@@ -137,6 +138,18 @@ export async function saveSiteShell(
       sticky_primary_href: optional(sticky_primary_href),
       sticky_secondary_label: optional(field(formData, "sticky_secondary_label")),
       sticky_secondary_href: optional(sticky_secondary_href),
+      label_goal: field(formData, "label_goal") || DEFAULT_SHELL_LABELS.goal,
+      label_built: field(formData, "label_built") || DEFAULT_SHELL_LABELS.built,
+      label_result:
+        field(formData, "label_result") || DEFAULT_SHELL_LABELS.result,
+      label_read_case:
+        field(formData, "label_read_case") || DEFAULT_SHELL_LABELS.readCase,
+      label_for: field(formData, "label_for") || DEFAULT_SHELL_LABELS.for,
+      label_built_with:
+        field(formData, "label_built_with") || DEFAULT_SHELL_LABELS.builtWith,
+      label_new_tab:
+        field(formData, "label_new_tab") || DEFAULT_SHELL_LABELS.newTab,
+      label_stars: field(formData, "label_stars") || DEFAULT_SHELL_LABELS.stars,
     });
   } catch (e) {
     console.error("[Admin] Save site shell error:", e);

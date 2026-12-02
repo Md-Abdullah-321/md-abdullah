@@ -8,6 +8,10 @@
 
 import { cache } from "react";
 import { createClient } from "./server";
+import {
+  DEFAULT_HOME_CONTACT_ERRORS,
+  DEFAULT_SHELL_LABELS,
+} from "@/lib/content/defaults";
 
 /* ─── Types ───────────────────────────────────────────── */
 
@@ -48,6 +52,14 @@ export interface SiteShell {
   close_menu_label: string;
   mobile_cta_label: string | null;
   sticky_show_after_px: number;
+  label_goal: string;
+  label_built: string;
+  label_result: string;
+  label_read_case: string;
+  label_for: string;
+  label_built_with: string;
+  label_new_tab: string;
+  label_stars: string;
   updated_at: string;
 }
 
@@ -191,6 +203,70 @@ export const getSiteShell = cache(async (): Promise<SiteShell | null> => {
     return null;
   }
 });
+
+/** Landing labels resolved from `site_shell`, falling back to typed constants. */
+export interface ShellLabels {
+  goal: string;
+  built: string;
+  result: string;
+  readCase: string;
+  for: string;
+  builtWith: string;
+  newTab: string;
+  stars: string;
+}
+
+export function resolveShellLabels(
+  shell: SiteShell | null | undefined,
+): ShellLabels {
+  return {
+    goal: shell?.label_goal || DEFAULT_SHELL_LABELS.goal,
+    built: shell?.label_built || DEFAULT_SHELL_LABELS.built,
+    result: shell?.label_result || DEFAULT_SHELL_LABELS.result,
+    readCase: shell?.label_read_case || DEFAULT_SHELL_LABELS.readCase,
+    for: shell?.label_for || DEFAULT_SHELL_LABELS.for,
+    builtWith: shell?.label_built_with || DEFAULT_SHELL_LABELS.builtWith,
+    newTab: shell?.label_new_tab || DEFAULT_SHELL_LABELS.newTab,
+    stars: shell?.label_stars || DEFAULT_SHELL_LABELS.stars,
+  };
+}
+
+/** "`{n} out of 5 stars`" with the placeholder replaced by the rating. */
+export function formatStarsLabel(template: string, rating: number): string {
+  return template.replace(/\{n\}/g, String(rating));
+}
+
+/** Home contact form messages resolved from `home_contact`, with fallbacks. */
+export interface HomeContactErrors {
+  nameRequired: string;
+  emailRequired: string;
+  emailInvalid: string;
+  messageRequired: string;
+  consentRequired: string;
+  summary: string;
+  generic: string;
+}
+
+export function resolveHomeContactErrors(
+  contact: HomeContact | null | undefined,
+): HomeContactErrors {
+  return {
+    nameRequired:
+      contact?.error_name_required || DEFAULT_HOME_CONTACT_ERRORS.nameRequired,
+    emailRequired:
+      contact?.error_email_required || DEFAULT_HOME_CONTACT_ERRORS.emailRequired,
+    emailInvalid:
+      contact?.error_email_invalid || DEFAULT_HOME_CONTACT_ERRORS.emailInvalid,
+    messageRequired:
+      contact?.error_message_required ||
+      DEFAULT_HOME_CONTACT_ERRORS.messageRequired,
+    consentRequired:
+      contact?.error_consent_required ||
+      DEFAULT_HOME_CONTACT_ERRORS.consentRequired,
+    summary: contact?.error_summary || DEFAULT_HOME_CONTACT_ERRORS.summary,
+    generic: contact?.error_generic || DEFAULT_HOME_CONTACT_ERRORS.generic,
+  };
+}
 
 export const getNavLinks = cache(async (): Promise<NavLinks> => {
   try {
@@ -508,6 +584,13 @@ export interface HomeContact {
   submit_label: string | null;
   success_message: string | null;
   form_note: string | null;
+  error_name_required: string;
+  error_email_required: string;
+  error_email_invalid: string;
+  error_message_required: string;
+  error_consent_required: string;
+  error_summary: string;
+  error_generic: string;
   updated_at: string;
 }
 

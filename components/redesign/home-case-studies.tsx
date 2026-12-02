@@ -3,6 +3,8 @@ import Link from "next/link";
 import {
   getHomeProjects,
   getHomeSectionHeads,
+  getSiteShell,
+  resolveShellLabels,
 } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
 import { SectionHead } from "./section-head";
@@ -28,22 +30,29 @@ function isExternal(href: string) {
 }
 
 export async function HomeCaseStudies() {
-  const [heads, projects] = await Promise.all([
+  const [heads, projects, shell] = await Promise.all([
     getHomeSectionHeads(),
     getHomeProjects(),
+    getSiteShell(),
   ]);
 
   const { featured, more } = projects;
   if (featured.length === 0 && more.length === 0) return null;
   const head = heads.work;
+  const labels = resolveShellLabels(shell);
 
   return (
-    <section id="work" className="rd-section rd-work rd-dark">
+    <section
+      id="work"
+      className="rd-section rd-work rd-dark"
+      aria-labelledby={head?.heading ? "work-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="work-title"
         />
 
         {featured.length > 0 && (
@@ -71,19 +80,19 @@ export async function HomeCaseStudies() {
                     <dl>
                       {project.goal && (
                         <div>
-                          <dt>The goal</dt>
+                          <dt>{labels.goal}</dt>
                           <dd>{renderInline(project.goal)}</dd>
                         </div>
                       )}
                       {project.built && (
                         <div>
-                          <dt>What I built</dt>
+                          <dt>{labels.built}</dt>
                           <dd>{renderInline(project.built)}</dd>
                         </div>
                       )}
                       {project.result && (
                         <div>
-                          <dt>Result</dt>
+                          <dt>{labels.result}</dt>
                           <dd>{renderInline(project.result)}</dd>
                         </div>
                       )}
@@ -103,8 +112,12 @@ export async function HomeCaseStudies() {
 
                   <div className="rd-foot">
                     <Link href={project.href}>
-                      Read the case study
-                      <span className="rd-sr"> for {project.title}</span> ↗
+                      {labels.readCase}
+                      <span className="rd-sr">
+                        {" "}
+                        {labels.for} {project.title}
+                      </span>{" "}
+                      ↗
                     </Link>
                   </div>
                 </div>

@@ -23,7 +23,8 @@ export type FieldType =
   | "boolean"
   | "number"
   | "lines"
-  | "pairs";
+  | "pairs"
+  | "image";
 
 export interface SelectOption {
   value: string;
@@ -49,6 +50,8 @@ export interface FieldDef {
   emptyOptionLabel?: string;
   /** Only for `url`: validate as an image reference (/images/... or https). */
   image?: boolean;
+  /** Value stored when the field is left empty (for NOT NULL columns). */
+  fallback?: string;
   /** Skip this field entirely when building payloads. */
   readOnly?: boolean;
 }
@@ -175,6 +178,10 @@ export function parseFieldValue(
     return { value: null, error: `${field.label} is required.` };
   }
 
+  if (text === "" && field.fallback !== undefined) {
+    return { value: field.fallback };
+  }
+
   if (field.maxLength && text.length > field.maxLength) {
     return {
       value: null,
@@ -190,6 +197,15 @@ export function parseFieldValue(
         error: field.image
           ? `${field.label} must be an /images/... path or an https:// URL.`
           : `${field.label} must be a /path, #anchor, mailto:, http:// or https:// link.`,
+      };
+    }
+  }
+
+  if (field.type === "image" && text !== "") {
+    if (!isValidImageOrEmpty(text)) {
+      return {
+        value: null,
+        error: `${field.label} must be an /images/... path or an https:// URL.`,
       };
     }
   }

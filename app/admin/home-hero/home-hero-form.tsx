@@ -8,6 +8,7 @@ import {
   CheckboxField,
   inputClass,
 } from "@/components/admin/form-fields";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import type { HomeHero, TestimonialOption } from "@/lib/supabase/site-content";
 import { saveHomeHero, type ActionResult } from "./actions";
 
@@ -64,10 +65,16 @@ export function HomeHeroForm({
 
       <fieldset className="space-y-4">
         <legend className="text-lg font-semibold">Proof</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Avatar image" name="avatar_url" defaultValue={hero.avatar_url} hint="An /images/... path or an https URL." />
-          <TextField label="Avatar alt text" name="avatar_alt" defaultValue={hero.avatar_alt} />
-        </div>
+        <ImageUploadField
+          label="Avatar image"
+          name="avatar_url"
+          idPrefix="hero"
+          defaultValue={hero.avatar_url}
+          altName="avatar_alt"
+          altLabel="Avatar alt text"
+          defaultAlt={hero.avatar_alt}
+          hint="Upload a file, or paste an /images/... path or https URL."
+        />
         <TextAreaField label="Proof line 1" name="proof_line_1" defaultValue={hero.proof_line_1} hint="Supports *emphasis*, **bold** and ★ runs." />
         <TextAreaField label="Proof line 2" name="proof_line_2" defaultValue={hero.proof_line_2} />
       </fieldset>
@@ -79,10 +86,14 @@ export function HomeHeroForm({
           <TextField label="Title" name="video_title" defaultValue={hero.video_title} hint="Supports *emphasis*." />
         </div>
         <TextAreaField label="Caption" name="video_caption" defaultValue={hero.video_caption} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Poster image" name="video_poster_url" defaultValue={hero.video_poster_url} hint="An /images/... path or an https URL." />
-          <TextField label="Embed URL" name="video_embed_url" defaultValue={hero.video_embed_url} hint="Loaded in the iframe on click." />
-        </div>
+        <ImageUploadField
+          label="Poster image"
+          name="video_poster_url"
+          idPrefix="hero"
+          defaultValue={hero.video_poster_url}
+          hint="Upload a file, or paste an /images/... path or https URL."
+        />
+        <TextField label="Embed URL" name="video_embed_url" defaultValue={hero.video_embed_url} hint="Loaded in the iframe on click." />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Iframe title" name="video_iframe_title" defaultValue={hero.video_iframe_title} />
           <TextField label="Play button label" name="video_play_label" defaultValue={hero.video_play_label} />
