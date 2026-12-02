@@ -47,10 +47,12 @@ function Hero({
   study,
   page,
   hasVideo,
+  labels,
 }: {
   study: CaseStudy;
   page: CaseStudyPage;
   hasVideo: boolean;
+  labels: ShellLabels;
 }) {
   return (
     <section
@@ -65,6 +67,7 @@ function Hero({
           middleLabel={page.crumbWorkLabel}
           middleHref={page.crumbWorkHref}
           currentLabel={study.crumbLabel ?? ""}
+          ariaLabel={labels.breadcrumb}
         />
 
         <div className="rd-cs-tags">
@@ -272,7 +275,7 @@ export function CaseStudyView({
 
   return (
     <>
-      <Hero study={study} page={page} hasVideo={hasVideo} />
+      <Hero study={study} page={page} hasVideo={hasVideo} labels={labels} />
       {hasVideo && <div className="rd-cs-dhero-pad" aria-hidden="true" />}
 
       <section

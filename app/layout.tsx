@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import { SITE_URL } from "@/lib/constants";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
 import { getSiteShell } from "@/lib/supabase/site-content";
+import { stripInlineMarkdown } from "@/components/ui/rich-text";
 import "./globals.css";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -44,18 +44,19 @@ const instrumentSerif = localFont({
 export async function generateMetadata(): Promise<Metadata> {
   const shell = await getSiteShell();
 
-  const title = shell?.seo_title || DEFAULT_SEO.title;
-  const description = shell?.seo_description || DEFAULT_SEO.description;
-  const ogTitle = shell?.og_title || title;
-  const ogDescription = shell?.og_description || description;
+  const title = stripInlineMarkdown(shell?.seo_title || DEFAULT_SEO.title);
+  const description = stripInlineMarkdown(
+    shell?.seo_description || DEFAULT_SEO.description,
+  );
+  const ogTitle = stripInlineMarkdown(shell?.og_title || title);
+  const ogDescription = stripInlineMarkdown(
+    shell?.og_description || description,
+  );
   const ogImageUrl = shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
   const ogImageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
 
   return {
     metadataBase: new URL(SITE_URL),
-    icons: {
-      icon: "/images/favicon%20v1.png",
-    },
     title: {
       default: title,
       template: shell?.seo_title_template || DEFAULT_SEO.titleTemplate,
@@ -97,7 +98,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
-        <GoogleTagManager />
         {children}
       </body>
     </html>

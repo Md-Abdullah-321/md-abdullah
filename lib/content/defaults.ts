@@ -18,6 +18,32 @@ export const DEFAULT_STICKY_SHOW_AFTER_PX = 700;
 /** Breadcrumb root label when `legal_pages.breadcrumb_home_label` is empty. */
 export const DEFAULT_BREADCRUMB_HOME_LABEL = "Home";
 
+/** Accessible name for the breadcrumb nav (`site_shell.label_breadcrumb`). */
+export const DEFAULT_BREADCRUMB_ARIA_LABEL = "Breadcrumb";
+
+/** Cookie banner copy; fallbacks for `cookie_consent`. */
+export const DEFAULT_COOKIE_CONSENT = {
+  heading: "Cookies",
+  body: "I use Google Tag Manager and Google Analytics to see how this site is used. They only load if you accept. Details are in the [Privacy Policy](/privacy).",
+  acceptLabel: "Accept",
+  declineLabel: "Decline",
+  policyLabel: "Privacy Policy",
+  policyHref: "/privacy",
+  settingsLabel: "Cookie settings",
+};
+
+/** Branded 404 copy; fallbacks for `not_found_page`. */
+export const DEFAULT_NOT_FOUND = {
+  seoTitle: "Page not found | Md Abdullah",
+  eyebrow: "404",
+  heading: "This page *doesn't exist.*",
+  body: "The link may be old, or the page may have moved. Here are two places to start from.",
+  primaryLabel: "Back to the home page",
+  primaryHref: "/",
+  secondaryLabel: "See my work",
+  secondaryHref: "/work",
+};
+
 /** Label before the formatted date on the legal pages (not stored in the DB). */
 export const DEFAULT_LAST_UPDATED_LABEL = "Last updated:";
 

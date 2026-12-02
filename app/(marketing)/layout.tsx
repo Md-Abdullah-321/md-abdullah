@@ -5,6 +5,7 @@ import { PageEnter } from "@/components/motion/page-enter";
 import { SiteHeader } from "@/components/redesign/site-header";
 import { SiteFooter } from "@/components/redesign/site-footer";
 import { StickyCta } from "@/components/redesign/sticky-cta";
+import { ConsentGate } from "@/components/redesign/consent-gate";
 import { getSiteShell } from "@/lib/supabase/site-content";
 import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
@@ -34,6 +35,8 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
             secondaryHref={shell?.sticky_secondary_href ?? null}
             showAfterPx={shell?.sticky_show_after_px ?? DEFAULT_STICKY_SHOW_AFTER_PX}
           />
+          {/* Cookie banner + consent-gated GTM */}
+          <ConsentGate />
           {/* Analytics — only on public pages, not admin */}
           <Analytics />
         </div>

@@ -1,29 +1,65 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import "./(marketing)/redesign.css";
+import { SiteHeader } from "@/components/redesign/site-header";
+import { SiteFooter } from "@/components/redesign/site-footer";
+import { ConsentGate } from "@/components/redesign/consent-gate";
+import { renderInline } from "@/lib/content/inline";
+import { stripInlineMarkdown } from "@/components/ui/rich-text";
+import {
+  getNotFoundPage,
+  getSiteShell,
+  resolveNotFoundPage,
+} from "@/lib/supabase/site-content";
 
-export default function NotFound() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = resolveNotFoundPage(await getNotFoundPage());
+
+  return {
+    title: { absolute: stripInlineMarkdown(page.seoTitle) },
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function NotFound() {
+  const [shell, pageRow] = await Promise.all([
+    getSiteShell(),
+    getNotFoundPage(),
+  ]);
+  const page = resolveNotFoundPage(pageRow);
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-      <p className="text-sm font-medium text-muted-foreground">404</p>
-      <h1 className="mt-2 text-2xl font-bold">Page not found</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
-      </p>
-      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-        <Button asChild>
-          <Link href="/">
-            <ArrowLeft className="h-4 w-4" />
-            Home
-          </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href="/work">View Work</Link>
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link href="/contact">Contact</Link>
-        </Button>
-      </div>
+    <div className="rd-theme flex min-h-screen flex-col">
+      {shell?.skip_link_label && (
+        <a href="#main" className="rd-skip">
+          {shell.skip_link_label}
+        </a>
+      )}
+      <SiteHeader />
+      <main id="main" className="flex-1" tabIndex={-1}>
+        <section className="rd-404 rd-lhero rd-dark">
+          <div className="rd-wrap">
+            {page.eyebrow && (
+              <span className="rd-eyebrow">{page.eyebrow}</span>
+            )}
+            <h1>{renderInline(page.heading)}</h1>
+            {page.body && <p className="rd-404-body">{page.body}</p>}
+            <div className="rd-404-actions">
+              {page.primaryLabel && page.primaryHref && (
+                <a className="rd-btn rd-btn-p" href={page.primaryHref}>
+                  {page.primaryLabel}
+                </a>
+              )}
+              {page.secondaryLabel && page.secondaryHref && (
+                <a className="rd-btn rd-btn-g" href={page.secondaryHref}>
+                  {page.secondaryLabel}
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+      <ConsentGate />
     </div>
   );
 }

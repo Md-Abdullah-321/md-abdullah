@@ -14,7 +14,10 @@ import {
   isValidOptionalHref,
   isValidOptionalImage,
 } from "@/lib/content/validation";
-import { DEFAULT_SHELL_LABELS } from "@/lib/content/defaults";
+import {
+  DEFAULT_BREADCRUMB_ARIA_LABEL,
+  DEFAULT_SHELL_LABELS,
+} from "@/lib/content/defaults";
 
 export interface ActionResult {
   success: boolean;
@@ -60,6 +63,7 @@ export async function saveSiteShell(
   const nav_aria_label = field(formData, "nav_aria_label");
   const close_menu_label = field(formData, "close_menu_label");
   const og_image_url = field(formData, "og_image_url");
+  const brand_logo_url = field(formData, "brand_logo_url");
   const sticky_show_after_px = parseInt(
     field(formData, "sticky_show_after_px"),
     10,
@@ -108,11 +112,20 @@ export async function saveSiteShell(
     };
   }
 
+  if (!isValidOptionalImage(brand_logo_url)) {
+    return {
+      success: false,
+      error: `Invalid logo: ${brand_logo_url}. Use an /images/... path or an https URL.`,
+    };
+  }
+
   try {
     await updateSiteShell(id, {
       brand_mark,
       brand_name,
       brand_href,
+      brand_logo_url: optional(brand_logo_url),
+      brand_logo_alt: optional(field(formData, "brand_logo_alt")),
       nav_aria_label,
       close_menu_label,
       skip_link_label: field(formData, "skip_link_label"),
@@ -150,6 +163,9 @@ export async function saveSiteShell(
       label_new_tab:
         field(formData, "label_new_tab") || DEFAULT_SHELL_LABELS.newTab,
       label_stars: field(formData, "label_stars") || DEFAULT_SHELL_LABELS.stars,
+      label_breadcrumb:
+        field(formData, "label_breadcrumb") ||
+        DEFAULT_BREADCRUMB_ARIA_LABEL,
     });
   } catch (e) {
     console.error("[Admin] Save site shell error:", e);

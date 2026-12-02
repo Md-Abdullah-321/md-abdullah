@@ -33,7 +33,9 @@ export async function generateMetadata(
   const study = await getCaseStudyBySlug(slug);
   if (!study) return { title: "Not Found" };
 
-  const title = study.seoTitle ?? `${study.projectTitle} | Work`;
+  const title =
+    stripInlineMarkdown(study.seoTitle ?? "") ||
+    `${stripInlineMarkdown(study.projectTitle)} | Work`;
   const description =
     stripInlineMarkdown(study.seoDescription ?? study.intro ?? "") || undefined;
   const image = study.ogImageUrl ?? study.videoPosterUrl ?? undefined;

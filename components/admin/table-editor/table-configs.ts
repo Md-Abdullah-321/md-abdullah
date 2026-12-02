@@ -393,6 +393,12 @@ export const WORK_PAGE_GROUPS: WorkPageGroup[] = [
         maxLength: 40,
         hint: "Shown after the breadcrumb slash.",
       },
+      {
+        name: "og_image_url",
+        label: "OG image",
+        type: "image",
+        hint: "Shown when /work is shared. Falls back to the site OG image. Ideally 1200×630.",
+      },
     ],
   },
   {

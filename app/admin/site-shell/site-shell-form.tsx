@@ -145,14 +145,23 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
       <fieldset className="space-y-4">
         <legend className="text-lg font-semibold">Brand &amp; header</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Brand mark" name="brand_mark" required defaultValue={shell.brand_mark} hint="Short monogram shown in the logo tile." />
-          <TextField label="Brand name" name="brand_name" required defaultValue={shell.brand_name} />
+          <TextField label="Brand mark" name="brand_mark" required defaultValue={shell.brand_mark} hint="Text fallback shown in the logo tile when no logo image is set." />
+          <TextField label="Brand name" name="brand_name" required defaultValue={shell.brand_name} hint="The wordmark text shown beside the logo." />
           <TextField label="Brand link" name="brand_href" required defaultValue={shell.brand_href} hint="Where the logo points. Use /, #, mailto:, tel:, http:// or https://." />
           <TextField label="Nav aria-label" name="nav_aria_label" required defaultValue={shell.nav_aria_label} hint="Screen-reader label for the main navigation." />
           <TextField label="Skip link label" name="skip_link_label" defaultValue={shell.skip_link_label} />
           <TextField label="Menu button label" name="menu_button_label" defaultValue={shell.menu_button_label} hint="Accessible label for the closed mobile menu button." />
           <TextField label="Close menu label" name="close_menu_label" required defaultValue={shell.close_menu_label} hint="Accessible label for the open mobile menu button." />
         </div>
+        <ImageUploadField
+          label="Logo mark"
+          name="brand_logo_url"
+          defaultValue={shell.brand_logo_url}
+          altName="brand_logo_alt"
+          altLabel="Logo alt text"
+          defaultAlt={shell.brand_logo_alt}
+          hint="Upload an image or paste /images/brand/ma-mark.svg. Leave empty to fall back to the MA text tile. The wordmark stays live text."
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Header CTA label" name="header_cta_label" defaultValue={shell.header_cta_label} />
           <TextField label="Header CTA link" name="header_cta_href" defaultValue={shell.header_cta_href} hint="Use /, #, mailto:, tel:, http:// or https://." />
@@ -240,6 +249,7 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
           <TextField label="Services: “built with” label" name="label_built_with" defaultValue={shell.label_built_with} />
           <TextField label="New-tab announcement" name="label_new_tab" defaultValue={shell.label_new_tab} hint="Visually hidden text on external links." />
           <TextField label="Stars announcement" name="label_stars" defaultValue={shell.label_stars} hint="Use {n} for the rating, e.g. “{n} out of 5 stars”." />
+          <TextField label="Breadcrumb aria-label" name="label_breadcrumb" defaultValue={shell.label_breadcrumb} hint="Screen-reader name for the page breadcrumb (e.g. “Breadcrumb”)." />
         </div>
       </fieldset>
 

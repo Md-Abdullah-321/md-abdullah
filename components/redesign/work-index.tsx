@@ -249,8 +249,7 @@ function CaseCard({
               <Link href={project.href}>
                 {page.read_label}
                 <span className="rd-sr">
-                  {" "}
-                  {labels.for} {project.title}
+                  {` ${labels.for} ${project.title}`}
                 </span>
               </Link>
             )}
@@ -261,10 +260,10 @@ function CaseCard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {page.walkthrough_label} <ExternalIcon />
+                {page.walkthrough_label}
+                <ExternalIcon />
                 <span className="rd-sr">
-                  {" "}
-                  {labels.for} {project.title} {labels.newTab}
+                  {` ${labels.for} ${project.title} ${labels.newTab}`}
                 </span>
               </a>
             )}
@@ -275,10 +274,10 @@ function CaseCard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {page.website_label} <ExternalIcon />
+                {page.website_label}
+                <ExternalIcon />
                 <span className="rd-sr">
-                  {" "}
-                  {labels.for} {project.title} {labels.newTab}
+                  {` ${labels.for} ${project.title} ${labels.newTab}`}
                 </span>
               </a>
             )}
@@ -289,13 +288,22 @@ function CaseCard({
   );
 }
 
-function Hero({ page, stats }: { page: WorkPage; stats: WorkStat[] }) {
+function Hero({
+  page,
+  stats,
+  breadcrumbLabel,
+}: {
+  page: WorkPage;
+  stats: WorkStat[];
+  breadcrumbLabel: string;
+}) {
   return (
     <section className="rd-wk-phero rd-dark">
       <div className="rd-wrap">
         <PageCrumb
           homeLabel={page.breadcrumb_home_label}
           currentLabel={page.breadcrumb_label ?? ""}
+          ariaLabel={breadcrumbLabel}
         />
         {page.eyebrow && <span className="rd-eyebrow">{page.eyebrow}</span>}
         {page.heading && <h1>{renderInline(page.heading)}</h1>}
@@ -392,7 +400,7 @@ export function WorkIndexView({
 
   return (
     <>
-      <Hero page={page} stats={stats} />
+      <Hero page={page} stats={stats} breadcrumbLabel={labels.breadcrumb} />
 
       {hasCases && (
         <section className="rd-wk-work rd-dark">

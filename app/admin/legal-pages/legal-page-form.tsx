@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldsGrid, type FieldDef } from "@/components/admin/table-editor";
 import { renderLegalBody } from "@/lib/content/legal-body";
+import { GOVERNING_LAW_FIELDS } from "./config";
 import { saveLegalPage, type ActionResult } from "./actions";
 
 const initialResult: ActionResult = { success: false };
@@ -102,6 +103,22 @@ export function LegalPageForm({
           </div>
         )}
       </div>
+
+      <fieldset className="rounded-md border border-border p-3 sm:p-4">
+        <legend className="px-1 text-sm font-semibold">
+          Governing law &amp; jurisdiction — not shown on the site until you
+          fill in both fields
+        </legend>
+        <p className="mb-3 text-xs text-muted-foreground">
+          Optional. When both fields are filled, this section is rendered after
+          the main body using the same formatting rules.
+        </p>
+        <FieldsGrid
+          fields={GOVERNING_LAW_FIELDS}
+          values={values}
+          idPrefix={`legal-${slug}-governing`}
+        />
+      </fieldset>
 
       <Button type="submit" size="sm" loading={saving}>
         Save

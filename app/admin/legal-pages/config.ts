@@ -13,6 +13,25 @@ export const LEGAL_BODY_FIELD: FieldDef = {
   maxLength: 60000,
 };
 
+/** Optional governing-law section, edited in its own card. */
+export const GOVERNING_LAW_FIELDS: FieldDef[] = [
+  {
+    name: "governing_law_heading",
+    label: "Heading",
+    type: "text",
+    maxLength: 160,
+    hint: "e.g. “Governing law & jurisdiction”. The section is hidden until both fields are filled.",
+  },
+  {
+    name: "governing_law_body",
+    label: "Body",
+    type: "textarea",
+    rows: 4,
+    maxLength: 4000,
+    hint: "Uses the same format as the main body. The section is hidden until both fields are filled.",
+  },
+];
+
 export const LEGAL_FIELDS: FieldDef[] = [
   { name: "title", label: "Title", type: "text", required: true, maxLength: 160 },
   { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
@@ -31,6 +50,12 @@ export const LEGAL_FIELDS: FieldDef[] = [
     rows: 2,
     maxLength: 160,
     hint: "Up to 160 characters.",
+  },
+  {
+    name: "og_image_url",
+    label: "OG image",
+    type: "image",
+    hint: "Shown when this page is shared. Falls back to the site OG image. Ideally 1200×630.",
   },
   {
     name: "breadcrumb_home_label",
@@ -87,9 +112,12 @@ export const LEGAL_FIELDS: FieldDef[] = [
   },
   { name: "published", label: "Published", type: "boolean" },
   LEGAL_BODY_FIELD,
+  ...GOVERNING_LAW_FIELDS,
 ];
 
-/** Fields rendered by the generic grid; body has its own editor. */
+/** Fields rendered by the generic grid; body and governing law have their own cards. */
 export const LEGAL_EDITOR_FIELDS: FieldDef[] = LEGAL_FIELDS.filter(
-  (field) => field.name !== LEGAL_BODY_FIELD.name,
+  (field) =>
+    field.name !== LEGAL_BODY_FIELD.name &&
+    !GOVERNING_LAW_FIELDS.some((governing) => governing.name === field.name),
 );
