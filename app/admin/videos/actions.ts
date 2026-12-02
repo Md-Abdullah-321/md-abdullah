@@ -175,15 +175,8 @@ export async function unpublishVideo(id: string): Promise<ActionResult> {
 export async function deleteVideo(id: string): Promise<ActionResult> {
   const supabase = await createClient();
 
-  // Check if video is referenced by project_videos
-  const { data: refs } = await supabase
-    .from("project_videos")
-    .select("id")
-    .eq("video_id", id)
-    .limit(1);
-
-  // Note: project_videos.video_id stores the provider video ID, not our library ID
-  // The videos library is a standalone entity — safe to delete directly
+  // project_videos.video_id stores the provider video ID, not our library ID,
+  // and the videos library is a standalone entity — safe to delete directly.
 
   const { error } = await supabase.from("videos").delete().eq("id", id);
 

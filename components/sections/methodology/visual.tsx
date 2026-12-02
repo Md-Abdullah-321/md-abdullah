@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Globe, Users, Zap, Cable, Calendar, Send, CheckCircle2 } from "lucide-react";
+import { Globe, Users, Calendar, Send, CheckCircle2 } from "lucide-react";
 
 interface MethodologyVisualProps {
   activeStep: number;
@@ -197,7 +197,7 @@ function MiniNode({ label }: { label: string }) {
   );
 }
 
-function BuildItem({ label, done, active, pending }: { label: string; done?: boolean; active?: boolean; pending?: boolean }) {
+function BuildItem({ label, done, active }: { label: string; done?: boolean; active?: boolean; pending?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <CheckCircle2 className={cn("h-3.5 w-3.5", done ? "text-success" : active ? "text-primary" : "text-border")} />

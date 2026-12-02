@@ -54,8 +54,6 @@ function validate(data: ServiceFormData): string | null {
   return null;
 }
 
-const VALID_ICONS = ["users", "zap", "cable", "bot", "code", "wrench", "settings", "database", "globe", ""];
-
 function revalidateServicePages() {
   revalidatePath("/");
   revalidatePath("/services");

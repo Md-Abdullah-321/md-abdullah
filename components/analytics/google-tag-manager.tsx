@@ -16,8 +16,8 @@ export function GoogleTagManager() {
 
   return (
     <>
+      {/* eslint-disable-next-line @next/next/next-script-for-ga -- Inline GTM loader must be server-rendered for Google's tag tester. */}
       <script
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
           __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
