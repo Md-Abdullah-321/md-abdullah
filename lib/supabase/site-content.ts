@@ -338,3 +338,571 @@ export async function deleteHomeStat(id: string): Promise<void> {
   const { error } = await supabase.from("home_stats").delete().eq("id", id);
   if (error) throw error;
 }
+
+/* ─── Landing sections: types ─────────────────────────── */
+
+export type HomeSectionKey =
+  | "problems"
+  | "demos"
+  | "services"
+  | "work"
+  | "reviews"
+  | "process"
+  | "faq"
+  | "contact";
+
+export type HomeServiceKind = "main" | "also";
+
+export type HomeServiceIcon =
+  | "mic"
+  | "message"
+  | "crm"
+  | "connect"
+  | "code"
+  | "mail";
+
+export type HomeContactIcon =
+  | "calendar"
+  | "mail"
+  | "whatsapp"
+  | "layers"
+  | "list"
+  | "linkedin";
+
+export interface HomeSectionHead {
+  id: string;
+  key: HomeSectionKey;
+  eyebrow: string | null;
+  heading: string | null;
+  lead: string | null;
+  body_title: string | null;
+  body_text: string | null;
+  cta_label: string | null;
+  cta_href: string | null;
+  link_label: string | null;
+  link_href: string | null;
+  link_note: string | null;
+  note_text: string | null;
+  sort_order: number;
+  updated_at: string;
+}
+
+export type HomeSectionHeads = Partial<
+  Record<HomeSectionKey, HomeSectionHead>
+>;
+
+export interface HomeProblem {
+  id: string;
+  tag: string;
+  title: string;
+  text: string | null;
+  fix: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeDemo {
+  id: string;
+  tag: string | null;
+  thumb_title: string | null;
+  title: string;
+  description: string | null;
+  href: string;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeService {
+  id: string;
+  kind: HomeServiceKind;
+  icon: HomeServiceIcon;
+  title: string;
+  outcome: string | null;
+  description: string | null;
+  bullets: string[];
+  built_with: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeProcessStep {
+  id: string;
+  title: string;
+  text: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeFaq {
+  id: string;
+  question: string;
+  answer: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeAbout {
+  id: string;
+  image_url: string | null;
+  image_alt: string | null;
+  tag_name: string | null;
+  tag_label: string | null;
+  body: string | null;
+  link_label: string | null;
+  link_href: string | null;
+  tools_title: string | null;
+  tools_text: string | null;
+  updated_at: string;
+}
+
+export interface HomeAboutFact {
+  id: string;
+  label: string;
+  value: string;
+  note: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeContact {
+  id: string;
+  email_row_text: string | null;
+  email_row_address: string | null;
+  form_heading: string | null;
+  form_intro: string | null;
+  name_label: string | null;
+  name_placeholder: string | null;
+  email_label: string | null;
+  email_placeholder: string | null;
+  message_label: string | null;
+  message_placeholder: string | null;
+  consent_text: string | null;
+  submit_label: string | null;
+  success_message: string | null;
+  form_note: string | null;
+  updated_at: string;
+}
+
+export interface HomeContactWay {
+  id: string;
+  icon: HomeContactIcon;
+  title: string;
+  description: string | null;
+  href: string;
+  new_tab: boolean;
+  is_primary: boolean;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeContactRate {
+  id: string;
+  value: string;
+  label: string;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HomeProjectMetric {
+  value: string;
+  label: string;
+}
+
+export interface HomeProjectCard {
+  id: string;
+  slug: string;
+  href: string;
+  title: string;
+  image_url: string | null;
+  image_alt: string | null;
+  category: string | null;
+  goal: string | null;
+  built: string | null;
+  result: string | null;
+  metrics: HomeProjectMetric[];
+  summary: string | null;
+  home_slot: "featured" | "more";
+  home_sort: number;
+}
+
+export interface HomeProjects {
+  featured: HomeProjectCard[];
+  more: HomeProjectCard[];
+}
+
+export interface HomeReview {
+  id: string;
+  client_name: string;
+  client_role: string | null;
+  company: string | null;
+  text: string;
+  initials: string;
+  source_label: string | null;
+  rating: number;
+  featured: boolean;
+  sort_order: number;
+}
+
+interface HomeProjectRow {
+  id: string;
+  slug: string;
+  title: string;
+  card_image_url: string | null;
+  card_image_alt: string | null;
+  card_category: string | null;
+  card_title: string | null;
+  card_goal: string | null;
+  card_built: string | null;
+  card_result: string | null;
+  card_metrics: unknown;
+  card_summary: string | null;
+  home_slot: "featured" | "more" | null;
+  home_sort: number;
+}
+
+interface HomeReviewRow {
+  id: string;
+  client_name: string;
+  client_role: string | null;
+  company: string | null;
+  quote: string | null;
+  home_excerpt: string | null;
+  avatar_initials: string | null;
+  source_label: string | null;
+  rating: number | null;
+  home_featured: boolean;
+  home_sort: number;
+}
+
+function textOrNull(value: string | null | undefined): string | null {
+  const trimmed = (value ?? "").trim();
+  return trimmed === "" ? null : trimmed;
+}
+
+function toMetrics(value: unknown): HomeProjectMetric[] {
+  if (!Array.isArray(value)) return [];
+  const metrics: HomeProjectMetric[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    if (typeof record.value !== "string" || typeof record.label !== "string") {
+      continue;
+    }
+    metrics.push({ value: record.value, label: record.label });
+  }
+  return metrics;
+}
+
+/** First letters of the first two words, e.g. "Samantha Venegas" → "SV". */
+export function initialsFromName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+/* ─── Landing sections: public getters (cached, never throw) ─── */
+
+async function selectPublished<T>(table: string): Promise<T[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from(table)
+      .select("*")
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
+
+    if (error || !data) return [];
+    return data as T[];
+  } catch {
+    return [];
+  }
+}
+
+export const getHomeSectionHeads = cache(
+  async (): Promise<HomeSectionHeads> => {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("home_section_heads")
+        .select("*")
+        .order("sort_order", { ascending: true });
+
+      if (error || !data) return {};
+
+      const heads: HomeSectionHeads = {};
+      for (const row of data as HomeSectionHead[]) {
+        heads[row.key] = row;
+      }
+      return heads;
+    } catch {
+      return {};
+    }
+  },
+);
+
+export const getHomeProblems = cache(
+  (): Promise<HomeProblem[]> => selectPublished<HomeProblem>("home_problems"),
+);
+
+export const getHomeDemos = cache(
+  (): Promise<HomeDemo[]> => selectPublished<HomeDemo>("home_demos"),
+);
+
+export const getHomeServices = cache(
+  (): Promise<HomeService[]> => selectPublished<HomeService>("home_services"),
+);
+
+export const getHomeProcessSteps = cache(
+  (): Promise<HomeProcessStep[]> =>
+    selectPublished<HomeProcessStep>("home_process_steps"),
+);
+
+export const getHomeFaqs = cache(
+  (): Promise<HomeFaq[]> => selectPublished<HomeFaq>("home_faqs"),
+);
+
+export const getHomeAboutFacts = cache(
+  (): Promise<HomeAboutFact[]> =>
+    selectPublished<HomeAboutFact>("home_about_facts"),
+);
+
+export const getHomeContactWays = cache(
+  (): Promise<HomeContactWay[]> =>
+    selectPublished<HomeContactWay>("home_contact_ways"),
+);
+
+export const getHomeContactRates = cache(
+  (): Promise<HomeContactRate[]> =>
+    selectPublished<HomeContactRate>("home_contact_rates"),
+);
+
+export const getHomeAbout = cache(async (): Promise<HomeAbout | null> => {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("home_about")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data as HomeAbout;
+  } catch {
+    return null;
+  }
+});
+
+export const getHomeContact = cache(async (): Promise<HomeContact | null> => {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("home_contact")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data as HomeContact;
+  } catch {
+    return null;
+  }
+});
+
+export const getHomeProjects = cache(async (): Promise<HomeProjects> => {
+  const empty: HomeProjects = { featured: [], more: [] };
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select(
+        "id, slug, title, card_image_url, card_image_alt, card_category, card_title, card_goal, card_built, card_result, card_metrics, card_summary, home_slot, home_sort",
+      )
+      .eq("published", true)
+      .not("home_slot", "is", null)
+      .order("home_sort", { ascending: true });
+
+    if (error || !data) return empty;
+
+    const projects: HomeProjects = { featured: [], more: [] };
+    for (const row of data as HomeProjectRow[]) {
+      if (row.home_slot !== "featured" && row.home_slot !== "more") continue;
+      const card: HomeProjectCard = {
+        id: row.id,
+        slug: row.slug,
+        href: `/work/${row.slug}`,
+        title: textOrNull(row.card_title) ?? row.title,
+        image_url: textOrNull(row.card_image_url),
+        image_alt: textOrNull(row.card_image_alt),
+        category: textOrNull(row.card_category),
+        goal: textOrNull(row.card_goal),
+        built: textOrNull(row.card_built),
+        result: textOrNull(row.card_result),
+        metrics: toMetrics(row.card_metrics),
+        summary: textOrNull(row.card_summary),
+        home_slot: row.home_slot,
+        home_sort: row.home_sort,
+      };
+      projects[row.home_slot].push(card);
+    }
+    return projects;
+  } catch {
+    return empty;
+  }
+});
+
+export const getHomeReviews = cache(async (): Promise<HomeReview[]> => {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select(
+        "id, client_name, client_role, company, quote, home_excerpt, avatar_initials, source_label, rating, home_featured, home_sort",
+      )
+      .eq("published", true)
+      .eq("show_on_home", true)
+      .order("home_sort", { ascending: true });
+
+    if (error || !data) return [];
+
+    return (data as HomeReviewRow[]).map((row) => ({
+      id: row.id,
+      client_name: row.client_name,
+      client_role: textOrNull(row.client_role),
+      company: textOrNull(row.company),
+      text: textOrNull(row.home_excerpt) ?? (row.quote ?? "").trim(),
+      initials:
+        textOrNull(row.avatar_initials) ?? initialsFromName(row.client_name),
+      source_label: textOrNull(row.source_label),
+      rating: row.rating ?? 5,
+      featured: row.home_featured,
+      sort_order: row.home_sort,
+    }));
+  } catch {
+    return [];
+  }
+});
+
+/* ─── Landing sections: admin reads (all rows, throw) ─── */
+
+export async function getHomeRowsAdmin<T>(
+  table: string,
+  orderColumn = "sort_order",
+): Promise<T[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(table)
+    .select("*")
+    .order(orderColumn, { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as T[];
+}
+
+export function getHomeSectionHeadsAdmin(): Promise<HomeSectionHead[]> {
+  return getHomeRowsAdmin<HomeSectionHead>("home_section_heads");
+}
+
+export function getHomeProblemsAdmin(): Promise<HomeProblem[]> {
+  return getHomeRowsAdmin<HomeProblem>("home_problems");
+}
+
+export function getHomeDemosAdmin(): Promise<HomeDemo[]> {
+  return getHomeRowsAdmin<HomeDemo>("home_demos");
+}
+
+export function getHomeServicesAdmin(): Promise<HomeService[]> {
+  return getHomeRowsAdmin<HomeService>("home_services");
+}
+
+export function getHomeProcessStepsAdmin(): Promise<HomeProcessStep[]> {
+  return getHomeRowsAdmin<HomeProcessStep>("home_process_steps");
+}
+
+export function getHomeFaqsAdmin(): Promise<HomeFaq[]> {
+  return getHomeRowsAdmin<HomeFaq>("home_faqs");
+}
+
+export function getHomeAboutFactsAdmin(): Promise<HomeAboutFact[]> {
+  return getHomeRowsAdmin<HomeAboutFact>("home_about_facts");
+}
+
+export function getHomeContactWaysAdmin(): Promise<HomeContactWay[]> {
+  return getHomeRowsAdmin<HomeContactWay>("home_contact_ways");
+}
+
+export function getHomeContactRatesAdmin(): Promise<HomeContactRate[]> {
+  return getHomeRowsAdmin<HomeContactRate>("home_contact_rates");
+}
+
+/* ─── Landing sections: admin mutations (throw) ───────── */
+
+export async function insertHomeRow(
+  table: string,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.from(table).insert(values);
+  if (error) throw error;
+}
+
+export async function updateHomeRow(
+  table: string,
+  id: string,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.from(table).update(values).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteHomeRow(
+  table: string,
+  id: string,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function setHomeRowPublished(
+  table: string,
+  id: string,
+  published: boolean,
+): Promise<void> {
+  await updateHomeRow(table, id, { published });
+}
+
+/** Persist a new `sort_order` for every id, in the given order. */
+export async function reorderHomeRows(
+  table: string,
+  orderedIds: string[],
+): Promise<void> {
+  const supabase = await createClient();
+  const results = await Promise.all(
+    orderedIds.map((id, index) =>
+      supabase.from(table).update({ sort_order: index }).eq("id", id),
+    ),
+  );
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
+}
