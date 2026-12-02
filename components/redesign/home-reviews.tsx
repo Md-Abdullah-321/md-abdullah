@@ -1,18 +1,23 @@
 import {
+  formatStarsLabel,
   getHomeReviews,
   getHomeSectionHeads,
+  getSiteShell,
+  resolveShellLabels,
 } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
 import { SectionHead } from "./section-head";
 
 export async function HomeReviews() {
-  const [heads, reviews] = await Promise.all([
+  const [heads, reviews, shell] = await Promise.all([
     getHomeSectionHeads(),
     getHomeReviews(),
+    getSiteShell(),
   ]);
 
   if (reviews.length === 0) return null;
   const head = heads.reviews;
+  const labels = resolveShellLabels(shell);
 
   const hasCta = Boolean(
     head?.body_title &&
@@ -22,12 +27,17 @@ export async function HomeReviews() {
   );
 
   return (
-    <section id="reviews" className="rd-section rd-reviews rd-dark">
+    <section
+      id="reviews"
+      className="rd-section rd-reviews rd-dark"
+      aria-labelledby={head?.heading ? "reviews-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="reviews-title"
         />
 
         <div className="rd-rgrid">
@@ -39,7 +49,7 @@ export async function HomeReviews() {
               <div
                 className="rd-stars"
                 role="img"
-                aria-label={`${review.rating} out of 5 stars`}
+                aria-label={formatStarsLabel(labels.stars, review.rating)}
               >
                 {"★".repeat(review.rating)}
               </div>

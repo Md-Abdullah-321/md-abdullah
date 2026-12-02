@@ -47,12 +47,17 @@ export async function HomeProblems() {
   const head = heads.problems;
 
   return (
-    <section id="problems" className="rd-section rd-light">
+    <section
+      id="problems"
+      className="rd-section rd-light"
+      aria-labelledby={head?.heading ? "problems-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="problems-title"
         />
 
         <div className="rd-probs">

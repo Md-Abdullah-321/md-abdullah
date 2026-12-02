@@ -9,8 +9,7 @@ import { HomeProcess } from "@/components/redesign/home-process";
 import { HomeFaq } from "@/components/redesign/home-faq";
 import { HomeAbout } from "@/components/redesign/home-about";
 import { HomeContact } from "@/components/redesign/home-contact";
-import { getHomeFaqs } from "@/lib/supabase/site-content";
-import { getSiteSettings } from "@/lib/supabase/settings";
+import { getHomeFaqs, getSiteShell } from "@/lib/supabase/site-content";
 import {
   generateFaqJsonLd,
   generateWebsiteJsonLd,
@@ -23,15 +22,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [settings, faqs] = await Promise.all([
-    getSiteSettings(),
-    getHomeFaqs(),
-  ]);
+  const [shell, faqs] = await Promise.all([getSiteShell(), getHomeFaqs()]);
   const faqJsonLd = generateFaqJsonLd(faqs);
 
   return (
     <>
-      <JsonLd data={generateWebsiteJsonLd(settings)} />
+      <JsonLd
+        data={generateWebsiteJsonLd({
+          name: shell?.brand_name,
+          description: shell?.seo_description,
+        })}
+      />
       {faqJsonLd.mainEntity.length > 0 && <JsonLd data={faqJsonLd} />}
       <HomeHero />
       <TrustStrip />

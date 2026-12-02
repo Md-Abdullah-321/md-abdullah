@@ -1,5 +1,6 @@
 import type { SiteSettings } from "@/lib/supabase/settings";
 import { SITE_URL } from "@/lib/constants";
+import { DEFAULT_SEO } from "@/lib/content/defaults";
 
 /**
  * Generate Person JSON-LD structured data.
@@ -37,23 +38,16 @@ export function generatePersonJsonLd(settings: SiteSettings) {
 /**
  * Generate WebSite JSON-LD structured data.
  */
-export function generateWebsiteJsonLd(settings: SiteSettings) {
+export function generateWebsiteJsonLd(input: {
+  name?: string | null;
+  description?: string | null;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: settings.name || "Md Abdullah",
+    name: input.name || DEFAULT_SEO.siteName,
     url: SITE_URL,
-    description:
-      settings.site_description ||
-      "Automation & Integration Engineer helping businesses connect their tools and automate repetitive work.",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/work?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    description: input.description || DEFAULT_SEO.description,
   };
 }
 

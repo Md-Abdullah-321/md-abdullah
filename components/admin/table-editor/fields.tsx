@@ -4,6 +4,7 @@ import {
   pairsToLines,
 } from "./field-defs";
 import { inputClass } from "@/components/admin/form-fields";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 
 const INLINE_NOTE = (
   <>
@@ -54,6 +55,18 @@ export function FieldInput({
         />
         {field.label}
       </label>
+    );
+  }
+
+  if (field.type === "image") {
+    return (
+      <ImageUploadField
+        label={field.label}
+        name={field.name}
+        idPrefix={idPrefix ? `${idPrefix}-image` : undefined}
+        defaultValue={toText(value)}
+        hint={field.hint}
+      />
     );
   }
 
@@ -168,7 +181,7 @@ export function FieldsGrid({
   idPrefix: string;
   columns?: 1 | 2;
 }) {
-  const wide: string[] = ["textarea", "lines", "pairs", "boolean"];
+  const wide: string[] = ["textarea", "lines", "pairs", "boolean", "image"];
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">

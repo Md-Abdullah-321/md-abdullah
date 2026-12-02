@@ -24,13 +24,13 @@ import {
   DEMOS_TABLE,
   FACTS_TABLE,
   FAQ_TABLE,
-  HEAD_FIELDS,
   HEAD_KEYS,
   PROBLEMS_TABLE,
   PROCESS_TABLE,
   RATES_TABLE,
   SERVICES_TABLE,
   WAYS_TABLE,
+  headFieldsForKey,
   type TableConfig,
 } from "@/components/admin/table-editor/table-configs";
 
@@ -199,7 +199,7 @@ export default async function AdminHomeSectionsPage() {
               >
                 <SingleRowEditor
                   table="home_section_heads"
-                  fields={HEAD_FIELDS}
+                  fields={headFieldsForKey(key)}
                   values={(head ?? {}) as Record<string, unknown>}
                   id={head?.id ?? null}
                   scopeKey={key}

@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RichTextField } from "@/components/admin/rich-text-field";
 import { inputClass } from "@/components/admin/form-fields";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import {
   pairsToLines,
   type PairValue,
@@ -151,19 +152,16 @@ function LandingCardFieldset({ project }: { project?: ProjectData }) {
 
       {open && (
         <div className="space-y-4 border-t border-border p-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              id="card_image_url"
-              label="Card image"
-              value={project?.card_image_url}
-              placeholder="/images/redesign/work-...jpg or https://..."
-            />
-            <TextField
-              id="card_image_alt"
-              label="Card image alt text"
-              value={project?.card_image_alt}
-            />
-          </div>
+          <ImageUploadField
+            label="Card image"
+            name="card_image_url"
+            idPrefix="project-card"
+            defaultValue={project?.card_image_url}
+            altName="card_image_alt"
+            altLabel="Card image alt text"
+            defaultAlt={project?.card_image_alt}
+            hint="Upload a file, or paste an /images/... path or https URL."
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField

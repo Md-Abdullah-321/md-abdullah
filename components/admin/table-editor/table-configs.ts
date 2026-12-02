@@ -15,6 +15,7 @@ import {
   type FieldDef,
   type SelectOption,
 } from "./field-defs";
+import { DEFAULT_HOME_CONTACT_ERRORS } from "@/lib/content/defaults";
 
 export interface TableConfig {
   /** Database table name (allow-listed here, never taken from the client). */
@@ -195,7 +196,7 @@ export const HEAD_FIELDS: FieldDef[] = [
 export const ABOUT_FIELDS: FieldDef[] = [
   { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
   { name: "heading", label: "Heading", type: "textarea", rows: 2, maxLength: 200, inlineCopy: true },
-  { name: "image_url", label: "Portrait image", type: "url", image: true, hint: "An /images/... path or an https:// URL." },
+  { name: "image_url", label: "Portrait image", type: "image", hint: "Upload a file, or paste an /images/... path or https URL." },
   { name: "image_alt", label: "Portrait alt text", type: "text", maxLength: 200 },
   { name: "tag_name", label: "Name tag", type: "text", maxLength: 80 },
   { name: "tag_label", label: "Name tag subtitle", type: "text", maxLength: 120 },
@@ -228,6 +229,62 @@ export const CONTACT_FIELDS: FieldDef[] = [
   { name: "submit_label", label: "Submit button label", type: "text", maxLength: 80 },
   { name: "success_message", label: "Success message", type: "textarea", rows: 2, maxLength: 300 },
   { name: "form_note", label: "Form note", type: "text", maxLength: 240 },
+  {
+    name: "error_name_required",
+    label: "Error: name missing",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.nameRequired,
+    hint: "Shown when the name field is empty.",
+  },
+  {
+    name: "error_email_required",
+    label: "Error: email missing",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.emailRequired,
+    hint: "Shown when the email field is empty.",
+  },
+  {
+    name: "error_email_invalid",
+    label: "Error: email invalid",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.emailInvalid,
+    hint: "Shown when the email is filled in but malformed.",
+  },
+  {
+    name: "error_message_required",
+    label: "Error: message missing",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.messageRequired,
+    hint: "Shown when the message field is empty.",
+  },
+  {
+    name: "error_consent_required",
+    label: "Error: consent missing",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.consentRequired,
+    hint: "Shown when the consent checkbox is not ticked.",
+  },
+  {
+    name: "error_summary",
+    label: "Error: summary",
+    type: "text",
+    maxLength: 200,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.summary,
+    hint: "The form-level summary shown above the fields.",
+  },
+  {
+    name: "error_generic",
+    label: "Error: unexpected failure",
+    type: "text",
+    maxLength: 300,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.generic,
+    hint: "Shown when the submission fails for another reason.",
+  },
 ];
 
 export const HEAD_KEYS: { key: string; label: string; description: string }[] = [
@@ -240,5 +297,38 @@ export const HEAD_KEYS: { key: string; label: string; description: string }[] = 
   { key: "faq", label: "FAQ", description: "“Before you get in touch.”" },
   { key: "contact", label: "Contact", description: "“Ready to stop missing leads?”" },
 ];
+
+/**
+ * Only expose the heading fields each section actually renders, so editors
+ * cannot fill in copy that never appears on the page.
+ */
+const BASE_HEAD_FIELD_NAMES = ["eyebrow", "heading", "lead"];
+
+export const HEAD_FIELD_NAMES_BY_KEY: Record<string, string[]> = {
+  problems: BASE_HEAD_FIELD_NAMES,
+  process: BASE_HEAD_FIELD_NAMES,
+  faq: BASE_HEAD_FIELD_NAMES,
+  services: BASE_HEAD_FIELD_NAMES,
+  contact: BASE_HEAD_FIELD_NAMES,
+  demos: [...BASE_HEAD_FIELD_NAMES, "link_note", "link_label", "link_href"],
+  work: [...BASE_HEAD_FIELD_NAMES, "cta_label", "cta_href"],
+  reviews: [
+    ...BASE_HEAD_FIELD_NAMES,
+    "body_title",
+    "body_text",
+    "cta_label",
+    "cta_href",
+    "link_label",
+    "link_href",
+    "note_text",
+  ],
+};
+
+export function headFieldsForKey(key: string): FieldDef[] {
+  const names = HEAD_FIELD_NAMES_BY_KEY[key];
+  if (!names) return HEAD_FIELDS;
+  const allowed = new Set(names);
+  return HEAD_FIELDS.filter((field) => allowed.has(field.name));
+}
 
 export type { FieldDef, SelectOption };

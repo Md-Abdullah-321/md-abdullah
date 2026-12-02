@@ -15,12 +15,17 @@ export async function HomeProcess() {
   const head = heads.process;
 
   return (
-    <section id="process" className="rd-section rd-process rd-light">
+    <section
+      id="process"
+      className="rd-section rd-process rd-light"
+      aria-labelledby={head?.heading ? "process-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="process-title"
         />
 
         <ol className="rd-steps">

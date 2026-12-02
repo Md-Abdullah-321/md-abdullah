@@ -31,6 +31,17 @@
   border-radius: 8px;
 }
 
+/* On light backgrounds the green ring is ~1.5:1; use the dark ink instead so
+   every indicator clears 3:1 (WCAG 1.4.11). Dark sections keep the green. */
+.rd-light :focus-visible,
+.rd-demos :focus-visible,
+.rd-services :focus-visible,
+.rd-faq :focus-visible,
+.rd-about :focus-visible,
+.rd-dcard:focus-visible {
+  outline-color: var(--rd-ink);
+}
+
 .rd-wrap {
   max-width: var(--rd-max);
   margin: 0 auto;
@@ -1899,7 +1910,7 @@ a.rd-mini:hover {
 .rd-fld input,
 .rd-fld textarea {
   width: 100%;
-  border: 1px solid #8f9a94;
+  border: 1px solid #7d8a83;
   border-radius: 12px;
   padding: 13px 15px;
   font: inherit;
@@ -1925,6 +1936,11 @@ a.rd-mini:hover {
   font-size: 13px;
   margin-top: 6px;
 }
+/* Live regions stay in the DOM (and the a11y tree) for announcements, but
+   collapse to zero height when idle so the default layout is unchanged. */
+.rd-err:empty {
+  margin: 0;
+}
 .rd-consent {
   min-height: 44px;
   display: flex;
@@ -1949,7 +1965,27 @@ a.rd-mini:hover {
 .rd-form-error {
   color: #9a3412;
   font-size: 14px;
-  margin: -6px 0 14px;
+  margin: 0 0 8px;
+}
+/* Form-level summary: reserved space only while it carries errors. */
+.rd-form-summary:empty {
+  margin: 0;
+}
+.rd-form-summary {
+  margin: 0 0 14px;
+}
+.rd-form-error-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.rd-form-error-list a {
+  color: #9a3412;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rd-form .rd-btn {
   width: 100%;
