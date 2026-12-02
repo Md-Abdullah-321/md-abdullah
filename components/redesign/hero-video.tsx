@@ -16,6 +16,8 @@ interface HeroVideoProps {
   embedUrl: string | null;
   iframeTitle: string | null;
   playLabel: string | null;
+  /** `sizes` for the poster image; the home hero keeps its narrow default. */
+  imageSizes?: string;
 }
 
 export function HeroVideo({
@@ -26,6 +28,7 @@ export function HeroVideo({
   embedUrl,
   iframeTitle,
   playLabel,
+  imageSizes = "(max-width: 1020px) 50vw, 280px",
 }: HeroVideoProps) {
   const [playing, setPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -55,7 +58,7 @@ export function HeroVideo({
                 alt=""
                 fill
                 priority
-                sizes="(max-width: 1020px) 50vw, 280px"
+                sizes={imageSizes}
               />
             </div>
           )}

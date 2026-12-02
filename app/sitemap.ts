@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublishedProjects } from "@/lib/supabase/queries";
+import { getCaseStudySlugs } from "@/lib/supabase/case-study-content";
 import { SITE_URL } from "@/lib/constants";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -13,12 +13,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  // Dynamic: published projects
-  let projectPages: MetadataRoute.Sitemap = [];
+  // Dynamic: published case studies only
+  let caseStudyPages: MetadataRoute.Sitemap = [];
   try {
-    const projects = await getPublishedProjects();
-    projectPages = projects.map((project) => ({
-      url: `${SITE_URL}/work/${project.slug}`,
+    const studies = await getCaseStudySlugs();
+    caseStudyPages = studies.map((study) => ({
+      url: `${SITE_URL}/work/${study.slug}`,
+      lastModified: study.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     }));
@@ -26,5 +27,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Graceful fallback if Supabase unavailable
   }
 
-  return [...staticPages, ...projectPages];
+  return [...staticPages, ...caseStudyPages];
 }

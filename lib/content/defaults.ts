@@ -47,6 +47,34 @@ export const DEFAULT_SHELL_LABELS = {
   stars: "{n} out of 5 stars",
 };
 
+/** Case-study template copy; fallbacks for empty `case_study_page` fields. */
+export const DEFAULT_CASE_STUDY_PAGE = {
+  caseLabel: "Case study",
+  crumbHomeLabel: "Home",
+  crumbWorkLabel: "Work",
+  crumbWorkHref: "/work",
+  videoKicker: "Project walkthrough",
+  videoPlayLabel: "Play the project walkthrough",
+  snapshotTitle: "Snapshot",
+  labelClient: "Client",
+  labelCategory: "Category",
+  labelRole: "Role",
+  labelBuiltWith: "Built with",
+  labelVideo: "Video",
+  videoLinkLabel: "Watch walkthrough",
+  sideCtaTitle: "Have a similar problem?",
+  sideCtaDefaultText:
+    "Tell me what's happening. The first 30-minute call is free.",
+  sideCtaLabel: "Book a free call",
+  sideCtaHref: "/#contact",
+  prevLabel: "Previous",
+  nextLabel: "Next",
+  moreEyebrow: "More work",
+  moreHeading: "Keep *exploring.*",
+  backLabel: "Back to all work",
+  backHref: "/work",
+};
+
 /** Home contact form messages; fallbacks for `home_contact.error_*`. */
 export const DEFAULT_HOME_CONTACT_ERRORS = {
   nameRequired: "Name is required.",

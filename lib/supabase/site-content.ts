@@ -8,6 +8,7 @@
 
 import { cache } from "react";
 import { createClient } from "./server";
+import { createPublicClient } from "./public";
 import {
   DEFAULT_HOME_CONTACT_ERRORS,
   DEFAULT_SHELL_LABELS,
@@ -190,7 +191,7 @@ function groupNavLinks(rows: NavLink[]): NavLinks {
 
 export const getSiteShell = cache(async (): Promise<SiteShell | null> => {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("site_shell")
       .select("*")
@@ -270,7 +271,7 @@ export function resolveHomeContactErrors(
 
 export const getNavLinks = cache(async (): Promise<NavLinks> => {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("nav_links")
       .select("*")
@@ -1214,7 +1215,7 @@ function toTextArray(value: unknown): string[] {
 /** Single `work_page` row, cached per request. Null on error or missing row. */
 export const getWorkPage = cache(async (): Promise<WorkPage | null> => {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("work_page")
       .select("*")
