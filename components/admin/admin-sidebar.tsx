@@ -60,6 +60,7 @@ const navGroups: NavGroup[] = [
       { label: "Header & Footer", href: "/admin/site-shell", icon: <LayoutTemplate className="h-4 w-4" /> },
       { label: "Home hero", href: "/admin/home-hero", icon: <Home className="h-4 w-4" /> },
       { label: "Landing sections", href: "/admin/home-sections", icon: <LayoutList className="h-4 w-4" /> },
+      { label: "Work page", href: "/admin/work-page", icon: <Briefcase className="h-4 w-4" /> },
       { label: "Legal pages", href: "/admin/legal-pages", icon: <FileText className="h-4 w-4" /> },
     ],
   },

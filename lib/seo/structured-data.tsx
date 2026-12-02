@@ -79,6 +79,36 @@ export function generateProjectJsonLd(input: {
 }
 
 /**
+ * Generate CollectionPage + ItemList JSON-LD for the Work index (/work).
+ * Only the published projects actually shown on the page are listed.
+ */
+export function generateWorkIndexJsonLd(input: {
+  name: string;
+  description: string;
+  projects: { title: string; slug: string }[];
+}) {
+  const items = input.projects.map((project, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: `${SITE_URL}/work/${project.slug}`,
+    name: project.title,
+  }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: input.name,
+    description: input.description,
+    url: `${SITE_URL}/work`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items,
+    },
+    inLanguage: "en",
+  };
+}
+
+/**
  * Strip the inline copy convention so FAQ answers read as plain text.
  */
 function toPlainText(value: string): string {

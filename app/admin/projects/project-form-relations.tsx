@@ -8,6 +8,7 @@ import { RichTextField } from "@/components/admin/rich-text-field";
 import { inputClass } from "@/components/admin/form-fields";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import {
+  arrayToLines,
   pairsToLines,
   type PairValue,
 } from "@/components/admin/table-editor/field-defs";
@@ -49,6 +50,24 @@ interface ProjectData {
   card_summary?: string | null;
   home_slot?: "featured" | "more" | null;
   home_sort?: number;
+  work_slot?: "featured" | "case" | null;
+  work_sort?: number;
+  work_kicker?: string | null;
+  work_visual_title?: string | null;
+  work_visual_text?: string | null;
+  work_client?: string | null;
+  work_meta?: string | null;
+  work_title?: string | null;
+  work_goal?: string | null;
+  work_built?: string | null;
+  work_result?: string | null;
+  work_metrics?: PairValue[] | null;
+  work_chips?: string[] | null;
+  work_badges?: string[] | null;
+  work_walkthrough_url?: string | null;
+  work_website_url?: string | null;
+  work_image_url?: string | null;
+  work_image_alt?: string | null;
 }
 
 interface Option {
@@ -265,6 +284,229 @@ function LandingCardFieldset({ project }: { project?: ProjectData }) {
   );
 }
 
+const WORK_SLOT_OPTIONS = [
+  { value: "", label: "Not on Work page" },
+  { value: "featured", label: "Featured" },
+  { value: "case", label: "Case card" },
+];
+
+function WorkPageFieldset({ project }: { project?: ProjectData }) {
+  const [open, setOpen] = useState(
+    Boolean(project?.work_slot || project?.work_title),
+  );
+
+  return (
+    <fieldset className="rounded-md border border-border">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 p-4 text-left"
+      >
+        <span>
+          <span className="block text-lg font-semibold">Work page card</span>
+          <span className="block text-xs text-muted-foreground">
+            The card copy shown on the /work index. Only published projects with
+            a slot set appear there.
+          </span>
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div className="space-y-4 border-t border-border p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="work_slot" className="block text-sm font-medium">
+                Placement
+              </label>
+              <select
+                id="work_slot"
+                name="work_slot"
+                defaultValue={project?.work_slot ?? ""}
+                className={inputClass}
+              >
+                {WORK_SLOT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="work_sort" className="block text-sm font-medium">
+                Work order
+              </label>
+              <input
+                type="number"
+                id="work_sort"
+                name="work_sort"
+                defaultValue={project?.work_sort ?? 0}
+                className={`${inputClass} max-w-24`}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="work_kicker"
+              label="Kicker"
+              value={project?.work_kicker}
+              placeholder="Featured walkthrough"
+            />
+            <TextField
+              id="work_title"
+              label="Card title"
+              value={project?.work_title}
+              placeholder="Falls back to the landing card title, then the project title"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="work_client"
+              label="Client"
+              value={project?.work_client}
+              placeholder="Shown above the card title"
+            />
+            <TextField
+              id="work_meta"
+              label="Client meta"
+              value={project?.work_meta}
+              placeholder="· US · Insurance"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="work_visual_title" className="block text-sm font-medium">
+              Visual title
+            </label>
+            <input
+              id="work_visual_title"
+              name="work_visual_title"
+              defaultValue={project?.work_visual_title ?? ""}
+              placeholder="The line overlaid on the poster (supports *italic green*)"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="work_visual_text" className="block text-sm font-medium">
+              Visual text
+            </label>
+            <textarea
+              id="work_visual_text"
+              name="work_visual_text"
+              rows={2}
+              defaultValue={project?.work_visual_text ?? ""}
+              placeholder="The small line under the poster title (featured card)"
+              className={inputClass}
+            />
+          </div>
+
+          <TextField
+            id="work_goal"
+            label="The goal"
+            value={project?.work_goal}
+            placeholder="What the business needed"
+          />
+          <TextField
+            id="work_built"
+            label="What was built"
+            value={project?.work_built}
+            placeholder="The system behind it"
+          />
+          <TextField
+            id="work_result"
+            label="Result"
+            value={project?.work_result}
+            placeholder="What changed for the business"
+          />
+
+          <div>
+            <label htmlFor="work_metrics" className="block text-sm font-medium">
+              Metrics
+            </label>
+            <textarea
+              id="work_metrics"
+              name="work_metrics"
+              rows={3}
+              defaultValue={pairsToLines(project?.work_metrics)}
+              placeholder="2,000+ | enrollments"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              One metric per line as <code>value | label</code>. Up to three are
+              shown on the card.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="work_chips" className="block text-sm font-medium">
+                Chips
+              </label>
+              <textarea
+                id="work_chips"
+                name="work_chips"
+                rows={4}
+                defaultValue={arrayToLines(project?.work_chips)}
+                placeholder="One chip per line"
+                className={inputClass}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                A case with chips renders as the wide CRM tile instead of a
+                poster.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="work_badges" className="block text-sm font-medium">
+                Badges
+              </label>
+              <textarea
+                id="work_badges"
+                name="work_badges"
+                rows={4}
+                defaultValue={arrayToLines(project?.work_badges)}
+                placeholder="One badge per line (featured card)"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="work_walkthrough_url"
+              label="Walkthrough URL"
+              value={project?.work_walkthrough_url}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+            <TextField
+              id="work_website_url"
+              label="Website URL"
+              value={project?.work_website_url}
+              placeholder="https://example.com"
+            />
+          </div>
+
+          <ImageUploadField
+            label="Poster image"
+            name="work_image_url"
+            idPrefix="project-work"
+            defaultValue={project?.work_image_url}
+            altName="work_image_alt"
+            altLabel="Poster alt text"
+            defaultAlt={project?.work_image_alt}
+            hint="Upload a file, or paste an /images/... path or https URL."
+          />
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
 export function ProjectFormRelations({
   project,
   videos,
@@ -446,6 +688,8 @@ export function ProjectFormRelations({
       </fieldset>
 
       <LandingCardFieldset project={project} />
+
+      <WorkPageFieldset project={project} />
 
       <fieldset className="space-y-5">
         <legend className="text-lg font-semibold">Publishing</legend>

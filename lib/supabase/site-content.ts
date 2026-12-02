@@ -1081,3 +1081,247 @@ export async function updateLegalPage(
 
   if (error) throw error;
 }
+
+/* ─── Work index (/work) ──────────────────────────────── */
+
+export interface WorkPage {
+  id: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  breadcrumb_home_label: string | null;
+  breadcrumb_label: string | null;
+  eyebrow: string | null;
+  heading: string | null;
+  sub: string | null;
+  featured_badge_label: string | null;
+  read_label: string | null;
+  walkthrough_label: string | null;
+  website_label: string | null;
+  more_eyebrow: string | null;
+  more_heading: string | null;
+  more_lead: string | null;
+  finder_eyebrow: string | null;
+  finder_heading: string | null;
+  finder_lead: string | null;
+  demos_eyebrow: string | null;
+  demos_heading: string | null;
+  demos_lead: string | null;
+  cta_eyebrow: string | null;
+  cta_heading: string | null;
+  cta_lead: string | null;
+  cta_primary_label: string | null;
+  cta_primary_href: string | null;
+  cta_secondary_label: string | null;
+  cta_secondary_href: string | null;
+  cta_secondary_new_tab: boolean;
+  updated_at: string;
+}
+
+export interface WorkStat {
+  id: string;
+  value: string;
+  label: string;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkMoreItem {
+  id: string;
+  tag: string | null;
+  title: string;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkFinder {
+  id: string;
+  kicker: string | null;
+  title: string;
+  text: string | null;
+  link_label: string | null;
+  href: string;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type WorkSlot = "featured" | "case";
+
+export interface WorkProject {
+  id: string;
+  slug: string;
+  href: string;
+  slot: WorkSlot;
+  sort_order: number;
+  kicker: string | null;
+  visual_title: string | null;
+  visual_text: string | null;
+  client: string | null;
+  meta: string | null;
+  title: string;
+  goal: string | null;
+  built: string | null;
+  result: string | null;
+  metrics: HomeProjectMetric[];
+  chips: string[];
+  badges: string[];
+  walkthrough_url: string | null;
+  website_url: string | null;
+  image_url: string | null;
+  image_alt: string | null;
+}
+
+export interface WorkProjects {
+  featured: WorkProject | null;
+  cases: WorkProject[];
+}
+
+interface WorkProjectRow {
+  id: string;
+  slug: string;
+  title: string;
+  card_title: string | null;
+  work_slot: WorkSlot | null;
+  work_sort: number;
+  work_kicker: string | null;
+  work_visual_title: string | null;
+  work_visual_text: string | null;
+  work_client: string | null;
+  work_meta: string | null;
+  work_title: string | null;
+  work_goal: string | null;
+  work_built: string | null;
+  work_result: string | null;
+  work_metrics: unknown;
+  work_chips: string[] | null;
+  work_badges: string[] | null;
+  work_walkthrough_url: string | null;
+  work_website_url: string | null;
+  work_image_url: string | null;
+  work_image_alt: string | null;
+}
+
+function toTextArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+/** Single `work_page` row, cached per request. Null on error or missing row. */
+export const getWorkPage = cache(async (): Promise<WorkPage | null> => {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("work_page")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data as WorkPage;
+  } catch {
+    return null;
+  }
+});
+
+export const getWorkStats = cache(
+  (): Promise<WorkStat[]> => selectPublished<WorkStat>("work_stats"),
+);
+
+export const getWorkMoreItems = cache(
+  (): Promise<WorkMoreItem[]> =>
+    selectPublished<WorkMoreItem>("work_more_items"),
+);
+
+export const getWorkFinders = cache(
+  (): Promise<WorkFinder[]> => selectPublished<WorkFinder>("work_finders"),
+);
+
+export const getWorkProjects = cache(async (): Promise<WorkProjects> => {
+  const empty: WorkProjects = { featured: null, cases: [] };
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select(
+        "id, slug, title, card_title, work_slot, work_sort, work_kicker, work_visual_title, work_visual_text, work_client, work_meta, work_title, work_goal, work_built, work_result, work_metrics, work_chips, work_badges, work_walkthrough_url, work_website_url, work_image_url, work_image_alt",
+      )
+      .eq("published", true)
+      .not("work_slot", "is", null)
+      .order("work_sort", { ascending: true });
+
+    if (error || !data) return empty;
+
+    const projects: WorkProjects = { featured: null, cases: [] };
+    for (const row of data as WorkProjectRow[]) {
+      if (row.work_slot !== "featured" && row.work_slot !== "case") continue;
+      const project: WorkProject = {
+        id: row.id,
+        slug: row.slug,
+        href: `/work/${row.slug}`,
+        slot: row.work_slot,
+        sort_order: row.work_sort,
+        kicker: textOrNull(row.work_kicker),
+        visual_title: textOrNull(row.work_visual_title),
+        visual_text: textOrNull(row.work_visual_text),
+        client: textOrNull(row.work_client),
+        meta: textOrNull(row.work_meta),
+        title:
+          textOrNull(row.work_title) ??
+          textOrNull(row.card_title) ??
+          row.title,
+        goal: textOrNull(row.work_goal),
+        built: textOrNull(row.work_built),
+        result: textOrNull(row.work_result),
+        metrics: toMetrics(row.work_metrics),
+        chips: toTextArray(row.work_chips),
+        badges: toTextArray(row.work_badges),
+        walkthrough_url: textOrNull(row.work_walkthrough_url),
+        website_url: textOrNull(row.work_website_url),
+        image_url: textOrNull(row.work_image_url),
+        image_alt: textOrNull(row.work_image_alt),
+      };
+
+      if (project.slot === "featured") {
+        if (!projects.featured) projects.featured = project;
+      } else {
+        projects.cases.push(project);
+      }
+    }
+
+    return projects;
+  } catch {
+    return empty;
+  }
+});
+
+/* ─── Work index: admin reads (all rows, throw) ───────── */
+
+/** The single `work_page` row for the admin editor. Throws on error. */
+export async function getWorkPageAdmin(): Promise<WorkPage | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("work_page")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as WorkPage | null) ?? null;
+}
+
+export function getWorkStatsAdmin(): Promise<WorkStat[]> {
+  return getHomeRowsAdmin<WorkStat>("work_stats");
+}
+
+export function getWorkMoreItemsAdmin(): Promise<WorkMoreItem[]> {
+  return getHomeRowsAdmin<WorkMoreItem>("work_more_items");
+}
+
+export function getWorkFindersAdmin(): Promise<WorkFinder[]> {
+  return getHomeRowsAdmin<WorkFinder>("work_finders");
+}

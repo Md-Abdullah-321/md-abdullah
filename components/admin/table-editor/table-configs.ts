@@ -166,6 +166,64 @@ export const RATES_TABLE: TableConfig = {
   ],
 };
 
+/* ─── Work index tables (/work) ──────────────────────── */
+
+export const WORK_STATS_TABLE: TableConfig = {
+  table: "work_stats",
+  noun: "stat",
+  titleField: "label",
+  defaults: { published: true },
+  fields: [
+    {
+      name: "value",
+      label: "Value",
+      type: "text",
+      required: true,
+      maxLength: 60,
+      placeholder: "100%",
+      inlineCopy: true,
+    },
+    { name: "label", label: "Label", type: "text", required: true, maxLength: 120 },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const WORK_MORE_TABLE: TableConfig = {
+  table: "work_more_items",
+  noun: "item",
+  titleField: "title",
+  defaults: { published: true },
+  fields: [
+    { name: "tag", label: "Tag", type: "text", maxLength: 60 },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 200 },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const WORK_FINDERS_TABLE: TableConfig = {
+  table: "work_finders",
+  noun: "problem card",
+  titleField: "title",
+  defaults: { published: true },
+  fields: [
+    { name: "kicker", label: "Kicker", type: "text", maxLength: 60, placeholder: "Appointments" },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 160 },
+    { name: "text", label: "Text", type: "textarea", rows: 2, maxLength: 400 },
+    { name: "link_label", label: "Link label", type: "text", maxLength: 80 },
+    {
+      name: "href",
+      label: "Link",
+      type: "url",
+      required: true,
+      hint: "Use /path, #anchor, http:// or https://.",
+    },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
 export const SECTION_TABLES: TableConfig[] = [
   PROBLEMS_TABLE,
   DEMOS_TABLE,
@@ -175,6 +233,9 @@ export const SECTION_TABLES: TableConfig[] = [
   FACTS_TABLE,
   WAYS_TABLE,
   RATES_TABLE,
+  WORK_STATS_TABLE,
+  WORK_MORE_TABLE,
+  WORK_FINDERS_TABLE,
 ];
 
 /* ─── Single-row editors: home_section_heads, about, contact ─ */
@@ -286,6 +347,178 @@ export const CONTACT_FIELDS: FieldDef[] = [
     hint: "Shown when the submission fails for another reason.",
   },
 ];
+
+/* ─── Work page single-row editor (/admin/work-page) ─── */
+
+/** `work_page` fields, grouped into the cards the admin page renders. */
+export interface WorkPageGroup {
+  id: string;
+  title: string;
+  description: string;
+  fields: FieldDef[];
+}
+
+export const WORK_PAGE_GROUPS: WorkPageGroup[] = [
+  {
+    id: "seo",
+    title: "SEO",
+    description: "Search title, description and the page breadcrumb.",
+    fields: [
+      {
+        name: "seo_title",
+        label: "SEO title",
+        type: "text",
+        maxLength: 60,
+        hint: "Up to 60 characters.",
+      },
+      {
+        name: "seo_description",
+        label: "SEO description",
+        type: "textarea",
+        rows: 2,
+        maxLength: 160,
+        hint: "Up to 160 characters.",
+      },
+      {
+        name: "breadcrumb_home_label",
+        label: "Breadcrumb home label",
+        type: "text",
+        maxLength: 40,
+        hint: "The “Home” link in the page breadcrumb.",
+      },
+      {
+        name: "breadcrumb_label",
+        label: "Breadcrumb current label",
+        type: "text",
+        maxLength: 40,
+        hint: "Shown after the breadcrumb slash.",
+      },
+    ],
+  },
+  {
+    id: "hero",
+    title: "Hero",
+    description: "Eyebrow, headline (supports *italic green*) and the intro paragraph.",
+    fields: [
+      { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "sub",
+        label: "Intro paragraph",
+        type: "textarea",
+        rows: 3,
+        maxLength: 600,
+      },
+    ],
+  },
+  {
+    id: "labels",
+    title: "Labels",
+    description: "The small labels used on the featured and case cards.",
+    fields: [
+      { name: "featured_badge_label", label: "Featured badge", type: "text", maxLength: 60 },
+      { name: "read_label", label: "“Read” link label", type: "text", maxLength: 60 },
+      { name: "walkthrough_label", label: "Walkthrough link label", type: "text", maxLength: 60 },
+      { name: "website_label", label: "Website link label", type: "text", maxLength: 60 },
+    ],
+  },
+  {
+    id: "more",
+    title: "More from the 54",
+    description: "The light “More projects” block heading.",
+    fields: [
+      { name: "more_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "more_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "more_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+    ],
+  },
+  {
+    id: "finder",
+    title: "Find the closest match",
+    description: "The “Start from your problem” cards heading.",
+    fields: [
+      { name: "finder_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "finder_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "finder_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+    ],
+  },
+  {
+    id: "demos",
+    title: "Demos",
+    description:
+      "The “See it working” heading. The demo cards themselves come from the homepage video demos.",
+    fields: [
+      { name: "demos_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "demos_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "demos_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+    ],
+  },
+  {
+    id: "cta",
+    title: "CTA band",
+    description: "The dark “Let’s talk” band at the bottom of the page.",
+    fields: [
+      { name: "cta_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "cta_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "cta_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+      { name: "cta_primary_label", label: "Primary button label", type: "text", maxLength: 80 },
+      {
+        name: "cta_primary_href",
+        label: "Primary button link",
+        type: "url",
+        hint: "Use /path, #anchor, mailto:, http:// or https://.",
+      },
+      { name: "cta_secondary_label", label: "Secondary button label", type: "text", maxLength: 80 },
+      {
+        name: "cta_secondary_href",
+        label: "Secondary button link",
+        type: "url",
+        hint: "Use /path, #anchor, mailto:, http:// or https://.",
+      },
+      { name: "cta_secondary_new_tab", label: "Open secondary button in a new tab", type: "boolean" },
+    ],
+  },
+];
+
+/** Flat allow-list of `work_page` columns (every group's fields). */
+export const WORK_PAGE_FIELDS: FieldDef[] = WORK_PAGE_GROUPS.flatMap(
+  (group) => group.fields,
+);
 
 export const HEAD_KEYS: { key: string; label: string; description: string }[] = [
   { key: "problems", label: "Problems", description: "“Sound familiar?” — the pain points block." },

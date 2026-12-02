@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isValidOptionalImage } from "@/lib/content/validation";
-import { linesToPairs } from "@/components/admin/table-editor/field-defs";
+import {
+  linesToArray,
+  linesToPairs,
+} from "@/components/admin/table-editor/field-defs";
 
 interface Result {
   success: boolean;
@@ -12,6 +15,7 @@ interface Result {
 }
 
 const HOME_SLOTS = ["featured", "more"] as const;
+const WORK_SLOTS = ["featured", "case"] as const;
 
 function slugify(value: string) {
   return value
@@ -32,6 +36,7 @@ function optional(formData: FormData, key: string): string | null {
 function parse(formData: FormData) {
   const title = text(formData, "title");
   const homeSlotRaw = text(formData, "home_slot");
+  const workSlotRaw = text(formData, "work_slot");
 
   return {
     title,
@@ -70,6 +75,26 @@ function parse(formData: FormData) {
       ? homeSlotRaw
       : null,
     home_sort: Number(formData.get("home_sort") ?? 0) || 0,
+    work_slot: WORK_SLOTS.includes(workSlotRaw as (typeof WORK_SLOTS)[number])
+      ? workSlotRaw
+      : null,
+    work_sort: Number(formData.get("work_sort") ?? 0) || 0,
+    work_kicker: optional(formData, "work_kicker"),
+    work_visual_title: optional(formData, "work_visual_title"),
+    work_visual_text: optional(formData, "work_visual_text"),
+    work_client: optional(formData, "work_client"),
+    work_meta: optional(formData, "work_meta"),
+    work_title: optional(formData, "work_title"),
+    work_goal: optional(formData, "work_goal"),
+    work_built: optional(formData, "work_built"),
+    work_result: optional(formData, "work_result"),
+    work_metrics: linesToPairs(String(formData.get("work_metrics") ?? "")),
+    work_chips: linesToArray(String(formData.get("work_chips") ?? "")),
+    work_badges: linesToArray(String(formData.get("work_badges") ?? "")),
+    work_walkthrough_url: optional(formData, "work_walkthrough_url"),
+    work_website_url: optional(formData, "work_website_url"),
+    work_image_url: optional(formData, "work_image_url"),
+    work_image_alt: optional(formData, "work_image_alt"),
   };
 }
 
@@ -83,6 +108,15 @@ function validate(data: ReturnType<typeof parse>) {
   }
   if (!isValidOptionalImage(data.card_image_url)) {
     return "Landing card image must be an /images/... path or an https:// URL.";
+  }
+  if (!isValidOptionalImage(data.work_image_url)) {
+    return "Work poster image must be an /images/... path or an https:// URL.";
+  }
+  if (data.work_walkthrough_url && !/^https?:\/\/[^\s]+$/i.test(data.work_walkthrough_url)) {
+    return "Walkthrough URL must start with http:// or https://.";
+  }
+  if (data.work_website_url && !/^https?:\/\/[^\s]+$/i.test(data.work_website_url)) {
+    return "Work website URL must start with http:// or https://.";
   }
   return null;
 }

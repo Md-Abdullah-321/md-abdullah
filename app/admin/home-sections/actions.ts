@@ -43,8 +43,11 @@ const SINGLE_ROW_FIELDS: Record<string, FieldDef[]> = {
 
 const HEAD_KEYS = new Set(HEAD_KEY_DEFS.map((entry) => entry.key));
 
-function revalidate() {
+function revalidate(table?: string) {
   revalidatePath("/", "layout");
+  if (table?.startsWith("work_")) {
+    revalidatePath("/work");
+  }
 }
 
 /* ─── Validation helpers ──────────────────────────────── */
@@ -103,7 +106,7 @@ export async function createRow(
     return { success: false, error: `Failed to add ${config.noun}.` };
   }
 
-  revalidate();
+  revalidate(config.table);
   return { success: true };
 }
 
@@ -132,7 +135,7 @@ export async function updateRow(
     return { success: false, error: `Failed to save ${config.noun}.` };
   }
 
-  revalidate();
+  revalidate(config.table);
   return { success: true };
 }
 
@@ -143,7 +146,7 @@ export async function deleteRow(table: string, id: string): Promise<void> {
   if (!config) throw new Error("Unknown section.");
 
   await deleteHomeRow(config.table, id);
-  revalidate();
+  revalidate(config.table);
 }
 
 export async function setRowPublished(
@@ -157,7 +160,7 @@ export async function setRowPublished(
   if (!config) throw new Error("Unknown section.");
 
   await setHomeRowPublished(config.table, id, published);
-  revalidate();
+  revalidate(config.table);
 }
 
 export async function moveRow(
@@ -181,7 +184,7 @@ export async function moveRow(
 
   [ids[index], ids[target]] = [ids[target], ids[index]];
   await reorderHomeRows(config.table, ids);
-  revalidate();
+  revalidate(config.table);
 }
 
 /* ─── Single-row editors: save ────────────────────────── */
@@ -233,6 +236,6 @@ export async function saveSingleRow(
     return { success: false, error: "Failed to save this section." };
   }
 
-  revalidate();
+  revalidate(table);
   return { success: true };
 }

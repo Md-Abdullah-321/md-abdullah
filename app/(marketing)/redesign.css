@@ -2200,10 +2200,10 @@ a.rd-mini:hover {
 .rd-lhero h1 {
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
   max-width: 900px;
-  margin-top: 12px;
+  margin-top: 0;
 }
 .rd-lhero .rd-updated {
   color: rgba(255, 255, 255, 0.72);
@@ -2285,5 +2285,553 @@ a.rd-mini:hover {
   .rd-cta-band .rd-btns .rd-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Section 3 — Work index (/work)
+   Ported from mockup-pages.css: .phero (+.stats), .feat,
+   .cases/.case (+.vpost, .tile, .tchips), .moregrid/.morei,
+   .finder/.fnd. Work-page-only classes are `rd-wk-` prefixed
+   so they never clash with the home-page `.rd-case*` cards.
+   `.rd-mtiles`/`.rd-mt`, `.rd-demos`/`.rd-dgrid`/`.rd-dcard`
+   and `.rd-stats`/`.rd-stat` are reused from section 2.
+   ═══════════════════════════════════════════════════════ */
+
+.rd-wk-phero {
+  background:
+    radial-gradient(900px 520px at 90% 30%, rgba(61, 220, 132, 0.16), transparent 60%),
+    radial-gradient(700px 500px at 0% 0%, rgba(61, 220, 132, 0.08), transparent 60%),
+    var(--rd-ink);
+  color: #fff;
+  padding: 64px 0 72px;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--rd-sans);
+  scroll-margin-top: 84px;
+}
+.rd-wk-phero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--rd-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rd-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 85% 40%, #000 0, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse at 85% 40%, #000 0, transparent 65%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.rd-wk-phero .rd-wrap {
+  position: relative;
+  z-index: 1;
+}
+.rd-wk-phero h1 {
+  font-size: clamp(40px, 5.4vw, 72px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  max-width: 900px;
+  margin-top: 12px;
+  color: #fff;
+}
+.rd-wk-phero h1 em {
+  font-family: var(--rd-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--rd-green);
+  letter-spacing: -0.01em;
+}
+.rd-wk-phero .rd-sub {
+  font-size: 19px;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 640px;
+  margin-top: 22px;
+}
+.rd-wk-phero .rd-stats {
+  margin-top: 44px;
+  border: 1px solid var(--rd-line);
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rd-wk-work {
+  background: var(--rd-ink);
+  padding: 72px 0 104px;
+  position: relative;
+}
+
+/* Featured block */
+.rd-wk-feat {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  background: linear-gradient(160deg, #12301f, #0b1a14 70%);
+  border: 1px solid rgba(61, 220, 132, 0.3);
+  border-radius: 28px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  position: relative;
+}
+.rd-wk-feat > * {
+  min-width: 0;
+}
+.rd-wk-feat .rd-wk-body {
+  padding: 32px 34px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* The featured poster reuses the hero facade, stripped of its frame. */
+.rd-wk-feat .rd-hvideo {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  height: 100%;
+  min-height: 340px;
+  aspect-ratio: auto;
+}
+.rd-wk-feat .rd-hvideo .rd-pimg img {
+  object-fit: cover;
+}
+.rd-wk-feat h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  margin: 0;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.025em;
+}
+.rd-wk-feat p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 16px;
+}
+.rd-wk-feat .rd-wk-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--rd-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rd-wk-feat .rd-wk-foot a.rd-wk-go {
+  color: var(--rd-green);
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.rd-wk-tagrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rd-wk-badge {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-line);
+  color: var(--rd-mint);
+  background: rgba(6, 16, 12, 0.6);
+  white-space: nowrap;
+}
+.rd-wk-badge.rd-wk-g {
+  background: var(--rd-green);
+  color: #04210f;
+  border-color: var(--rd-green);
+}
+.rd-wk-feat dl,
+.rd-wk-case dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.rd-wk-feat dt,
+.rd-wk-case dt {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rd-green);
+  margin-bottom: 2px;
+}
+.rd-wk-feat dd,
+.rd-wk-case dd {
+  font-size: 15.5px;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Styled "poster": featured image facade and case variant A */
+.rd-wk-vpost {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #12301f, #06100c);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 24px;
+  gap: 10px;
+  color: #fff;
+  overflow: hidden;
+}
+.rd-wk-vpost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    300px 160px at 90% 100%,
+    rgba(61, 220, 132, 0.3),
+    transparent 70%
+  );
+}
+.rd-wk-vpost small {
+  position: relative;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rd-green);
+}
+.rd-wk-vpost b {
+  position: relative;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-weight: 700;
+  max-width: 80%;
+  color: #fff;
+}
+.rd-wk-vpost b em {
+  font-family: var(--rd-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--rd-green);
+}
+.rd-wk-vpost .rd-wk-dplay {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+.rd-wk-feat .rd-wk-vpost {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  min-height: 320px;
+  height: 100%;
+  justify-content: center;
+  padding: 40px 36px;
+}
+.rd-wk-feat .rd-wk-vpost b {
+  font-size: clamp(28px, 2.8vw, 40px);
+  max-width: 90%;
+}
+.rd-wk-feat .rd-wk-vpost .rd-wk-dplay {
+  width: 64px;
+  height: 64px;
+}
+
+/* Cases grid */
+.rd-wk-cases {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.rd-wk-case {
+  background: var(--rd-ink2);
+  border: 1px solid var(--rd-line);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: 0.25s;
+}
+.rd-wk-case:hover {
+  border-color: rgba(61, 220, 132, 0.5);
+  transform: translateY(-4px);
+}
+.rd-wk-case .rd-wk-shot {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+}
+.rd-wk-case .rd-wk-body {
+  padding: 26px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+.rd-wk-case h3 {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #fff;
+  margin: 0;
+}
+.rd-wk-case .rd-wk-client {
+  font-size: 13.5px;
+  color: var(--rd-green);
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rd-wk-case .rd-wk-client span.rd-wk-mk {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+.rd-wk-case .rd-wk-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--rd-line);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rd-wk-case .rd-wk-foot .rd-wk-links {
+  display: flex;
+  gap: 8px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rd-wk-case .rd-wk-foot a,
+.rd-wk-case .rd-wk-foot .rd-wk-ghost {
+  color: var(--rd-green);
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.rd-wk-case .rd-wk-foot a.rd-wk-ghost {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+.rd-wk-case .rd-wk-foot a svg,
+.rd-wk-feat .rd-wk-foot a svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Wide CRM tile variant */
+.rd-wk-case.rd-wk-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+.rd-wk-case.rd-wk-wide .rd-wk-shot {
+  flex: 0 0 46%;
+  aspect-ratio: auto;
+  min-height: 260px;
+}
+.rd-wk-case.rd-wk-wide .rd-wk-vpost {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.rd-wk-tile {
+  position: relative;
+  flex: 1;
+  padding: 58px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  background:
+    radial-gradient(500px 260px at 80% 0, rgba(61, 220, 132, 0.16), transparent 60%),
+    linear-gradient(160deg, #10231a, #06100c);
+}
+.rd-wk-tile .rd-wk-cat {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(6, 16, 12, 0.85);
+  border: 1px solid var(--rd-line);
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--rd-mint);
+}
+.rd-wk-tile .rd-wk-tchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.rd-wk-tile .rd-wk-tchips i {
+  font-style: normal;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(61, 220, 132, 0.28);
+  background: rgba(61, 220, 132, 0.07);
+  color: var(--rd-mint);
+}
+
+/* The mockup keeps the default 104px top but a tighter 40px bottom. */
+.rd-wk-more-sec {
+  padding-bottom: 40px;
+}
+
+/* "More from the 54" grid */
+.rd-wk-moregrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+}
+.rd-wk-morei {
+  background: #fff;
+  border: 1px solid rgba(13, 26, 20, 0.09);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.rd-wk-morei small {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-green-d);
+  display: block;
+  margin-bottom: 6px;
+}
+.rd-wk-morei b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* "Start from your problem" finder grid */
+.rd-wk-finder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.rd-wk-fnd {
+  background: #fff;
+  border: 1px solid rgba(13, 26, 20, 0.08);
+  border-radius: 20px;
+  padding: 26px;
+  transition: 0.25s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+}
+.rd-wk-fnd:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px -24px rgba(6, 40, 20, 0.35);
+  border-color: rgba(19, 122, 64, 0.4);
+}
+.rd-wk-fnd small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rd-green-d);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rd-wk-fnd h3 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+.rd-wk-fnd p {
+  color: var(--rd-mut);
+  font-size: 15px;
+}
+.rd-wk-fnd .rd-wk-to {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rd-green-d);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 1020px) {
+  .rd-wk-feat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-wk-feat .rd-wk-vpost {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+  .rd-wk-finder {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rd-wk-case.rd-wk-wide {
+    flex-direction: column;
+  }
+  .rd-wk-case.rd-wk-wide .rd-wk-shot {
+    flex: none;
+    min-height: 0;
+  }
+  .rd-wk-tile {
+    padding: 58px 22px 22px;
+    justify-content: flex-start;
+  }
+  .rd-wk-moregrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .rd-wk-phero {
+    padding: 44px 0 52px;
+  }
+  .rd-wk-phero .rd-sub {
+    font-size: 17.5px;
+  }
+  .rd-wk-work {
+    padding: 48px 0 72px;
+  }
+  .rd-wk-feat .rd-wk-body {
+    padding: 26px 22px;
+  }
+  .rd-wk-finder {
+    grid-template-columns: 1fr;
+  }
+  .rd-wk-cases {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-wk-moregrid {
+    grid-template-columns: 1fr;
+  }
+  /* Keep metric values on one line ("4 tools connected") instead of
+     letting the flex row crush them mid-word. */
+  .rd-wk-case .rd-mt b,
+  .rd-wk-feat .rd-mt b {
+    flex-shrink: 0;
+    max-width: 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-wk-feat:hover,
+  .rd-wk-fnd:hover,
+  .rd-wk-case:hover {
+    transform: none;
   }
 }
