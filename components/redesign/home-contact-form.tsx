@@ -8,6 +8,7 @@ import {
 import { renderInlineWithLinks } from "@/lib/content/inline";
 import { track } from "@/lib/analytics/client";
 import { EVENTS } from "@/lib/analytics/events";
+import { trackFirstParty } from "@/lib/analytics/first-party";
 
 const initialState: HomeContactFormState = {
   success: false,
@@ -76,7 +77,10 @@ export function HomeContactForm({
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state.success) track(EVENTS.CONTACT_FORM_SUBMITTED);
+    if (state.success) {
+      track(EVENTS.CONTACT_FORM_SUBMITTED);
+      trackFirstParty("form_submit");
+    }
   }, [state.success]);
 
   // After a failed submit, move focus to the first invalid field so keyboard

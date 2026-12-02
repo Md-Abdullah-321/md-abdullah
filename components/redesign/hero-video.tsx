@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { renderInline } from "@/lib/content/inline";
+import { trackFirstParty } from "@/lib/analytics/first-party";
 import {
   DEFAULT_IFRAME_TITLE,
   DEFAULT_PLAY_LABEL,
@@ -78,7 +79,19 @@ export function HeroVideo({
               type="button"
               className="rd-pplay"
               aria-label={playAriaLabel}
-              onClick={() => setPlaying(true)}
+              onClick={() => {
+                setPlaying(true);
+                const context = (
+                  eyebrow?.trim() ||
+                  title?.trim() ||
+                  caption?.trim() ||
+                  ""
+                ).slice(0, 60);
+                trackFirstParty(
+                  "video_play",
+                  context ? { context } : undefined,
+                );
+              }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 4l14 8-14 8z" />

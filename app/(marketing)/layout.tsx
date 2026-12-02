@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/redesign/site-header";
 import { SiteFooter } from "@/components/redesign/site-footer";
 import { StickyCta } from "@/components/redesign/sticky-cta";
 import { ConsentGate } from "@/components/redesign/consent-gate";
+import { FirstPartyBeacon } from "@/components/analytics/first-party-beacon";
 import { getSiteShell } from "@/lib/supabase/site-content";
 import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
@@ -45,6 +46,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
           <ConsentGate />
           {/* Analytics — only on public pages, not admin */}
           <Analytics />
+          <FirstPartyBeacon />
         </div>
       </LenisProvider>
     </MotionProvider>
