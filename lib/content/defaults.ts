@@ -61,6 +61,35 @@ export const DEFAULT_SEO = {
   ogImageAlt: "Md Abdullah: never miss a lead, a call or a booking",
 };
 
+/** Person/Project JSON-LD; fallbacks for the `site_shell.person_*` fields. */
+export const DEFAULT_PERSON_JSONLD = {
+  jobTitle: "GoHighLevel Automation & Integration Engineer",
+  knowsAbout: [
+    "GoHighLevel",
+    "Business process automation",
+    "CRM integrations",
+    "n8n",
+    "AI voice agents",
+  ],
+  areaServed: ["US", "GB", "AU"],
+  projectAbout: "Business process automation",
+};
+
+/** Homepage section order; fallback for `home_layout` when empty/unreachable. */
+export const DEFAULT_HOME_LAYOUT = [
+  { key: "hero", label: "Hero" },
+  { key: "trust", label: "Trust strip" },
+  { key: "problems", label: "Problems" },
+  { key: "demos", label: "Demos" },
+  { key: "services", label: "Services" },
+  { key: "case_studies", label: "Case studies" },
+  { key: "reviews", label: "Reviews" },
+  { key: "process", label: "Process" },
+  { key: "faq", label: "FAQ" },
+  { key: "about", label: "About" },
+  { key: "contact", label: "Contact" },
+] as const;
+
 /** Labels rendered across the landing page; fallbacks for `site_shell.label_*`. */
 export const DEFAULT_SHELL_LABELS = {
   goal: "The goal",
@@ -115,13 +144,15 @@ export const DEFAULT_ABOUT_PAGE = {
   heading: "The person who *sets it up for you.*",
   sub: "I'm Md Abdullah, a GoHighLevel and AI automation specialist based in Dhaka. For 3+ years I've helped agencies and small businesses in the US, the UK and Australia stop losing leads in the gaps between their tools.",
   hero_cta_primary_label: "Book a free call",
-  hero_cta_primary_href: "/contact",
+  hero_cta_primary_href: "/#contact",
   hero_cta_secondary_label: "Hire me on Upwork",
   hero_cta_secondary_href:
     "https://www.upwork.com/freelancers/~01af865d8b1f985f2a",
   hero_cta_secondary_new_tab: true,
   portrait_url: "/images/redesign/about-portrait.jpg",
   portrait_alt: "Md Abdullah",
+  portrait_width: 460,
+  portrait_height: 575,
   portrait_tag_name: "Md Abdullah",
   portrait_tag_role: "GoHighLevel & AI automation specialist",
   stats_aria_label: "Upwork track record",
@@ -162,7 +193,7 @@ export const DEFAULT_ABOUT_PAGE = {
   cta_lead:
     "Tell me what's slipping through. The first 30-minute call is free, and I'll tell you what I'd automate first.",
   cta_primary_label: "Book a free call",
-  cta_primary_href: "/contact",
+  cta_primary_href: "/#contact",
   cta_secondary_label: "Hire me on Upwork",
   cta_secondary_href:
     "https://www.upwork.com/freelancers/~01af865d8b1f985f2a",

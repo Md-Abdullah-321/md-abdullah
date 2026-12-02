@@ -16,6 +16,8 @@ import {
   MessageSquareQuote,
   Shield,
   Mail,
+  Search,
+  Rows3,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -50,6 +52,13 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/home-hero",
     icon: Home,
     description: "Hero copy, calls to action, video and trust quote.",
+  },
+  {
+    group: "Pages",
+    label: "Page layout",
+    href: "/admin/home-layout",
+    icon: Rows3,
+    description: "Order and visibility of the home page sections.",
   },
   {
     group: "Pages",
@@ -100,6 +109,13 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/site-shell",
     icon: LayoutTemplate,
     description: "Shell copy and navigation link groups.",
+  },
+  {
+    group: "Site",
+    label: "SEO & structured data",
+    href: "/admin/seo",
+    icon: Search,
+    description: "Search and social defaults, JSON-LD profile data.",
   },
   {
     group: "Site",

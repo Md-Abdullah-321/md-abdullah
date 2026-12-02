@@ -9,21 +9,48 @@ import { HomeProcess } from "@/components/redesign/home-process";
 import { HomeFaq } from "@/components/redesign/home-faq";
 import { HomeAbout } from "@/components/redesign/home-about";
 import { HomeContact } from "@/components/redesign/home-contact";
-import { getHomeFaqs, getSiteShell } from "@/lib/supabase/site-content";
+import {
+  getHomeFaqs,
+  getHomeLayout,
+  getSiteShell,
+} from "@/lib/supabase/site-content";
 import {
   generateFaqJsonLd,
   generateWebsiteJsonLd,
   JsonLd,
 } from "@/lib/seo/structured-data";
 import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/** Home sections keyed by `home_layout.key`, rendered only when visible. */
+const SECTIONS: Record<string, () => ReactNode> = {
+  hero: () => <HomeHero />,
+  trust: () => <TrustStrip />,
+  problems: () => <HomeProblems />,
+  demos: () => <HomeDemos />,
+  services: () => <HomeServices />,
+  case_studies: () => <HomeCaseStudies />,
+  reviews: () => <HomeReviews />,
+  process: () => <HomeProcess />,
+  faq: () => <HomeFaq />,
+  about: () => <HomeAbout />,
+  contact: () => <HomeContact />,
+};
+
 export default async function HomePage() {
-  const [shell, faqs] = await Promise.all([getSiteShell(), getHomeFaqs()]);
+  const [shell, faqs, layout] = await Promise.all([
+    getSiteShell(),
+    getHomeFaqs(),
+    getHomeLayout(),
+  ]);
   const faqJsonLd = generateFaqJsonLd(faqs);
+  const faqVisible = layout.some(
+    (section) => section.key === "faq" && section.visible,
+  );
 
   return (
     <>
@@ -33,18 +60,13 @@ export default async function HomePage() {
           description: shell?.seo_description,
         })}
       />
-      {faqJsonLd.mainEntity.length > 0 && <JsonLd data={faqJsonLd} />}
-      <HomeHero />
-      <TrustStrip />
-      <HomeProblems />
-      <HomeDemos />
-      <HomeServices />
-      <HomeCaseStudies />
-      <HomeReviews />
-      <HomeProcess />
-      <HomeFaq />
-      <HomeAbout />
-      <HomeContact />
+      {faqVisible && faqJsonLd.mainEntity.length > 0 && <JsonLd data={faqJsonLd} />}
+      {layout
+        .filter((section) => section.visible)
+        .map((section) => {
+          const render = SECTIONS[section.key];
+          return render ? <Fragment key={section.key}>{render()}</Fragment> : null;
+        })}
     </>
   );
 }

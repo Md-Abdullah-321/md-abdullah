@@ -44,6 +44,8 @@ export interface AboutPage {
   hero_cta_secondary_new_tab: boolean;
   portrait_url: string | null;
   portrait_alt: string | null;
+  portrait_width: number;
+  portrait_height: number;
   portrait_tag_name: string | null;
   portrait_tag_role: string | null;
   stats_aria_label: string | null;

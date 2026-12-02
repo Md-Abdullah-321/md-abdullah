@@ -16,115 +16,6 @@ const EMPHASIS_HINT = (
   </>
 );
 
-/** Text field with a live character counter that turns red past the limit. */
-function LimitedTextField({
-  label,
-  name,
-  defaultValue,
-  limit,
-  hint,
-}: {
-  label: string;
-  name: string;
-  defaultValue: string | null;
-  limit: number;
-  hint?: string;
-}) {
-  const initial = defaultValue ?? "";
-  return (
-    <div>
-      <label htmlFor={name} className="block text-sm font-medium">
-        {label}
-      </label>
-      <input
-        type="text"
-        id={name}
-        name={name}
-        defaultValue={initial}
-        aria-describedby={`${name}-count`}
-        className={`mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-        onChange={(event) => {
-          const counter = document.getElementById(`${name}-count`);
-          if (!counter) return;
-          const length = event.currentTarget.value.length;
-          const value = `${length} / ${limit} characters`;
-          counter.textContent = value;
-          counter.classList.toggle("text-destructive", length > limit);
-          counter.classList.toggle("text-muted-foreground", length <= limit);
-        }}
-      />
-      <div className="mt-1 flex items-center justify-between gap-2">
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-        <p
-          id={`${name}-count`}
-          className={`text-xs ${
-            initial.length > limit
-              ? "text-destructive"
-              : "text-muted-foreground"
-          }`}
-        >
-          {initial.length} / {limit} characters
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** Textarea variant of the limited counter. */
-function LimitedTextAreaField({
-  label,
-  name,
-  defaultValue,
-  limit,
-  rows,
-  hint,
-}: {
-  label: string;
-  name: string;
-  defaultValue: string | null;
-  limit: number;
-  rows: number;
-  hint?: string;
-}) {
-  const initial = defaultValue ?? "";
-  return (
-    <div>
-      <label htmlFor={name} className="block text-sm font-medium">
-        {label}
-      </label>
-      <textarea
-        id={name}
-        name={name}
-        rows={rows}
-        defaultValue={initial}
-        aria-describedby={`${name}-count`}
-        className={`mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-        onChange={(event) => {
-          const counter = document.getElementById(`${name}-count`);
-          if (!counter) return;
-          const length = event.currentTarget.value.length;
-          counter.textContent = `${length} / ${limit} characters`;
-          counter.classList.toggle("text-destructive", length > limit);
-          counter.classList.toggle("text-muted-foreground", length <= limit);
-        }}
-      />
-      <div className="mt-1 flex items-center justify-between gap-2">
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-        <p
-          id={`${name}-count`}
-          className={`text-xs ${
-            initial.length > limit
-              ? "text-destructive"
-              : "text-muted-foreground"
-          }`}
-        >
-          {initial.length} / {limit} characters
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function SiteShellForm({ shell }: { shell: SiteShell }) {
   const boundAction = saveSiteShell.bind(null, shell.id);
   const [state, formAction, isPending] = useActionState(boundAction, initialResult);
@@ -171,44 +62,6 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="text-lg font-semibold">SEO &amp; social sharing</legend>
-        <div className="rounded-md border border-border bg-surface-muted px-4 py-3 text-xs text-muted-foreground">
-          These control the page title, meta description and the link preview
-          shown by Google, Slack, WhatsApp and X. Empty fields fall back to the
-          built-in defaults.
-        </div>
-        <LimitedTextField
-          label="SEO title (≤ 60 characters)"
-          name="seo_title"
-          defaultValue={shell.seo_title}
-          limit={60}
-          hint="Search results truncate longer titles."
-        />
-        <TextField label="Title template" name="seo_title_template" defaultValue={shell.seo_title_template} placeholder="%s | Md Abdullah" hint="Applied to inner pages. Use %s for the page title." />
-        <LimitedTextAreaField
-          label="Meta description (≤ 160 characters)"
-          name="seo_description"
-          rows={3}
-          defaultValue={shell.seo_description}
-          limit={160}
-          hint="Search results truncate longer descriptions."
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="OG title" name="og_title" defaultValue={shell.og_title} hint="Link-preview headline. Falls back to the SEO title." />
-          <TextField label="OG description" name="og_description" defaultValue={shell.og_description} hint="Link-preview text. Falls back to the meta description." />
-        </div>
-        <ImageUploadField
-          label="OG image"
-          name="og_image_url"
-          defaultValue={shell.og_image_url}
-          altName="og_image_alt"
-          altLabel="OG image alt"
-          defaultAlt={shell.og_image_alt}
-          hint="Shown when the page is shared. Ideally 1200×630."
-        />
-      </fieldset>
-
-      <fieldset className="space-y-4">
         <legend className="text-lg font-semibold">Footer</legend>
         <TextAreaField label="Footer tagline" name="footer_tagline" defaultValue={shell.footer_tagline} />
         <div className="grid gap-4 sm:grid-cols-3">
@@ -250,6 +103,7 @@ export function SiteShellForm({ shell }: { shell: SiteShell }) {
           <TextField label="New-tab announcement" name="label_new_tab" defaultValue={shell.label_new_tab} hint="Visually hidden text on external links." />
           <TextField label="Stars announcement" name="label_stars" defaultValue={shell.label_stars} hint="Use {n} for the rating, e.g. “{n} out of 5 stars”." />
           <TextField label="Breadcrumb aria-label" name="label_breadcrumb" defaultValue={shell.label_breadcrumb} hint="Screen-reader name for the page breadcrumb (e.g. “Breadcrumb”)." />
+          <TextField label="Breadcrumb “Home” label" name="label_breadcrumb_home" defaultValue={shell.label_breadcrumb_home} hint="The first crumb link. Pages with their own breadcrumb home label override this. Defaults to “Home”." />
         </div>
       </fieldset>
 

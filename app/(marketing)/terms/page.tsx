@@ -46,6 +46,10 @@ export default async function TermsPage() {
   if (!page) notFound();
 
   return (
-    <LegalPageView page={page} breadcrumbLabel={shell?.label_breadcrumb} />
+    <LegalPageView
+      page={page}
+      breadcrumbLabel={shell?.label_breadcrumb}
+      breadcrumbHomeLabel={shell?.label_breadcrumb_home}
+    />
   );
 }

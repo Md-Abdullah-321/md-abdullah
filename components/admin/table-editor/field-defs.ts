@@ -41,6 +41,9 @@ export interface FieldDef {
   type: FieldType;
   required?: boolean;
   maxLength?: number;
+  /** Only for `number`: inclusive bounds enforced by the shared parser. */
+  min?: number;
+  max?: number;
   rows?: number;
   placeholder?: string;
   /** Plain-text help shown under the control. */
@@ -157,7 +160,16 @@ export function parseFieldValue(
 
   if (field.type === "number") {
     const parsed = Number.parseInt(text, 10);
-    return { value: Number.isFinite(parsed) ? parsed : 0 };
+    if (!Number.isFinite(parsed)) {
+      return { value: 0, error: `${field.label} must be a number.` };
+    }
+    if (field.min !== undefined && parsed < field.min) {
+      return { value: null, error: `${field.label} must be at least ${field.min}.` };
+    }
+    if (field.max !== undefined && parsed > field.max) {
+      return { value: null, error: `${field.label} must be ${field.max} or less.` };
+    }
+    return { value: parsed };
   }
 
   if (field.type === "lines") {

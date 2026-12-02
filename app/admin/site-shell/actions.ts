@@ -16,6 +16,7 @@ import {
 } from "@/lib/content/validation";
 import {
   DEFAULT_BREADCRUMB_ARIA_LABEL,
+  DEFAULT_BREADCRUMB_HOME_LABEL,
   DEFAULT_SHELL_LABELS,
 } from "@/lib/content/defaults";
 
@@ -62,7 +63,6 @@ export async function saveSiteShell(
   const brand_href = field(formData, "brand_href");
   const nav_aria_label = field(formData, "nav_aria_label");
   const close_menu_label = field(formData, "close_menu_label");
-  const og_image_url = field(formData, "og_image_url");
   const brand_logo_url = field(formData, "brand_logo_url");
   const sticky_show_after_px = parseInt(
     field(formData, "sticky_show_after_px"),
@@ -105,13 +105,6 @@ export async function saveSiteShell(
     }
   }
 
-  if (!isValidOptionalImage(og_image_url)) {
-    return {
-      success: false,
-      error: `Invalid OG image: ${og_image_url}. Use an /images/... path or an https URL.`,
-    };
-  }
-
   if (!isValidOptionalImage(brand_logo_url)) {
     return {
       success: false,
@@ -119,6 +112,9 @@ export async function saveSiteShell(
     };
   }
 
+  // The site-wide SEO/social fields moved to /admin/seo; this form no longer
+  // renders them, so it must never write them (an absent input would null
+  // them out). Only the fields below are updated.
   try {
     await updateSiteShell(id, {
       brand_mark,
@@ -134,13 +130,6 @@ export async function saveSiteShell(
       menu_button_label: field(formData, "menu_button_label"),
       mobile_cta_label: optional(field(formData, "mobile_cta_label")),
       sticky_show_after_px,
-      seo_title: optional(field(formData, "seo_title")),
-      seo_title_template: optional(field(formData, "seo_title_template")),
-      seo_description: optional(field(formData, "seo_description")),
-      og_title: optional(field(formData, "og_title")),
-      og_description: optional(field(formData, "og_description")),
-      og_image_url: optional(og_image_url),
-      og_image_alt: optional(field(formData, "og_image_alt")),
       footer_tagline: optional(field(formData, "footer_tagline")),
       footer_pages_heading: field(formData, "footer_pages_heading"),
       footer_elsewhere_heading: field(formData, "footer_elsewhere_heading"),
@@ -166,6 +155,9 @@ export async function saveSiteShell(
       label_breadcrumb:
         field(formData, "label_breadcrumb") ||
         DEFAULT_BREADCRUMB_ARIA_LABEL,
+      label_breadcrumb_home:
+        field(formData, "label_breadcrumb_home") ||
+        DEFAULT_BREADCRUMB_HOME_LABEL,
     });
   } catch (e) {
     console.error("[Admin] Save site shell error:", e);

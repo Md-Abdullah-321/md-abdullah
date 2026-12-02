@@ -15,7 +15,7 @@ import {
   type FieldDef,
   type SelectOption,
 } from "./field-defs";
-import { DEFAULT_HOME_CONTACT_ERRORS } from "@/lib/content/defaults";
+import { DEFAULT_HOME_CONTACT_ERRORS, DEFAULT_PERSON_JSONLD } from "@/lib/content/defaults";
 
 export interface TableConfig {
   /** Database table name (allow-listed here, never taken from the client). */
@@ -619,6 +619,22 @@ export const ABOUT_PAGE_GROUPS: AboutPageGroup[] = [
         hint: "Leave empty only if the photo is purely decorative.",
       },
       {
+        name: "portrait_width",
+        label: "Portrait width (px)",
+        type: "number",
+        min: 100,
+        max: 4000,
+        hint: "Intrinsic width for the image. Between 100 and 4000.",
+      },
+      {
+        name: "portrait_height",
+        label: "Portrait height (px)",
+        type: "number",
+        min: 100,
+        max: 4000,
+        hint: "Intrinsic height for the image. Between 100 and 4000.",
+      },
+      {
         name: "portrait_tag_name",
         label: "Name tag",
         type: "text",
@@ -886,6 +902,129 @@ export const ABOUT_PAGE_GROUPS: AboutPageGroup[] = [
 
 /** Flat allow-list of every `about_page` column, per group. */
 export const ABOUT_PAGE_FIELDS: FieldDef[] = ABOUT_PAGE_GROUPS.flatMap(
+  (group) => group.fields,
+);
+
+/* ─── SEO & structured data (/admin/seo) ─────────────── */
+
+/** `site_shell` SEO/JSON-LD fields, grouped into the cards /admin/seo renders. */
+export interface SeoGroup {
+  id: string;
+  title: string;
+  description: string;
+  fields: FieldDef[];
+}
+
+export const SITE_SEO_GROUPS: SeoGroup[] = [
+  {
+    id: "person",
+    title: "Person (About page structured data)",
+    description:
+      "The Person JSON-LD on /about. The About page’s own name-tag role overrides the job title when it is set.",
+    fields: [
+      {
+        name: "person_job_title",
+        label: "Job title",
+        type: "text",
+        maxLength: 160,
+        fallback: DEFAULT_PERSON_JSONLD.jobTitle,
+        hint: "Used when the About page has no name-tag role. Falls back to the built-in default.",
+      },
+      {
+        name: "person_knows_about",
+        label: "Knows about",
+        type: "lines",
+        rows: 5,
+        hint: "One topic per line. Leave empty to use the built-in list.",
+      },
+      {
+        name: "person_area_served",
+        label: "Areas served",
+        type: "lines",
+        rows: 3,
+        hint: "ISO country codes, one per line (e.g. US). Leave empty to use the built-in list.",
+      },
+    ],
+  },
+  {
+    id: "project",
+    title: "Case-study structured data",
+    description:
+      "The “about” topic on every case-study CreativeWork JSON-LD.",
+    fields: [
+      {
+        name: "project_jsonld_about",
+        label: "“About” topic",
+        type: "text",
+        maxLength: 160,
+        fallback: DEFAULT_PERSON_JSONLD.projectAbout,
+        hint: "Falls back to the built-in default when empty.",
+      },
+    ],
+  },
+  {
+    id: "social",
+    title: "SEO & social sharing",
+    description:
+      "The site-wide page title, meta description and the link preview shown by Google, Slack, WhatsApp and X.",
+    fields: [
+      {
+        name: "seo_title",
+        label: "SEO title",
+        type: "text",
+        maxLength: 60,
+        counter: 60,
+        hint: "Search results truncate longer titles.",
+      },
+      {
+        name: "seo_title_template",
+        label: "Title template",
+        type: "text",
+        maxLength: 120,
+        placeholder: "%s | Md Abdullah",
+        hint: "Applied to inner pages. Use %s for the page title.",
+      },
+      {
+        name: "seo_description",
+        label: "Meta description",
+        type: "textarea",
+        rows: 3,
+        maxLength: 160,
+        counter: 160,
+        hint: "Search results truncate longer descriptions.",
+      },
+      {
+        name: "og_title",
+        label: "OG title",
+        type: "text",
+        maxLength: 120,
+        hint: "Link-preview headline. Falls back to the SEO title.",
+      },
+      {
+        name: "og_description",
+        label: "OG description",
+        type: "text",
+        maxLength: 200,
+        hint: "Link-preview text. Falls back to the meta description.",
+      },
+      {
+        name: "og_image_url",
+        label: "OG image",
+        type: "image",
+        hint: "Shown when a page is shared. Ideally 1200×630.",
+      },
+      {
+        name: "og_image_alt",
+        label: "OG image alt text",
+        type: "text",
+        maxLength: 200,
+      },
+    ],
+  },
+];
+
+/** Flat allow-list of every `site_shell` SEO/JSON-LD column. */
+export const SITE_SEO_FIELDS: FieldDef[] = SITE_SEO_GROUPS.flatMap(
   (group) => group.fields,
 );
 

@@ -11,7 +11,9 @@ import { createClient } from "./server";
 import { createPublicClient } from "./public";
 import {
   DEFAULT_BREADCRUMB_ARIA_LABEL,
+  DEFAULT_BREADCRUMB_HOME_LABEL,
   DEFAULT_COOKIE_CONSENT,
+  DEFAULT_HOME_LAYOUT,
   DEFAULT_HOME_CONTACT_ERRORS,
   DEFAULT_NOT_FOUND,
   DEFAULT_SHELL_LABELS,
@@ -65,6 +67,11 @@ export interface SiteShell {
   label_new_tab: string;
   label_stars: string;
   label_breadcrumb: string | null;
+  label_breadcrumb_home: string | null;
+  person_job_title: string | null;
+  person_knows_about: string[];
+  person_area_served: string[];
+  project_jsonld_about: string | null;
   brand_logo_url: string | null;
   brand_logo_alt: string | null;
   updated_at: string;
@@ -222,6 +229,7 @@ export interface ShellLabels {
   newTab: string;
   stars: string;
   breadcrumb: string;
+  breadcrumbHome: string;
 }
 
 export function resolveShellLabels(
@@ -238,6 +246,8 @@ export function resolveShellLabels(
     stars: shell?.label_stars || DEFAULT_SHELL_LABELS.stars,
     breadcrumb:
       shell?.label_breadcrumb || DEFAULT_BREADCRUMB_ARIA_LABEL,
+    breadcrumbHome:
+      shell?.label_breadcrumb_home || DEFAULT_BREADCRUMB_HOME_LABEL,
   };
 }
 
@@ -1014,6 +1024,90 @@ export async function reorderHomeRows(
   );
   const failed = results.find((result) => result.error);
   if (failed?.error) throw failed.error;
+}
+
+/* ─── Home layout (order + visibility) ────────────────── */
+
+export interface HomeLayoutRow {
+  key: string;
+  label: string;
+  sort_order: number;
+  visible: boolean;
+  updated_at: string;
+}
+
+/** Homepage section order/visibility; typed fallback when the table is empty. */
+export const getHomeLayout = cache(async (): Promise<HomeLayoutRow[]> => {
+  const fallback: HomeLayoutRow[] = DEFAULT_HOME_LAYOUT.map((item, index) => ({
+    key: item.key,
+    label: item.label,
+    sort_order: index + 1,
+    visible: true,
+    updated_at: "",
+  }));
+
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("home_layout")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error || !data || data.length === 0) return fallback;
+    return data as HomeLayoutRow[];
+  } catch {
+    return fallback;
+  }
+});
+
+/** Every `home_layout` row for the admin editor. Throws on error. */
+export async function getHomeLayoutAdmin(): Promise<HomeLayoutRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("home_layout")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as HomeLayoutRow[];
+}
+
+/** Persist a new `sort_order` for every key, in the given order. */
+export async function reorderHomeLayout(orderedKeys: string[]): Promise<void> {
+  const supabase = await createClient();
+  const results = await Promise.all(
+    orderedKeys.map((key, index) =>
+      supabase
+        .from("home_layout")
+        .update({ sort_order: index + 1 })
+        .eq("key", key),
+    ),
+  );
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
+}
+
+export async function setHomeLayoutVisible(
+  key: string,
+  visible: boolean,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("home_layout")
+    .update({ visible })
+    .eq("key", key);
+  if (error) throw error;
+}
+
+/** Restore the typed default order and make every section visible. */
+export async function resetHomeLayout(): Promise<void> {
+  await reorderHomeLayout(DEFAULT_HOME_LAYOUT.map((item) => item.key));
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("home_layout")
+    .update({ visible: true })
+    .neq("key", "");
+  if (error) throw error;
 }
 
 /* ─── Legal pages (/privacy, /terms) ──────────────────── */
