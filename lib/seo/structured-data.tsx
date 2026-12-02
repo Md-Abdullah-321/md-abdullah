@@ -1,6 +1,12 @@
 import type { SiteSettings } from "@/lib/supabase/settings";
 import { SITE_URL } from "@/lib/constants";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
+import { stripInlineMarkdown } from "@/components/ui/rich-text";
+
+/** Plain text for structured data: strips inline copy markup and stars. */
+function toPlainText(value: string): string {
+  return stripInlineMarkdown(value).replace(/★+/g, "").trim();
+}
 
 /**
  * Generate Person JSON-LD structured data.
@@ -21,7 +27,7 @@ export function generatePersonJsonLd(settings: SiteSettings) {
     name: settings.name || "Md Abdullah",
     jobTitle: "GoHighLevel Automation & Integration Engineer",
     url: SITE_URL,
-    ...(settings.profile_image_url && { image: settings.profile_image_url }),
+    image: settings.profile_image_url || `${SITE_URL}/icon-512.png`,
     ...(settings.public_email && { email: settings.public_email }),
     knowsAbout: [
       "GoHighLevel",
@@ -45,9 +51,9 @@ export function generateWebsiteJsonLd(input: {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: input.name || DEFAULT_SEO.siteName,
+    name: toPlainText(input.name || DEFAULT_SEO.siteName),
     url: SITE_URL,
-    description: input.description || DEFAULT_SEO.description,
+    description: toPlainText(input.description || DEFAULT_SEO.description),
   };
 }
 
@@ -65,9 +71,9 @@ export function generateProjectJsonLd(input: {
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    name: input.title,
+    name: toPlainText(input.title),
     url: `${SITE_URL}/work/${input.slug}`,
-    description: input.description,
+    description: toPlainText(input.description),
     author: {
       "@type": "Person",
       name: input.authorName,
@@ -91,14 +97,14 @@ export function generateWorkIndexJsonLd(input: {
     "@type": "ListItem",
     position: index + 1,
     url: `${SITE_URL}/work/${project.slug}`,
-    name: project.title,
+    name: toPlainText(project.title),
   }));
 
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: input.name,
-    description: input.description,
+    name: toPlainText(input.name),
+    description: toPlainText(input.description),
     url: `${SITE_URL}/work`,
     mainEntity: {
       "@type": "ItemList",
@@ -106,18 +112,6 @@ export function generateWorkIndexJsonLd(input: {
     },
     inLanguage: "en",
   };
-}
-
-/**
- * Strip the inline copy convention so FAQ answers read as plain text.
- */
-function toPlainText(value: string): string {
-  return value
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/★+/g, "")
-    .trim();
 }
 
 /**
@@ -130,7 +124,7 @@ export function generateFaqJsonLd(
     .filter((faq) => Boolean(faq.answer && faq.answer.trim()))
     .map((faq) => ({
       "@type": "Question",
-      name: faq.question,
+      name: toPlainText(faq.question),
       acceptedAnswer: {
         "@type": "Answer",
         text: toPlainText(faq.answer as string),

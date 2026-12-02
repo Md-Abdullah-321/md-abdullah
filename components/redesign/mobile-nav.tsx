@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLenis } from "@/components/motion/lenis-provider";
 import type { NavLink } from "@/lib/supabase/site-content";
 import {
   DEFAULT_CLOSE_MENU_LABEL,
   DEFAULT_MENU_LABEL,
 } from "@/lib/content/defaults";
+import { isActiveHref } from "./header-nav-link";
 
 interface MobileNavProps {
   links: NavLink[];
@@ -33,6 +35,7 @@ export function MobileNav({
   const burgerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  const pathname = usePathname();
 
   // While open: lock page scroll, make the page behind inert, close on Escape,
   // outside tap or a resize past the mobile breakpoint. Cleanup restores every
@@ -104,17 +107,22 @@ export function MobileNav({
         className={open ? "rd-mnav rd-open" : "rd-mnav"}
         data-lenis-prevent
       >
-        {links.map((link) => (
-          <a
-            key={link.id}
-            href={link.href}
-            target={link.open_in_new_tab ? "_blank" : undefined}
-            rel={link.open_in_new_tab ? "noopener noreferrer" : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {link.label}
-          </a>
-        ))}
+        {links.map((link) => {
+          const active = isActiveHref(pathname, link.href);
+          return (
+            <a
+              key={link.id}
+              href={link.href}
+              target={link.open_in_new_tab ? "_blank" : undefined}
+              rel={link.open_in_new_tab ? "noopener noreferrer" : undefined}
+              aria-current={active ? "page" : undefined}
+              className={active ? "on" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+            </a>
+          );
+        })}
         {resolvedCtaLabel && ctaHref && (
           <a
             href={ctaHref}

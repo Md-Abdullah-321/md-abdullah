@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
 import { DEFAULT_BRAND_HREF, DEFAULT_NAV_ARIA_LABEL } from "@/lib/content/defaults";
 import { MobileNav } from "./mobile-nav";
+import { HeaderNavLink } from "./header-nav-link";
 
 function isExternal(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -21,9 +23,21 @@ export async function SiteHeader() {
         <div className="rd-row">
           {shell ? (
             <Link href={shell.brand_href || DEFAULT_BRAND_HREF} className="rd-brand">
-              <span className="rd-mark" aria-hidden="true">
-                {shell.brand_mark}
-              </span>
+              {shell.brand_logo_url ? (
+                <Image
+                  src={shell.brand_logo_url}
+                  alt=""
+                  aria-hidden="true"
+                  width={53}
+                  height={36}
+                  className="rd-mark-img"
+                  unoptimized={shell.brand_logo_url.endsWith(".svg")}
+                />
+              ) : (
+                <span className="rd-mark" aria-hidden="true">
+                  {shell.brand_mark}
+                </span>
+              )}
               {shell.brand_name}
             </Link>
           ) : (
@@ -38,13 +52,7 @@ export async function SiteHeader() {
               <ul className="rd-nav-list">
                 {links.header.map((link) => (
                   <li key={link.id}>
-                    <a
-                      href={link.href}
-                      target={link.open_in_new_tab ? "_blank" : undefined}
-                      rel={link.open_in_new_tab ? "noopener noreferrer" : undefined}
-                    >
-                      {link.label}
-                    </a>
+                    <HeaderNavLink link={link} />
                   </li>
                 ))}
               </ul>

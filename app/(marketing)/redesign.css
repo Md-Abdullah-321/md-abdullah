@@ -162,6 +162,14 @@ html.rd-menu-open {
   font-size: 15px;
   flex: none;
 }
+/* Interlocking MA mark (site_shell.brand_logo_url). Keeps the old 36px
+   lockup height so the header/footer heights are unchanged. */
+.rd-mark-img {
+  width: auto;
+  height: 36px;
+  flex: none;
+  display: block;
+}
 .rd-nav-list {
   display: flex;
   gap: 6px;
@@ -183,6 +191,11 @@ html.rd-menu-open {
 }
 .rd-nav-list a:hover {
   color: #fff;
+}
+/* Current page (aria-current="page") — mockup `.nav a.on`. */
+.rd-nav-list a.on {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
 }
 .rd-hactions {
   display: flex;
@@ -271,6 +284,9 @@ html.rd-menu-open {
   color: #04210f;
   justify-content: center;
   font-size: 16px;
+}
+.rd-mnav a.on {
+  color: var(--rd-green);
 }
 
 /* ─── Hero ───────────────────────────────────────────── */
@@ -606,8 +622,28 @@ html.rd-menu-open {
   transition: 0.15s;
   color: inherit;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 .rd-footer a:hover {
+  color: var(--rd-green);
+}
+/* Footer "Cookie settings" control — matches the footer link rhythm. */
+.rd-footer .rd-cc-open {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.15s;
+}
+.rd-footer .rd-cc-open:hover {
   color: var(--rd-green);
 }
 .rd-footer .rd-brand {
@@ -678,7 +714,7 @@ html.rd-menu-open {
     font-size: 14px;
   }
   .rd-footer .rd-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -773,7 +809,7 @@ html.rd-menu-open {
     padding: 34px 0;
   }
   .rd-footer .rd-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .rd-footer .rd-grid > div:first-child {
     grid-column: span 2;
@@ -1390,7 +1426,9 @@ html.rd-menu-open {
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: #fff;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 .rd-mt span {
   display: block;
@@ -1398,6 +1436,9 @@ html.rd-menu-open {
   line-height: 1.3;
   color: rgba(255, 255, 255, 0.72);
   margin-top: 4px;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 .rd-more {
   margin-top: 24px;
@@ -2129,6 +2170,12 @@ a.rd-mini:hover {
 }
 
 @media (min-width: 701px) and (max-width: 1020px) {
+  /* Two cards share this width; three metric tiles per card are too narrow
+     and break words. Stack them so values/labels stay whole. */
+  .rd-case .rd-mtiles,
+  .rd-wk-case .rd-mtiles {
+    grid-template-columns: 1fr;
+  }
   .rd-dgrid {
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
@@ -2560,6 +2607,10 @@ a.rd-mini:hover {
   border-color: rgba(61, 220, 132, 0.5);
   transform: translateY(-4px);
 }
+/* /work case cards use a slightly larger metric value than the home cards. */
+.rd-wk-case .rd-mt b {
+  font-size: 20px;
+}
 .rd-wk-case .rd-wk-shot {
   display: flex;
   aspect-ratio: 16 / 9;
@@ -2834,4 +2885,150 @@ a.rd-mini:hover {
   .rd-wk-case:hover {
     transform: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Cookie consent banner
+   Fixed region: no page overlay, no focus trap. Sits above
+   the sticky mobile CTA at ≤700px.
+   ═══════════════════════════════════════════════════════ */
+
+.rd-cc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+  font-family: var(--rd-sans);
+  font-feature-settings: normal;
+  line-height: 1.55;
+}
+.rd-cc:focus {
+  outline: none;
+}
+.rd-cc-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px;
+  background: var(--rd-ink2);
+  border: 1px solid rgba(61, 220, 132, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  color: #fff;
+}
+.rd-cc-text {
+  min-width: 0;
+}
+.rd-cc-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rd-cc-body {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-cc-policy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
+  color: var(--rd-green);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rd-cc-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rd-cc-actions .rd-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14.5px;
+}
+
+@media (max-width: 700px) {
+  .rd-cc {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    padding: 0 12px;
+  }
+  .rd-cc-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+  .rd-cc-actions .rd-btn {
+    flex: 1;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Branded 404
+   ═══════════════════════════════════════════════════════ */
+
+.rd-404 {
+  min-height: 60vh;
+  padding: 96px 0 104px;
+  display: flex;
+  align-items: center;
+}
+.rd-404 .rd-wrap {
+  width: 100%;
+}
+.rd-404 h1 {
+  margin-top: 12px;
+}
+.rd-404-body {
+  max-width: 620px;
+  margin-top: 18px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+  .rd-404 {
+    min-height: 0;
+    padding: 64px 0 72px;
+  }
+  .rd-404-body {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-404-actions .rd-btn {
+    width: 100%;
+  }
+}
+
+
+/* 404 hero: same green serif italic emphasis as the other page heroes. */
+.rd-404 h1 em {
+  font-family: var(--rd-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--rd-green);
 }

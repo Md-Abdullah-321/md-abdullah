@@ -9,7 +9,10 @@
 import { cache } from "react";
 import { createClient } from "./server";
 import {
+  DEFAULT_BREADCRUMB_ARIA_LABEL,
+  DEFAULT_COOKIE_CONSENT,
   DEFAULT_HOME_CONTACT_ERRORS,
+  DEFAULT_NOT_FOUND,
   DEFAULT_SHELL_LABELS,
 } from "@/lib/content/defaults";
 
@@ -60,6 +63,9 @@ export interface SiteShell {
   label_built_with: string;
   label_new_tab: string;
   label_stars: string;
+  label_breadcrumb: string | null;
+  brand_logo_url: string | null;
+  brand_logo_alt: string | null;
   updated_at: string;
 }
 
@@ -214,6 +220,7 @@ export interface ShellLabels {
   builtWith: string;
   newTab: string;
   stars: string;
+  breadcrumb: string;
 }
 
 export function resolveShellLabels(
@@ -228,6 +235,8 @@ export function resolveShellLabels(
     builtWith: shell?.label_built_with || DEFAULT_SHELL_LABELS.builtWith,
     newTab: shell?.label_new_tab || DEFAULT_SHELL_LABELS.newTab,
     stars: shell?.label_stars || DEFAULT_SHELL_LABELS.stars,
+    breadcrumb:
+      shell?.label_breadcrumb || DEFAULT_BREADCRUMB_ARIA_LABEL,
   };
 }
 
@@ -1028,6 +1037,9 @@ export interface LegalPage {
   cta_secondary_label: string | null;
   cta_secondary_href: string | null;
   cta_secondary_new_tab: boolean;
+  governing_law_heading: string | null;
+  governing_law_body: string | null;
+  og_image_url: string | null;
   published: boolean;
   updated_at: string;
 }
@@ -1082,12 +1094,193 @@ export async function updateLegalPage(
   if (error) throw error;
 }
 
+/* ─── Cookie consent banner ───────────────────────────── */
+
+export interface CookieConsent {
+  id: string;
+  enabled: boolean;
+  heading: string | null;
+  body: string | null;
+  accept_label: string | null;
+  decline_label: string | null;
+  policy_label: string | null;
+  policy_href: string | null;
+  settings_label: string | null;
+  updated_at: string;
+}
+
+export interface ResolvedCookieConsent {
+  enabled: boolean;
+  heading: string;
+  body: string;
+  acceptLabel: string;
+  declineLabel: string;
+  policyLabel: string | null;
+  policyHref: string | null;
+  settingsLabel: string;
+}
+
+/** Banner copy resolved from `cookie_consent`, falling back to typed defaults. */
+export function resolveCookieConsent(
+  row: CookieConsent | null | undefined,
+): ResolvedCookieConsent {
+  return {
+    enabled: row?.enabled ?? true,
+    heading: row?.heading?.trim() || DEFAULT_COOKIE_CONSENT.heading,
+    body: row?.body?.trim() || DEFAULT_COOKIE_CONSENT.body,
+    acceptLabel:
+      row?.accept_label?.trim() || DEFAULT_COOKIE_CONSENT.acceptLabel,
+    declineLabel:
+      row?.decline_label?.trim() || DEFAULT_COOKIE_CONSENT.declineLabel,
+    policyLabel: row
+      ? textOrNull(row.policy_label)
+      : DEFAULT_COOKIE_CONSENT.policyLabel,
+    policyHref: row
+      ? textOrNull(row.policy_href)
+      : DEFAULT_COOKIE_CONSENT.policyHref,
+    settingsLabel:
+      row?.settings_label?.trim() || DEFAULT_COOKIE_CONSENT.settingsLabel,
+  };
+}
+
+export const getCookieConsent = cache(
+  async (): Promise<CookieConsent | null> => {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("cookie_consent")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as CookieConsent;
+    } catch {
+      return null;
+    }
+  },
+);
+
+/** The cookie banner row for the admin editor. Throws on error. */
+export async function getCookieConsentAdmin(): Promise<CookieConsent | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cookie_consent")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as CookieConsent | null) ?? null;
+}
+
+export async function updateCookieConsent(
+  id: string,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("cookie_consent")
+    .update(values)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/* ─── Branded 404 ─────────────────────────────────────── */
+
+export interface NotFoundPage {
+  id: string;
+  seo_title: string | null;
+  eyebrow: string | null;
+  heading: string | null;
+  body: string | null;
+  primary_label: string | null;
+  primary_href: string | null;
+  secondary_label: string | null;
+  secondary_href: string | null;
+  updated_at: string;
+}
+
+export interface ResolvedNotFoundPage {
+  seoTitle: string;
+  eyebrow: string;
+  heading: string;
+  body: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+}
+
+/** 404 copy resolved from `not_found_page`, falling back to typed defaults. */
+export function resolveNotFoundPage(
+  row: NotFoundPage | null | undefined,
+): ResolvedNotFoundPage {
+  return {
+    seoTitle: row?.seo_title?.trim() || DEFAULT_NOT_FOUND.seoTitle,
+    eyebrow: row?.eyebrow?.trim() || DEFAULT_NOT_FOUND.eyebrow,
+    heading: row?.heading?.trim() || DEFAULT_NOT_FOUND.heading,
+    body: row?.body?.trim() || DEFAULT_NOT_FOUND.body,
+    primaryLabel:
+      row?.primary_label?.trim() || DEFAULT_NOT_FOUND.primaryLabel,
+    primaryHref: row?.primary_href?.trim() || DEFAULT_NOT_FOUND.primaryHref,
+    secondaryLabel:
+      row?.secondary_label?.trim() || DEFAULT_NOT_FOUND.secondaryLabel,
+    secondaryHref:
+      row?.secondary_href?.trim() || DEFAULT_NOT_FOUND.secondaryHref,
+  };
+}
+
+export const getNotFoundPage = cache(
+  async (): Promise<NotFoundPage | null> => {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("not_found_page")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as NotFoundPage;
+    } catch {
+      return null;
+    }
+  },
+);
+
+/** The 404 row for the admin editor. Throws on error. */
+export async function getNotFoundPageAdmin(): Promise<NotFoundPage | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("not_found_page")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as NotFoundPage | null) ?? null;
+}
+
+export async function updateNotFoundPage(
+  id: string,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("not_found_page")
+    .update(values)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 /* ─── Work index (/work) ──────────────────────────────── */
 
 export interface WorkPage {
   id: string;
   seo_title: string | null;
   seo_description: string | null;
+  og_image_url: string | null;
   breadcrumb_home_label: string | null;
   breadcrumb_label: string | null;
   eyebrow: string | null;

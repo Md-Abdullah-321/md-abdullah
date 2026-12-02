@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
+import Image from "next/image";
+import {
+  getSiteShell,
+  getNavLinks,
+  getCookieConsent,
+  resolveCookieConsent,
+} from "@/lib/supabase/site-content";
 import type { NavLink } from "@/lib/supabase/site-content";
 import { DEFAULT_BRAND_HREF } from "@/lib/content/defaults";
+import { CookieSettingsButton } from "./cookie-settings-button";
 
 function FooterLink({ link }: { link: NavLink }) {
   return (
@@ -16,7 +23,13 @@ function FooterLink({ link }: { link: NavLink }) {
 }
 
 export async function SiteFooter() {
-  const [shell, links] = await Promise.all([getSiteShell(), getNavLinks()]);
+  const [shell, links, consentRow] = await Promise.all([
+    getSiteShell(),
+    getNavLinks(),
+    getCookieConsent(),
+  ]);
+
+  const consent = resolveCookieConsent(consentRow);
 
   const hasAnyLink =
     links.footer_pages.length > 0 ||
@@ -38,9 +51,21 @@ export async function SiteFooter() {
                   href={shell.brand_href || DEFAULT_BRAND_HREF}
                   className="rd-brand"
                 >
-                  <span className="rd-mark" aria-hidden="true">
-                    {shell.brand_mark}
-                  </span>
+                  {shell.brand_logo_url ? (
+                    <Image
+                      src={shell.brand_logo_url}
+                      alt=""
+                      aria-hidden="true"
+                      width={53}
+                      height={36}
+                      className="rd-mark-img"
+                      unoptimized={shell.brand_logo_url.endsWith(".svg")}
+                    />
+                  ) : (
+                    <span className="rd-mark" aria-hidden="true">
+                      {shell.brand_mark}
+                    </span>
+                  )}
                   {shell.brand_name}
                 </Link>
                 {shell.footer_tagline && (
@@ -90,16 +115,19 @@ export async function SiteFooter() {
           )}
         </div>
 
-        {(shell?.footer_copyright || links.footer_legal.length > 0) && (
+        {(shell?.footer_copyright ||
+          links.footer_legal.length > 0 ||
+          consent.enabled) && (
           <div className="rd-bot">
             <span>{shell?.footer_copyright}</span>
-            {links.footer_legal.length > 0 && (
-              <span className="rd-ll">
-                {links.footer_legal.map((link) => (
-                  <FooterLink key={link.id} link={link} />
-                ))}
-              </span>
-            )}
+            <span className="rd-ll">
+              {consent.enabled && (
+                <CookieSettingsButton label={consent.settingsLabel} />
+              )}
+              {links.footer_legal.map((link) => (
+                <FooterLink key={link.id} link={link} />
+              ))}
+            </span>
           </div>
         )}
       </div>

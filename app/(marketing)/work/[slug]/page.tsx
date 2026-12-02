@@ -33,16 +33,17 @@ export async function generateMetadata(
   const description = stripInlineMarkdown(
     project.short_description || project.problem || "",
   );
+  const title = stripInlineMarkdown(project.title);
   const canonicalUrl = `${SITE_URL}/work/${project.slug}`;
   return {
     title: {
       // Renders as "<title> | Work | Md Abdullah" via the layout template.
-      absolute: `${project.title} | Work`,
+      absolute: `${title} | Work`,
     },
     description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
-      title: `${project.title} | Work | Md Abdullah`,
+      title: `${title} | Work | Md Abdullah`,
       description,
       url: canonicalUrl,
       type: "article",

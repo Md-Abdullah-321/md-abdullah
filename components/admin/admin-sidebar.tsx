@@ -15,6 +15,8 @@ import {
   Home,
   LayoutList,
   FileText,
+  Cookie,
+  FileQuestion,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,6 +64,8 @@ const navGroups: NavGroup[] = [
       { label: "Landing sections", href: "/admin/home-sections", icon: <LayoutList className="h-4 w-4" /> },
       { label: "Work page", href: "/admin/work-page", icon: <Briefcase className="h-4 w-4" /> },
       { label: "Legal pages", href: "/admin/legal-pages", icon: <FileText className="h-4 w-4" /> },
+      { label: "Cookie banner", href: "/admin/cookie-consent", icon: <Cookie className="h-4 w-4" /> },
+      { label: "404 page", href: "/admin/not-found-page", icon: <FileQuestion className="h-4 w-4" /> },
     ],
   },
   {

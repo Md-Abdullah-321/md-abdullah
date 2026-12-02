@@ -16,8 +16,17 @@ function formatMonthYear(value: string): string | null {
   }).format(date);
 }
 
-export function LegalPageView({ page }: { page: LegalPage }) {
+export function LegalPageView({
+  page,
+  breadcrumbLabel,
+}: {
+  page: LegalPage;
+  breadcrumbLabel?: string | null;
+}) {
   const updated = formatMonthYear(page.last_updated);
+  const governingHeading = page.governing_law_heading?.trim() ?? "";
+  const governingBody = page.governing_law_body?.trim() ?? "";
+  const showGoverningLaw = Boolean(governingHeading && governingBody);
 
   return (
     <>
@@ -26,6 +35,7 @@ export function LegalPageView({ page }: { page: LegalPage }) {
           <PageCrumb
             homeLabel={page.breadcrumb_home_label}
             currentLabel={page.title}
+            ariaLabel={breadcrumbLabel}
           />
           {page.eyebrow && <span className="rd-eyebrow">{page.eyebrow}</span>}
           <h1>{page.title}</h1>
@@ -39,7 +49,15 @@ export function LegalPageView({ page }: { page: LegalPage }) {
 
       <section className="rd-light">
         <div className="rd-wrap">
-          <article className="rd-legal">{renderLegalBody(page.body)}</article>
+          <article className="rd-legal">
+            {renderLegalBody(page.body)}
+            {showGoverningLaw && (
+              <>
+                <h2>{governingHeading}</h2>
+                {renderLegalBody(governingBody)}
+              </>
+            )}
+          </article>
         </div>
       </section>
 
