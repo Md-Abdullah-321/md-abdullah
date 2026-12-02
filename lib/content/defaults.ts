@@ -101,6 +101,73 @@ export const DEFAULT_CASE_STUDY_PAGE = {
   backHref: "/work",
 };
 
+/** About page copy; fallbacks for a missing `about_page` row. */
+export const DEFAULT_ABOUT_PAGE = {
+  id: "",
+  seo_title: "About",
+  seo_description:
+    "Md Abdullah is a GoHighLevel and AI automation specialist based in Dhaka, helping agencies and small businesses in the US, the UK and Australia stop losing leads between their tools.",
+  og_image_url: null,
+  breadcrumb_label: "About",
+  eyebrow: "About",
+  heading: "The person who *sets it up for you.*",
+  sub: "I'm Md Abdullah, a GoHighLevel and AI automation specialist based in Dhaka. For 3+ years I've helped agencies and small businesses in the US, the UK and Australia stop losing leads in the gaps between their tools.",
+  hero_cta_primary_label: "Book a free call",
+  hero_cta_primary_href: "/contact",
+  hero_cta_secondary_label: "Hire me on Upwork",
+  hero_cta_secondary_href:
+    "https://www.upwork.com/freelancers/~01af865d8b1f985f2a",
+  hero_cta_secondary_new_tab: true,
+  portrait_url: "/images/redesign/about-portrait.jpg",
+  portrait_alt: "Md Abdullah",
+  portrait_tag_name: "Md Abdullah",
+  portrait_tag_role: "GoHighLevel & AI automation specialist",
+  stats_aria_label: "Upwork track record",
+  timeline_eyebrow: "How I got here",
+  timeline_heading: "From software engineering to *systems that run themselves.*",
+  timeline_lead:
+    "I started as a software engineer, then moved into GoHighLevel and AI automation for real businesses. I now work independently, Top Rated on Upwork.",
+  think_eyebrow: "How I think",
+  think_heading: "Automation is not about automating *everything.*",
+  think_lead:
+    "The best systems take the repetitive work off your plate, so your team can spend time on the conversations and decisions that actually need a person.",
+  think_body:
+    "I start by understanding how the business already runs. Sometimes the answer is a CRM workflow. Sometimes it's connecting two tools. Sometimes it's a small piece of custom software. And sometimes the best answer is to leave something alone.",
+  think_automate_heading: "I automate",
+  think_leave_heading: "I leave with your team",
+  process_eyebrow: "How it works",
+  process_heading: "Simple, clear *and no jargon.*",
+  process_lead: "You stay in the loop at every step, in plain English.",
+  video_section_eyebrow: "Meet me first",
+  video_section_heading: "A short introduction, *straight to the point.*",
+  video_section_lead:
+    "Who I am, what I do and how I work, with a few clips of real builds.",
+  video_eyebrow: "Start here",
+  video_title: "Meet Md: *what I build* and how it helps",
+  video_caption: "A short introduction to who I am and how I work.",
+  video_embed_url: "https://cap.so/embed/mqtf291b8cnr3ma?autoplay=1",
+  video_iframe_title: "Introduction: who Md is and what he builds",
+  video_play_label: "Play the introduction video",
+  video_poster_url: "/images/redesign/about-intro-poster.jpg",
+  background_eyebrow: "Background",
+  background_heading: "Study & *languages.*",
+  background_note: null,
+  tools_label: "Tools I use",
+  tools_body:
+    "GoHighLevel, ElevenLabs, OpenAI, n8n, Make, Zapier, Twilio, Mailgun, REST APIs and webhooks, Node.js, React, Next.js, PHP and Laravel. When the no-code tools stop, I write the code.",
+  cta_eyebrow: "Let's talk",
+  cta_heading: "Ready to stop *missing leads?*",
+  cta_lead:
+    "Tell me what's slipping through. The first 30-minute call is free, and I'll tell you what I'd automate first.",
+  cta_primary_label: "Book a free call",
+  cta_primary_href: "/contact",
+  cta_secondary_label: "Hire me on Upwork",
+  cta_secondary_href:
+    "https://www.upwork.com/freelancers/~01af865d8b1f985f2a",
+  cta_secondary_new_tab: true,
+  updated_at: "",
+};
+
 /** Home contact form messages; fallbacks for `home_contact.error_*`. */
 export const DEFAULT_HOME_CONTACT_ERRORS = {
   nameRequired: "Name is required.",

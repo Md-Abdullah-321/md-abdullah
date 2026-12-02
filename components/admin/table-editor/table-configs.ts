@@ -526,6 +526,480 @@ export const WORK_PAGE_FIELDS: FieldDef[] = WORK_PAGE_GROUPS.flatMap(
   (group) => group.fields,
 );
 
+/* ─── About page single-row editor (/admin/about) ────── */
+
+export interface AboutPageGroup {
+  id: string;
+  title: string;
+  description: string;
+  fields: FieldDef[];
+}
+
+const ABOUT_HREF_HINT = "Use /path, #anchor, mailto:, http:// or https://.";
+
+export const ABOUT_PAGE_GROUPS: AboutPageGroup[] = [
+  {
+    id: "hero",
+    title: "Hero",
+    description:
+      "Breadcrumb, eyebrow, headline and intro, the two buttons, portrait image and the name/role tag over it.",
+    fields: [
+      {
+        name: "breadcrumb_label",
+        label: "Breadcrumb current label",
+        type: "text",
+        maxLength: 40,
+        hint: "Shown after the breadcrumb slash and in the BreadcrumbList structured data.",
+      },
+      { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "sub",
+        label: "Intro paragraph",
+        type: "textarea",
+        rows: 3,
+        maxLength: 600,
+      },
+      {
+        name: "hero_cta_primary_label",
+        label: "Primary button label",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "hero_cta_primary_href",
+        label: "Primary button link",
+        type: "url",
+        maxLength: 300,
+        hint: ABOUT_HREF_HINT,
+      },
+      {
+        name: "hero_cta_secondary_label",
+        label: "Secondary button label",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "hero_cta_secondary_href",
+        label: "Secondary button link",
+        type: "url",
+        maxLength: 300,
+        hint: ABOUT_HREF_HINT,
+      },
+      {
+        name: "hero_cta_secondary_new_tab",
+        label: "Open secondary button in a new tab",
+        type: "boolean",
+      },
+      {
+        name: "stats_aria_label",
+        label: "Stats strip aria-label",
+        type: "text",
+        maxLength: 120,
+        hint: "Accessible name for the track-record strip under the hero.",
+      },
+      {
+        name: "portrait_url",
+        label: "Portrait image",
+        type: "image",
+        hint: "Upload a file, or paste an /images/... path or https URL.",
+      },
+      {
+        name: "portrait_alt",
+        label: "Portrait alt text",
+        type: "text",
+        maxLength: 200,
+        hint: "Leave empty only if the photo is purely decorative.",
+      },
+      {
+        name: "portrait_tag_name",
+        label: "Name tag",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "portrait_tag_role",
+        label: "Name tag role",
+        type: "text",
+        maxLength: 120,
+      },
+    ],
+  },
+  {
+    id: "timeline",
+    title: "Timeline",
+    description: "The “How I got here” heading. The entries are edited below.",
+    fields: [
+      { name: "timeline_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "timeline_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "timeline_lead",
+        label: "Lead",
+        type: "textarea",
+        rows: 2,
+        maxLength: 400,
+      },
+    ],
+  },
+  {
+    id: "think",
+    title: "How I think",
+    description: "Section heading and intro, plus the two list-card headings.",
+    fields: [
+      { name: "think_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "think_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "think_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+      {
+        name: "think_body",
+        label: "Second paragraph",
+        type: "textarea",
+        rows: 4,
+        maxLength: 600,
+      },
+      {
+        name: "think_automate_heading",
+        label: "“I automate” card heading",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "think_leave_heading",
+        label: "“I leave with your team” card heading",
+        type: "text",
+        maxLength: 80,
+      },
+    ],
+  },
+  {
+    id: "process",
+    title: "How it works",
+    description: "The four-step process heading. Steps are edited below.",
+    fields: [
+      { name: "process_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "process_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "process_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+    ],
+  },
+  {
+    id: "video",
+    title: "Intro video",
+    description: "The “Meet me first” section heading and the click-to-play player.",
+    fields: [
+      {
+        name: "video_section_eyebrow",
+        label: "Section eyebrow",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "video_section_heading",
+        label: "Section heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "video_section_lead",
+        label: "Section lead",
+        type: "textarea",
+        rows: 2,
+        maxLength: 400,
+      },
+      { name: "video_eyebrow", label: "Video eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "video_title",
+        label: "Video title",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "video_caption",
+        label: "Video caption",
+        type: "textarea",
+        rows: 2,
+        maxLength: 300,
+      },
+      {
+        name: "video_embed_url",
+        label: "Embed URL",
+        type: "url",
+        maxLength: 500,
+        hint: "Must be an https:// embed URL (Cap, YouTube, Loom…). Leave empty to hide the player.",
+      },
+      {
+        name: "video_iframe_title",
+        label: "Iframe title",
+        type: "text",
+        maxLength: 160,
+        hint: "Accessible name for the player. Describe the video.",
+      },
+      {
+        name: "video_play_label",
+        label: "Play button label",
+        type: "text",
+        maxLength: 120,
+      },
+      {
+        name: "video_poster_url",
+        label: "Poster image",
+        type: "image",
+        hint: "Shown before playback. Upload a file or paste a path / https URL.",
+      },
+    ],
+  },
+  {
+    id: "background",
+    title: "Background",
+    description:
+      "The study & languages heading, the optional note under the cards, and the “Tools I use” disclosure.",
+    fields: [
+      {
+        name: "background_eyebrow",
+        label: "Eyebrow",
+        type: "text",
+        maxLength: 80,
+      },
+      {
+        name: "background_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      {
+        name: "background_note",
+        label: "Note under the cards",
+        type: "textarea",
+        rows: 2,
+        maxLength: 300,
+        hint: "Optional. When empty, nothing is rendered.",
+      },
+      { name: "tools_label", label: "Tools disclosure label", type: "text", maxLength: 80 },
+      {
+        name: "tools_body",
+        label: "Tools body",
+        type: "textarea",
+        rows: 3,
+        maxLength: 800,
+      },
+    ],
+  },
+  {
+    id: "cta",
+    title: "CTA band",
+    description: "The dark “Let’s talk” band at the bottom of the page.",
+    fields: [
+      { name: "cta_eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+      {
+        name: "cta_heading",
+        label: "Heading",
+        type: "textarea",
+        rows: 2,
+        maxLength: 200,
+        inlineCopy: true,
+      },
+      { name: "cta_lead", label: "Lead", type: "textarea", rows: 2, maxLength: 400 },
+      { name: "cta_primary_label", label: "Primary button label", type: "text", maxLength: 80 },
+      {
+        name: "cta_primary_href",
+        label: "Primary button link",
+        type: "url",
+        maxLength: 300,
+        hint: ABOUT_HREF_HINT,
+      },
+      { name: "cta_secondary_label", label: "Secondary button label", type: "text", maxLength: 80 },
+      {
+        name: "cta_secondary_href",
+        label: "Secondary button link",
+        type: "url",
+        maxLength: 300,
+        hint: ABOUT_HREF_HINT,
+      },
+      {
+        name: "cta_secondary_new_tab",
+        label: "Open secondary button in a new tab",
+        type: "boolean",
+      },
+    ],
+  },
+  {
+    id: "seo",
+    title: "SEO",
+    description: "Search title, description and the social sharing image for /about.",
+    fields: [
+      {
+        name: "seo_title",
+        label: "SEO title",
+        type: "text",
+        maxLength: 60,
+        hint: "Up to 60 characters.",
+      },
+      {
+        name: "seo_description",
+        label: "SEO description",
+        type: "textarea",
+        rows: 2,
+        maxLength: 160,
+        hint: "Up to 160 characters.",
+      },
+      {
+        name: "og_image_url",
+        label: "OG image",
+        type: "image",
+        hint: "Shown when /about is shared. Falls back to the site OG image. Ideally 1200×630.",
+      },
+    ],
+  },
+];
+
+/** Flat allow-list of every `about_page` column, per group. */
+export const ABOUT_PAGE_FIELDS: FieldDef[] = ABOUT_PAGE_GROUPS.flatMap(
+  (group) => group.fields,
+);
+
+/* ─── About page child rows (about_items) ────────────── */
+
+export interface AboutItemConfig {
+  kind: string;
+  noun: string;
+  titleField: string;
+  fields: FieldDef[];
+}
+
+const STAT_FIELDS: FieldDef[] = [
+  {
+    name: "title",
+    label: "Value",
+    type: "text",
+    required: true,
+    maxLength: 60,
+    placeholder: "100%",
+    inlineCopy: true,
+    hint: "Use *asterisks* for the green italic.",
+  },
+  {
+    name: "body",
+    label: "Label",
+    type: "text",
+    required: true,
+    maxLength: 120,
+  },
+];
+
+export const ABOUT_ITEM_CONFIGS: Record<string, AboutItemConfig> = {
+  stat: {
+    kind: "stat",
+    noun: "stat",
+    titleField: "title",
+    fields: STAT_FIELDS,
+  },
+  meta: {
+    kind: "meta",
+    noun: "meta line",
+    titleField: "title",
+    fields: [
+      {
+        name: "title",
+        label: "Meta line",
+        type: "text",
+        required: true,
+        maxLength: 120,
+        inlineCopy: true,
+        hint: "Use **double asterisks** to bold part of the line.",
+      },
+    ],
+  },
+  timeline: {
+    kind: "timeline",
+    noun: "timeline entry",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, maxLength: 160 },
+      {
+        name: "kicker",
+        label: "Small green line",
+        type: "text",
+        maxLength: 120,
+        hint: "The role or status line under the title.",
+      },
+      { name: "body", label: "Body", type: "textarea", rows: 3, maxLength: 600 },
+    ],
+  },
+  automate: {
+    kind: "automate",
+    noun: "automate bullet",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Bullet", type: "text", required: true, maxLength: 160 },
+    ],
+  },
+  leave: {
+    kind: "leave",
+    noun: "leave bullet",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Bullet", type: "text", required: true, maxLength: 160 },
+    ],
+  },
+  step: {
+    kind: "step",
+    noun: "step",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, maxLength: 120 },
+      { name: "body", label: "Step text", type: "textarea", rows: 2, maxLength: 400 },
+    ],
+  },
+  background: {
+    kind: "background",
+    noun: "background card",
+    titleField: "title",
+    fields: [
+      {
+        name: "kicker",
+        label: "Small label",
+        type: "text",
+        maxLength: 80,
+        placeholder: "Now studying",
+      },
+      { name: "title", label: "Title", type: "text", required: true, maxLength: 160 },
+      { name: "body", label: "Detail line", type: "text", maxLength: 240 },
+    ],
+  },
+};
+
 export const HEAD_KEYS: { key: string; label: string; description: string }[] = [
   { key: "problems", label: "Problems", description: "“Sound familiar?” — the pain points block." },
   { key: "demos", label: "Video demos", description: "“See it working” — the demo gallery." },

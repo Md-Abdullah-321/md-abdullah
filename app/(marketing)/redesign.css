@@ -149,6 +149,8 @@ html.rd-menu-open {
   font-size: 18px;
   min-height: 44px;
   text-decoration: none;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .rd-mark {
   width: 36px;
@@ -201,6 +203,7 @@ html.rd-menu-open {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 .rd-hactions .rd-btn {
   min-height: 44px;
@@ -851,12 +854,31 @@ html.rd-menu-open {
 }
 
 @media (max-width: 380px) {
+  .rd-sitehead .rd-wrap {
+    padding: 0 14px;
+  }
+  .rd-sitehead .rd-row {
+    gap: 5px;
+  }
+  .rd-hactions {
+    gap: 5px;
+  }
   .rd-hactions .rd-btn {
-    padding: 8px 11px;
-    font-size: 13.5px;
+    padding: 6px 8px;
+    font-size: 12.5px;
   }
   .rd-brand {
-    font-size: 15px;
+    font-size: 13px;
+    gap: 5px;
+    letter-spacing: -0.03em;
+  }
+  .rd-brand .rd-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .rd-brand .rd-mark-img {
+    height: 26px;
   }
 }
 
@@ -3694,5 +3716,381 @@ body:has(.rd-theme) {
 @media (prefers-reduced-motion: reduce) {
   .rd-cs-pnc:hover {
     transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   About page (/about)
+   Ported from the mockup's about-specific rules. Reuses the
+   work-page hero (`.rd-wk-phero`), `.rd-section`, `.rd-shead`,
+   `.rd-stats`, `.rd-hvideo` and `.rd-cta-band`; only the
+   about-only classes are `rd-ab-` prefixed.
+   ═══════════════════════════════════════════════════════ */
+
+/* Hero: two-column intro + portrait */
+.rd-ab-ahero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 70px;
+  align-items: center;
+}
+.rd-ab-cta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.rd-ab-hmeta {
+  display: flex;
+  gap: 22px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-ab-hmeta b,
+.rd-ab-hmeta strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.rd-ab-apic {
+  position: relative;
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--rd-ink2);
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  max-width: 460px;
+  justify-self: end;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 40px 90px -28px rgba(0, 0, 0, 0.75),
+    0 0 80px -20px rgba(61, 220, 132, 0.25);
+}
+.rd-ab-apic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rd-ab-tagx {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2;
+  background: rgba(6, 16, 12, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--rd-line);
+  border-radius: 14px;
+  padding: 11px 15px;
+  color: #fff;
+  font-size: 14px;
+}
+.rd-ab-tagx b {
+  display: block;
+  font-size: 15px;
+}
+.rd-ab-tagx span {
+  display: block;
+}
+
+/* Timeline */
+.rd-ab-tl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  position: relative;
+  margin-top: 14px;
+}
+.rd-ab-tl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27px;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8ea398 0 6px,
+    transparent 6px 12px
+  );
+}
+.rd-ab-tli {
+  padding-right: 28px;
+  position: relative;
+}
+.rd-ab-no {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--rd-ink);
+  color: var(--rd-green);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 8px var(--rd-paper);
+}
+.rd-ab-tli h3 {
+  font-size: 21px;
+  margin: 24px 0 4px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.rd-ab-tli small {
+  font-size: 13.5px;
+  color: var(--rd-green-d);
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.rd-ab-tli p {
+  color: var(--rd-mut);
+  font-size: 15.5px;
+}
+
+/* How I think */
+.rd-ab-think {
+  background: var(--rd-ink);
+}
+.rd-ab-think-body {
+  max-width: 760px;
+}
+.rd-ab-splitlist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 34px;
+}
+.rd-ab-slc {
+  border-radius: 24px;
+  padding: 32px;
+  min-width: 0;
+}
+.rd-ab-slc-a {
+  background: var(--rd-ink);
+  color: #fff;
+  border: 1px solid rgba(61, 220, 132, 0.3);
+}
+.rd-ab-slc-h {
+  background: #fff;
+  border: 1px solid rgba(13, 26, 20, 0.1);
+  color: var(--rd-txt);
+}
+.rd-ab-slc h3 {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+.rd-ab-slc-a h3 {
+  color: var(--rd-green);
+}
+.rd-ab-slc-h h3 {
+  color: var(--rd-green-d);
+}
+.rd-ab-slc ul {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.rd-ab-slc li {
+  display: flex;
+  gap: 12px;
+  font-size: 16px;
+}
+.rd-ab-slc-a li::before {
+  content: "→";
+  color: var(--rd-green);
+}
+.rd-ab-slc-h li::before {
+  content: "●";
+  color: var(--rd-green-d);
+  font-size: 9px;
+  padding-top: 7px;
+}
+
+/* Process steps */
+.rd-ab-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-ab-steps::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27px;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8ea398 0 6px,
+    transparent 6px 12px
+  );
+}
+.rd-ab-step {
+  padding-right: 28px;
+  position: relative;
+}
+.rd-ab-step h3 {
+  font-size: 21px;
+  margin: 24px 0 8px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.rd-ab-step p {
+  color: var(--rd-mut);
+  font-size: 15.5px;
+}
+
+/* Intro video section (paper2 background like the mockup `.demos`) */
+.rd-ab-demos {
+  background: var(--rd-paper2);
+}
+.rd-ab-demos .rd-h2 em {
+  color: var(--rd-green-d);
+}
+.rd-ab-vidwrap {
+  max-width: 960px;
+}
+
+/* Background cards + tools disclosure */
+.rd-ab-kv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.rd-ab-kvc {
+  background: #fff;
+  border: 1px solid rgba(13, 26, 20, 0.08);
+  border-radius: 20px;
+  padding: 26px;
+}
+.rd-ab-kvc small {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-green-d);
+  display: block;
+  margin-bottom: 8px;
+}
+.rd-ab-kvc b {
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  display: block;
+  margin-bottom: 4px;
+}
+.rd-ab-kvc span {
+  font-size: 14.5px;
+  color: var(--rd-mut);
+}
+.rd-ab-note {
+  margin-top: 26px;
+  font-size: 15px;
+  color: var(--rd-mut);
+}
+.rd-ab-tools {
+  margin-top: 22px;
+  background: #fff;
+  border: 1px solid rgba(13, 26, 20, 0.09);
+  border-radius: 16px;
+  padding: 0 20px;
+}
+.rd-ab-tools summary {
+  cursor: pointer;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 16px;
+  list-style: none;
+}
+.rd-ab-tools summary::-webkit-details-marker {
+  display: none;
+}
+.rd-ab-tools summary::after {
+  content: "+";
+  font-size: 24px;
+  color: var(--rd-green-d);
+  font-weight: 400;
+}
+.rd-ab-tools[open] summary::after {
+  content: "\2212";
+}
+.rd-ab-tools p {
+  font-size: 15px;
+  color: var(--rd-mut);
+  padding-bottom: 18px;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .rd-ab-ahero {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .rd-ab-apic {
+    justify-self: start;
+    max-width: 420px;
+  }
+  .rd-ab-tl {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .rd-ab-tl::before {
+    display: none;
+  }
+  .rd-ab-kv {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rd-ab-steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 0;
+  }
+  .rd-ab-steps::before {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .rd-ab-cta .rd-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .rd-ab-splitlist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-ab-kv {
+    grid-template-columns: 1fr;
+  }
+  .rd-ab-steps {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .rd-ab-vidwrap {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-ab-slc,
+  .rd-ab-tools {
+    transition: none;
   }
 }
