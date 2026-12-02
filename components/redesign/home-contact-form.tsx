@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import {
   submitHomeContactForm,
   type HomeContactFormState,
@@ -15,6 +15,16 @@ const initialState: HomeContactFormState = {
   message: "",
 };
 
+interface ContactErrorLabels {
+  nameRequired: string;
+  emailRequired: string;
+  emailInvalid: string;
+  messageRequired: string;
+  consentRequired: string;
+  summary: string;
+  generic: string;
+}
+
 interface HomeContactFormProps {
   nameLabel: string | null;
   namePlaceholder: string | null;
@@ -26,7 +36,25 @@ interface HomeContactFormProps {
   submitLabel: string | null;
   successMessage: string | null;
   formNote: string | null;
+  errors: ContactErrorLabels;
 }
+
+const FIELD_ORDER = ["name", "email", "message", "consent"] as const;
+type FieldName = (typeof FIELD_ORDER)[number];
+
+const FIELD_IDS: Record<FieldName, string> = {
+  name: "hc-name",
+  email: "hc-email",
+  message: "hc-message",
+  consent: "hc-consent",
+};
+
+const ERROR_IDS: Record<FieldName, string> = {
+  name: "hc-name-error",
+  email: "hc-email-error",
+  message: "hc-message-error",
+  consent: "hc-consent-error",
+};
 
 export function HomeContactForm({
   nameLabel,
@@ -39,15 +67,27 @@ export function HomeContactForm({
   submitLabel,
   successMessage,
   formNote,
+  errors,
 }: HomeContactFormProps) {
   const [state, formAction, isPending] = useActionState(
     submitHomeContactForm,
     initialState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.success) track(EVENTS.CONTACT_FORM_SUBMITTED);
   }, [state.success]);
+
+  // After a failed submit, move focus to the first invalid field so keyboard
+  // and screen-reader users land on what needs fixing.
+  useEffect(() => {
+    if (state.success) return;
+    const firstInvalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    firstInvalid?.focus();
+  }, [state]);
 
   if (state.success) {
     return (
@@ -57,10 +97,19 @@ export function HomeContactForm({
     );
   }
 
-  const errors = state.errors;
+  const values = state.values;
+  const fieldErrors = state.errors;
+
+  const activeErrors = FIELD_ORDER.filter((field) => fieldErrors[field]).map(
+    (field) => ({
+      field,
+      id: FIELD_IDS[field],
+      message: fieldErrors[field] as string,
+    }),
+  );
 
   return (
-    <form action={formAction} className="rd-form-el" noValidate>
+    <form ref={formRef} action={formAction} className="rd-form-el" noValidate>
       <div className="rd-hp" aria-hidden="true">
         <label htmlFor="hc-website">Website</label>
         <input
@@ -72,6 +121,22 @@ export function HomeContactForm({
         />
       </div>
 
+      {/* Form-level summary. Always in the DOM so the alert announces changes. */}
+      <div className="rd-form-summary" role="alert" aria-live="assertive">
+        {activeErrors.length > 0 && (
+          <>
+            <p className="rd-form-error">{state.message || errors.summary}</p>
+            <ul className="rd-form-error-list">
+              {activeErrors.map(({ field, id, message }) => (
+                <li key={field}>
+                  <a href={`#${id}`}>{message}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
       <div className="rd-fld">
         {nameLabel && <label htmlFor="hc-name">{nameLabel}</label>}
         <input
@@ -81,15 +146,14 @@ export function HomeContactForm({
           required
           autoComplete="name"
           placeholder={namePlaceholder ?? undefined}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? "hc-name-error" : undefined}
+          defaultValue={values?.name ?? ""}
+          aria-invalid={fieldErrors.name ? true : undefined}
+          aria-describedby={ERROR_IDS.name}
           onFocus={() => track(EVENTS.CONTACT_FORM_STARTED)}
         />
-        {errors.name && (
-          <p id="hc-name-error" className="rd-err" aria-live="polite">
-            {errors.name}
-          </p>
-        )}
+        <p id={ERROR_IDS.name} className="rd-err" aria-live="polite">
+          {fieldErrors.name || null}
+        </p>
       </div>
 
       <div className="rd-fld">
@@ -101,14 +165,13 @@ export function HomeContactForm({
           required
           autoComplete="email"
           placeholder={emailPlaceholder ?? undefined}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? "hc-email-error" : undefined}
+          defaultValue={values?.email ?? ""}
+          aria-invalid={fieldErrors.email ? true : undefined}
+          aria-describedby={ERROR_IDS.email}
         />
-        {errors.email && (
-          <p id="hc-email-error" className="rd-err" aria-live="polite">
-            {errors.email}
-          </p>
-        )}
+        <p id={ERROR_IDS.email} className="rd-err" aria-live="polite">
+          {fieldErrors.email || null}
+        </p>
       </div>
 
       <div className="rd-fld">
@@ -119,26 +182,31 @@ export function HomeContactForm({
           required
           rows={4}
           placeholder={messagePlaceholder ?? undefined}
-          aria-invalid={errors.message ? true : undefined}
-          aria-describedby={errors.message ? "hc-message-error" : undefined}
+          defaultValue={values?.message ?? ""}
+          aria-invalid={fieldErrors.message ? true : undefined}
+          aria-describedby={ERROR_IDS.message}
         />
-        {errors.message && (
-          <p id="hc-message-error" className="rd-err" aria-live="polite">
-            {errors.message}
-          </p>
-        )}
+        <p id={ERROR_IDS.message} className="rd-err" aria-live="polite">
+          {fieldErrors.message || null}
+        </p>
       </div>
 
       <label className="rd-consent">
-        <input type="checkbox" name="consent" value="on" required />
+        <input
+          type="checkbox"
+          id="hc-consent"
+          name="consent"
+          value="on"
+          required
+          defaultChecked={values?.consent ?? false}
+          aria-invalid={fieldErrors.consent ? true : undefined}
+          aria-describedby={ERROR_IDS.consent}
+        />
         <span>{renderInlineWithLinks(consentText)}</span>
       </label>
-
-      {state.message && !state.success && (
-        <p className="rd-form-error" role="alert">
-          {state.message}
-        </p>
-      )}
+      <p id={ERROR_IDS.consent} className="rd-err" aria-live="polite">
+        {fieldErrors.consent || null}
+      </p>
 
       <button
         type="submit"

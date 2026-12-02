@@ -4,6 +4,7 @@ import {
   getHomeContactRates,
   getHomeContactWays,
   getHomeSectionHeads,
+  resolveHomeContactErrors,
   type HomeContactWay,
 } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
@@ -81,7 +82,11 @@ export async function HomeContact() {
   const head = heads.contact;
 
   return (
-    <section id="contact" className="rd-section rd-cta-s rd-dark">
+    <section
+      id="contact"
+      className="rd-section rd-cta-s rd-dark"
+      aria-labelledby={head?.heading ? "contact-title" : undefined}
+    >
       <div className="rd-wrap">
         <div className="rd-grid">
           <div>
@@ -89,7 +94,9 @@ export async function HomeContact() {
               <span className="rd-eyebrow">{head.eyebrow}</span>
             )}
             {head?.heading && (
-              <h2 className="rd-h2">{renderInline(head.heading)}</h2>
+              <h2 className="rd-h2" id="contact-title">
+                {renderInline(head.heading)}
+              </h2>
             )}
             {head?.lead && (
               <p className="rd-lead">{renderInline(head.lead)}</p>
@@ -143,6 +150,7 @@ export async function HomeContact() {
                 submitLabel={contact.submit_label}
                 successMessage={contact.success_message}
                 formNote={contact.form_note}
+                errors={resolveHomeContactErrors(contact)}
               />
             </div>
           )}
