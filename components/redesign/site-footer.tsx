@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
 import type { NavLink } from "@/lib/supabase/site-content";
+import { DEFAULT_BRAND_HREF } from "@/lib/content/defaults";
 
 function FooterLink({ link }: { link: NavLink }) {
   return (
@@ -33,7 +34,10 @@ export async function SiteFooter() {
           <div>
             {shell && (
               <>
-                <Link href="/#top" className="rd-brand">
+                <Link
+                  href={shell.brand_href || DEFAULT_BRAND_HREF}
+                  className="rd-brand"
+                >
                   <span className="rd-mark" aria-hidden="true">
                     {shell.brand_mark}
                   </span>

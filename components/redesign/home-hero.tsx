@@ -77,12 +77,8 @@ export async function HomeHero() {
                   <a
                     href={hero.primary_cta_href!}
                     className="rd-btn rd-btn-p"
-                    target={isExternal(hero.primary_cta_href!) ? "_blank" : undefined}
-                    rel={
-                      isExternal(hero.primary_cta_href!)
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
+                    target={hero.primary_cta_new_tab ? "_blank" : undefined}
+                    rel={hero.primary_cta_new_tab ? "noopener noreferrer" : undefined}
                   >
                     {hero.primary_cta_label}
                     <ArrowRight />
@@ -111,6 +107,7 @@ export async function HomeHero() {
                     alt={hero.avatar_alt ?? ""}
                     width={46}
                     height={46}
+                    priority
                   />
                 )}
                 <span className="rd-pt">

@@ -1,5 +1,6 @@
 import { getHomeHero, getHomeStats } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
+import { DEFAULT_STATS_ARIA_LABEL } from "@/lib/content/defaults";
 
 export async function TrustStrip() {
   const [hero, stats] = await Promise.all([getHomeHero(), getHomeStats()]);
@@ -16,7 +17,10 @@ export async function TrustStrip() {
   if (stats.length === 0 && !quoteText) return null;
 
   return (
-    <section className="rd-trust" aria-label={hero?.stats_aria_label || "Track record"}>
+    <section
+      className="rd-trust"
+      aria-label={hero?.stats_aria_label || DEFAULT_STATS_ARIA_LABEL}
+    >
       {stats.length > 0 && (
         <div className="rd-wrap">
           <div className="rd-stats">

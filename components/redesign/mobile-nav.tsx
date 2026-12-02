@@ -1,45 +1,84 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLenis } from "@/components/motion/lenis-provider";
 import type { NavLink } from "@/lib/supabase/site-content";
+import {
+  DEFAULT_CLOSE_MENU_LABEL,
+  DEFAULT_MENU_LABEL,
+} from "@/lib/content/defaults";
 
 interface MobileNavProps {
   links: NavLink[];
   ctaLabel: string | null;
   ctaHref: string | null;
+  mobileCtaLabel: string | null;
   menuLabel: string;
+  closeMenuLabel: string;
 }
 
 function isExternal(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
 }
 
-export function MobileNav({ links, ctaLabel, ctaHref, menuLabel }: MobileNavProps) {
+export function MobileNav({
+  links,
+  ctaLabel,
+  ctaHref,
+  mobileCtaLabel,
+  menuLabel,
+  closeMenuLabel,
+}: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
 
-  // Escape closes and returns focus to the toggle.
+  // While open: lock page scroll, make the page behind inert, close on Escape,
+  // outside tap or a resize past the mobile breakpoint. Cleanup restores every
+  // side effect on close and on unmount.
   useEffect(() => {
     if (!open) return;
+
+    const root = document.documentElement;
+    const main = document.getElementById("main");
+
+    root.classList.add("rd-menu-open");
+    main?.setAttribute("inert", "");
+    lenis?.stop();
+
+    const mq = window.matchMedia("(min-width: 1021px)");
+    function onResize() {
+      if (mq.matches) setOpen(false);
+    }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setOpen(false);
         burgerRef.current?.focus();
       }
     }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  // Close when the viewport grows past the mobile breakpoint.
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1021px)");
-    function onChange() {
-      if (mq.matches) setOpen(false);
+    function onPointerDown(e: PointerEvent) {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (burgerRef.current?.contains(target)) return;
+      setOpen(false);
     }
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+
+    mq.addEventListener("change", onResize);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+
+    return () => {
+      root.classList.remove("rd-menu-open");
+      main?.removeAttribute("inert");
+      lenis?.start();
+      mq.removeEventListener("change", onResize);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open, lenis]);
+
+  const resolvedCtaLabel = mobileCtaLabel || ctaLabel;
 
   return (
     <>
@@ -49,13 +88,22 @@ export function MobileNav({ links, ctaLabel, ctaHref, menuLabel }: MobileNavProp
         className="rd-burger"
         aria-expanded={open}
         aria-controls="rd-mnav"
-        aria-label={menuLabel || "Menu"}
+        aria-label={
+          open
+            ? closeMenuLabel || DEFAULT_CLOSE_MENU_LABEL
+            : menuLabel || DEFAULT_MENU_LABEL
+        }
         onClick={() => setOpen((o) => !o)}
       >
         <i />
       </button>
 
-      <div id="rd-mnav" className={open ? "rd-mnav rd-open" : "rd-mnav"}>
+      <div
+        ref={panelRef}
+        id="rd-mnav"
+        className={open ? "rd-mnav rd-open" : "rd-mnav"}
+        data-lenis-prevent
+      >
         {links.map((link) => (
           <a
             key={link.id}
@@ -67,7 +115,7 @@ export function MobileNav({ links, ctaLabel, ctaHref, menuLabel }: MobileNavProp
             {link.label}
           </a>
         ))}
-        {ctaLabel && ctaHref && (
+        {resolvedCtaLabel && ctaHref && (
           <a
             href={ctaHref}
             className="rd-btn rd-btn-p"
@@ -75,7 +123,7 @@ export function MobileNav({ links, ctaLabel, ctaHref, menuLabel }: MobileNavProp
             rel={isExternal(ctaHref) ? "noopener noreferrer" : undefined}
             onClick={() => setOpen(false)}
           >
-            {ctaLabel}
+            {resolvedCtaLabel}
           </a>
         )}
       </div>

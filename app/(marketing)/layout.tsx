@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/redesign/site-header";
 import { SiteFooter } from "@/components/redesign/site-footer";
 import { StickyCta } from "@/components/redesign/sticky-cta";
 import { getSiteShell } from "@/lib/supabase/site-content";
+import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
@@ -22,7 +23,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
           )}
           <SiteHeader />
           {/* PageEnter stays inside main so flex-1 still applies to it */}
-          <main id="main" className="flex-1">
+          <main id="main" className="flex-1" tabIndex={-1}>
             <PageEnter>{children}</PageEnter>
           </main>
           <SiteFooter />
@@ -31,6 +32,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
             primaryHref={shell?.sticky_primary_href ?? null}
             secondaryLabel={shell?.sticky_secondary_label ?? null}
             secondaryHref={shell?.sticky_secondary_href ?? null}
+            showAfterPx={shell?.sticky_show_after_px ?? DEFAULT_STICKY_SHOW_AFTER_PX}
           />
           {/* Analytics — only on public pages, not admin */}
           <Analytics />

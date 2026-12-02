@@ -36,6 +36,18 @@ export interface SiteShell {
   sticky_primary_href: string | null;
   sticky_secondary_label: string | null;
   sticky_secondary_href: string | null;
+  seo_title: string | null;
+  seo_title_template: string | null;
+  seo_description: string | null;
+  og_title: string | null;
+  og_description: string | null;
+  og_image_url: string | null;
+  og_image_alt: string | null;
+  nav_aria_label: string;
+  brand_href: string;
+  close_menu_label: string;
+  mobile_cta_label: string | null;
+  sticky_show_after_px: number;
   updated_at: string;
 }
 
@@ -64,6 +76,7 @@ export interface HomeHero {
   subheading: string | null;
   primary_cta_label: string | null;
   primary_cta_href: string | null;
+  primary_cta_new_tab: boolean;
   secondary_cta_label: string | null;
   secondary_cta_href: string | null;
   secondary_cta_new_tab: boolean;

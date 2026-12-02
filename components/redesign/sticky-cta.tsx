@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 
 interface StickyCtaProps {
   primaryLabel: string | null;
   primaryHref: string | null;
   secondaryLabel: string | null;
   secondaryHref: string | null;
+  showAfterPx: number;
 }
 
 function isExternal(href: string) {
@@ -18,6 +20,7 @@ export function StickyCta({
   primaryHref,
   secondaryLabel,
   secondaryHref,
+  showAfterPx,
 }: StickyCtaProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -31,12 +34,22 @@ export function StickyCta({
     const node: HTMLDivElement = current;
 
     const footer = document.querySelector(".rd-footer");
+    // 700px is the CSS breakpoint where the bar is displayed at all; the
+    // scroll distance it appears after is admin-controlled.
     const mq = window.matchMedia("(max-width: 700px)");
+    const threshold =
+      Number.isFinite(showAfterPx) && showAfterPx >= 0
+        ? showAfterPx
+        : DEFAULT_STICKY_SHOW_AFTER_PX;
     let footerVisible = false;
 
     function update() {
-      const on = mq.matches && window.scrollY > 700 && !footerVisible;
+      const on = mq.matches && window.scrollY > threshold && !footerVisible;
       node.classList.toggle("rd-show", on);
+      // A hidden bar must not be focusable or announced.
+      node.inert = !on;
+      if (on) node.removeAttribute("aria-hidden");
+      else node.setAttribute("aria-hidden", "true");
       document.body.classList.toggle("stk", on);
     }
 
@@ -61,12 +74,12 @@ export function StickyCta({
       io?.disconnect();
       document.body.classList.remove("stk");
     };
-  }, [showPrimary, showSecondary]);
+  }, [showPrimary, showSecondary, showAfterPx]);
 
   if (!showPrimary && !showSecondary) return null;
 
   return (
-    <div ref={ref} className="rd-sticky">
+    <div ref={ref} className="rd-sticky" inert aria-hidden="true">
       {showPrimary && primaryHref && (
         <a
           href={primaryHref}
