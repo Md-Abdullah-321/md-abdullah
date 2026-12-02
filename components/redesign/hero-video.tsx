@@ -33,6 +33,12 @@ export function HeroVideo({
   const [playing, setPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
+  const playLabelText = playLabel?.trim() || DEFAULT_PLAY_LABEL;
+  const videoTitleText = iframeTitle?.trim();
+  const playAriaLabel = videoTitleText
+    ? `${playLabelText}: ${videoTitleText}`
+    : playLabelText;
+
   // The play button unmounts when playback starts, so move focus to the
   // iframe to keep keyboard users in place.
   useEffect(() => {
@@ -71,7 +77,7 @@ export function HeroVideo({
             <button
               type="button"
               className="rd-pplay"
-              aria-label={playLabel || DEFAULT_PLAY_LABEL}
+              aria-label={playAriaLabel}
               onClick={() => setPlaying(true)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

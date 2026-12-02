@@ -25,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const image =
     row.og_image_url || shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
   const imageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
+  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
 
   return {
     title: { absolute: title },
@@ -34,6 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: "/about",
+      type: "website",
+      siteName,
       images: [{ url: image, alt: imageAlt, width: 1200, height: 630 }],
     },
     twitter: {
@@ -56,10 +59,13 @@ export default async function AboutPage() {
   const row = page ?? DEFAULT_ABOUT_PAGE;
   const labels = resolveShellLabels(shell);
   const crumbLabel = stripInlineMarkdown(row.breadcrumb_label || "About");
+  const jobTitle = row.portrait_tag_role
+    ? stripInlineMarkdown(row.portrait_tag_role)
+    : undefined;
 
   return (
     <>
-      <JsonLd data={generatePersonJsonLd(settings)} />
+      <JsonLd data={generatePersonJsonLd(settings, { jobTitle })} />
       <JsonLd
         data={generateBreadcrumbJsonLd([
           { name: DEFAULT_BREADCRUMB_HOME_LABEL, url: "/" },

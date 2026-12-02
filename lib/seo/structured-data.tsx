@@ -10,9 +10,13 @@ function toPlainText(value: string): string {
 
 /**
  * Generate Person JSON-LD structured data.
- * Used on the About page.
+ * Used on the About page. `jobTitle` can be overridden with the page's own
+ * editable role so the structured data matches the visible positioning.
  */
-export function generatePersonJsonLd(settings: SiteSettings) {
+export function generatePersonJsonLd(
+  settings: SiteSettings,
+  options?: { jobTitle?: string | null },
+) {
   const sameAs: string[] = [];
   if (settings.link_linkedin) sameAs.push(settings.link_linkedin);
   if (settings.link_github) sameAs.push(settings.link_github);
@@ -21,11 +25,13 @@ export function generatePersonJsonLd(settings: SiteSettings) {
   if (settings.link_twitter) sameAs.push(settings.link_twitter);
   if (settings.link_fiverr) sameAs.push(settings.link_fiverr);
 
+  const jobTitle = options?.jobTitle?.trim();
+
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: settings.name || "Md Abdullah",
-    jobTitle: "GoHighLevel Automation & Integration Engineer",
+    jobTitle: jobTitle || "GoHighLevel Automation & Integration Engineer",
     url: SITE_URL,
     image: settings.profile_image_url || `${SITE_URL}/icon-512.png`,
     ...(settings.public_email && { email: settings.public_email }),

@@ -3848,6 +3848,7 @@ html.rd-cc-open .rd-footer {
   margin: 24px 0 4px;
   font-weight: 650;
   letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 .rd-ab-tli small {
   font-size: 13.5px;
@@ -3895,6 +3896,7 @@ html.rd-cc-open .rd-footer {
   text-transform: uppercase;
   margin-bottom: 18px;
   font-weight: 600;
+  line-height: 1.08;
 }
 .rd-ab-slc-a h3 {
   color: var(--rd-green);
@@ -3956,6 +3958,7 @@ html.rd-cc-open .rd-footer {
   margin: 24px 0 8px;
   font-weight: 650;
   letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 .rd-ab-step p {
   color: var(--rd-mut);
@@ -4092,6 +4095,12 @@ html.rd-cc-open .rd-footer {
   }
   .rd-ab-vidwrap {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-wk-phero h1 em {
+    white-space: normal;
   }
 }
 
