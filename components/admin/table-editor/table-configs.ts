@@ -193,6 +193,8 @@ export const HEAD_FIELDS: FieldDef[] = [
 ];
 
 export const ABOUT_FIELDS: FieldDef[] = [
+  { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+  { name: "heading", label: "Heading", type: "textarea", rows: 2, maxLength: 200, inlineCopy: true },
   { name: "image_url", label: "Portrait image", type: "url", image: true, hint: "An /images/... path or an https:// URL." },
   { name: "image_alt", label: "Portrait alt text", type: "text", maxLength: 200 },
   { name: "tag_name", label: "Name tag", type: "text", maxLength: 80 },

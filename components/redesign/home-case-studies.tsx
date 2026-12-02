@@ -1,0 +1,149 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  getHomeProjects,
+  getHomeSectionHeads,
+} from "@/lib/supabase/site-content";
+import { renderInline } from "@/lib/content/inline";
+import { SectionHead } from "./section-head";
+
+function ArrowRight() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function isExternal(href: string) {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
+
+export async function HomeCaseStudies() {
+  const [heads, projects] = await Promise.all([
+    getHomeSectionHeads(),
+    getHomeProjects(),
+  ]);
+
+  const { featured, more } = projects;
+  if (featured.length === 0 && more.length === 0) return null;
+  const head = heads.work;
+
+  return (
+    <section id="work" className="rd-section rd-work rd-dark">
+      <div className="rd-wrap">
+        <SectionHead
+          eyebrow={head?.eyebrow}
+          heading={head?.heading}
+          lead={head?.lead}
+        />
+
+        {featured.length > 0 && (
+          <div className="rd-cases">
+            {featured.map((project) => (
+              <article className="rd-case" key={project.id}>
+                <div className="rd-shot">
+                  {project.image_url && (
+                    <Image
+                      src={project.image_url}
+                      alt={project.image_alt ?? ""}
+                      fill
+                      sizes="(max-width: 700px) 100vw, (max-width: 1020px) 50vw, 588px"
+                    />
+                  )}
+                  {project.category && (
+                    <span className="rd-cat">{project.category}</span>
+                  )}
+                </div>
+
+                <div className="rd-body">
+                  <h3>{renderInline(project.title)}</h3>
+
+                  {(project.goal || project.built || project.result) && (
+                    <dl>
+                      {project.goal && (
+                        <div>
+                          <dt>The goal</dt>
+                          <dd>{renderInline(project.goal)}</dd>
+                        </div>
+                      )}
+                      {project.built && (
+                        <div>
+                          <dt>What I built</dt>
+                          <dd>{renderInline(project.built)}</dd>
+                        </div>
+                      )}
+                      {project.result && (
+                        <div>
+                          <dt>Result</dt>
+                          <dd>{renderInline(project.result)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
+
+                  {project.metrics.length > 0 && (
+                    <div className="rd-mtiles">
+                      {project.metrics.slice(0, 3).map((metric, index) => (
+                        <div className="rd-mt" key={`${project.id}-${index}`}>
+                          <b>{renderInline(metric.value)}</b>
+                          <span>{renderInline(metric.label)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="rd-foot">
+                    <Link href={project.href}>
+                      Read the case study
+                      <span className="rd-sr"> for {project.title}</span> ↗
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {more.length > 0 && (
+          <div className="rd-more">
+            {more.map((project) => (
+              <Link className="rd-mini" href={project.href} key={project.id}>
+                <h3>{renderInline(project.title)}</h3>
+                {project.summary && <p>{renderInline(project.summary)}</p>}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {head?.cta_label && head.cta_href && (
+          <div className="rd-worknote">
+            <span />
+            {isExternal(head.cta_href) ? (
+              <a
+                className="rd-btn rd-btn-g"
+                href={head.cta_href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {head.cta_label} <ArrowRight />
+              </a>
+            ) : (
+              <Link className="rd-btn rd-btn-g" href={head.cta_href}>
+                {head.cta_label} <ArrowRight />
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

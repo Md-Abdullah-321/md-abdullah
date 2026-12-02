@@ -85,6 +85,42 @@ export function generateProjectJsonLd(input: {
 }
 
 /**
+ * Strip the inline copy convention so FAQ answers read as plain text.
+ */
+function toPlainText(value: string): string {
+  return value
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/★+/g, "")
+    .trim();
+}
+
+/**
+ * Generate FAQPage JSON-LD from published FAQ rows.
+ */
+export function generateFaqJsonLd(
+  faqs: { question: string; answer: string | null }[],
+) {
+  const mainEntity = faqs
+    .filter((faq) => Boolean(faq.answer && faq.answer.trim()))
+    .map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: toPlainText(faq.answer as string),
+      },
+    }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity,
+  };
+}
+
+/**
  * Render JSON-LD script tag.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {

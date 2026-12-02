@@ -466,6 +466,8 @@ export interface HomeFaq {
 
 export interface HomeAbout {
   id: string;
+  eyebrow: string | null;
+  heading: string | null;
   image_url: string | null;
   image_alt: string | null;
   tag_name: string | null;
