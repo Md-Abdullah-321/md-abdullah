@@ -149,6 +149,8 @@ html.rd-menu-open {
   font-size: 18px;
   min-height: 44px;
   text-decoration: none;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .rd-mark {
   width: 36px;
@@ -201,6 +203,7 @@ html.rd-menu-open {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 .rd-hactions .rd-btn {
   min-height: 44px;
@@ -851,12 +854,31 @@ html.rd-menu-open {
 }
 
 @media (max-width: 380px) {
+  .rd-sitehead .rd-wrap {
+    padding: 0 14px;
+  }
+  .rd-sitehead .rd-row {
+    gap: 5px;
+  }
+  .rd-hactions {
+    gap: 5px;
+  }
   .rd-hactions .rd-btn {
-    padding: 8px 11px;
-    font-size: 13.5px;
+    padding: 6px 8px;
+    font-size: 12.5px;
   }
   .rd-brand {
-    font-size: 15px;
+    font-size: 13px;
+    gap: 5px;
+    letter-spacing: -0.03em;
+  }
+  .rd-brand .rd-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .rd-brand .rd-mark-img {
+    height: 26px;
   }
 }
 
