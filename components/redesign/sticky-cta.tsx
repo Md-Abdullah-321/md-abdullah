@@ -33,7 +33,6 @@ export function StickyCta({
     if (!current) return;
     const node: HTMLDivElement = current;
 
-    const footer = document.querySelector(".rd-footer");
     // 700px is the CSS breakpoint where the bar is displayed at all; the
     // scroll distance it appears after is admin-controlled.
     const mq = window.matchMedia("(max-width: 700px)");
@@ -41,10 +40,25 @@ export function StickyCta({
       Number.isFinite(showAfterPx) && showAfterPx >= 0
         ? showAfterPx
         : DEFAULT_STICKY_SHOW_AFTER_PX;
-    let footerVisible = false;
+
+    // Elements above the fold can be replaced after hydration, so never hold
+    // on to node references captured once — resolve them on every update.
+    function isInViewport(element: Element | null) {
+      if (!element) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.top < window.innerHeight && rect.bottom > 0;
+    }
 
     function update() {
-      const on = mq.matches && window.scrollY > threshold && !footerVisible;
+      // The contact section carries its own CTAs; the bar would overlap its
+      // fields, so hide it the same way as over the footer.
+      const contactVisible = isInViewport(document.getElementById("contact"));
+      const footerVisible = isInViewport(document.querySelector(".rd-footer"));
+      const on =
+        mq.matches &&
+        window.scrollY > threshold &&
+        !footerVisible &&
+        !contactVisible;
       node.classList.toggle("rd-show", on);
       // A hidden bar must not be focusable or announced.
       node.inert = !on;
@@ -53,25 +67,25 @@ export function StickyCta({
       document.body.classList.toggle("stk", on);
     }
 
-    let io: IntersectionObserver | undefined;
-    if ("IntersectionObserver" in window && footer) {
-      io = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          footerVisible = entry.isIntersecting;
-        }
+    let rafId = 0;
+    function scheduleUpdate() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
         update();
       });
-      io.observe(footer);
     }
 
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", update);
     mq.addEventListener("change", update);
     update();
 
     return () => {
-      window.removeEventListener("scroll", update);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", update);
       mq.removeEventListener("change", update);
-      io?.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       document.body.classList.remove("stk");
     };
   }, [showPrimary, showSecondary, showAfterPx]);

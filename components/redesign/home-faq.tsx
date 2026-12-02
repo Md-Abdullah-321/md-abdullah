@@ -13,12 +13,17 @@ export async function HomeFaq() {
   const head = heads.faq;
 
   return (
-    <section id="faq" className="rd-section rd-faq">
+    <section
+      id="faq"
+      className="rd-section rd-faq"
+      aria-labelledby={head?.heading ? "faq-title" : undefined}
+    >
       <div className="rd-wrap">
         <SectionHead
           eyebrow={head?.eyebrow}
           heading={head?.heading}
           lead={head?.lead}
+          headingId="faq-title"
         />
 
         <div className="rd-faqs">

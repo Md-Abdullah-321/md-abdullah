@@ -24,7 +24,11 @@ export async function HomeAbout() {
     .filter(Boolean);
 
   return (
-    <section id="about" className="rd-section rd-about rd-light">
+    <section
+      id="about"
+      className="rd-section rd-about rd-light"
+      aria-labelledby={about.heading ? "about-title" : undefined}
+    >
       <div className="rd-wrap">
         <div className="rd-grid">
           <div className="rd-apic">
@@ -47,7 +51,9 @@ export async function HomeAbout() {
           <div>
             {about.eyebrow && <span className="rd-eyebrow">{about.eyebrow}</span>}
             {about.heading && (
-              <h2 className="rd-h2">{renderInline(about.heading)}</h2>
+              <h2 className="rd-h2" id="about-title">
+                {renderInline(about.heading)}
+              </h2>
             )}
 
             {paragraphs.map((paragraph, index) => (
