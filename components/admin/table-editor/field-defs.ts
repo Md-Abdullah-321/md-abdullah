@@ -23,7 +23,8 @@ export type FieldType =
   | "boolean"
   | "number"
   | "lines"
-  | "pairs";
+  | "pairs"
+  | "date";
 
 export interface SelectOption {
   value: string;
@@ -158,6 +159,19 @@ export function parseFieldValue(
 
   if (field.type === "pairs") {
     return { value: linesToPairs(raw ?? "") };
+  }
+
+  if (field.type === "date") {
+    if (text === "") {
+      if (field.required) {
+        return { value: null, error: `${field.label} is required.` };
+      }
+      return { value: null };
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      return { value: null, error: `${field.label} must be a valid date.` };
+    }
+    return { value: text };
   }
 
   if (field.type === "select") {

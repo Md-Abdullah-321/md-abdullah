@@ -131,6 +131,17 @@ export function FieldInput({
         />
       )}
 
+      {field.type === "date" && (
+        <input
+          id={id}
+          name={field.name}
+          type="date"
+          required={field.required}
+          defaultValue={toText(value)}
+          className={inputClass}
+        />
+      )}
+
       {field.type === "number" && (
         <input
           id={id}
