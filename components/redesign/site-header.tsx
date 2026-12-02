@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
+import { DEFAULT_BRAND_HREF, DEFAULT_NAV_ARIA_LABEL } from "@/lib/content/defaults";
 import { MobileNav } from "./mobile-nav";
 
 function isExternal(href: string) {
@@ -19,7 +20,7 @@ export async function SiteHeader() {
       <div className="rd-wrap">
         <div className="rd-row">
           {shell ? (
-            <Link href="/#top" className="rd-brand">
+            <Link href={shell.brand_href || DEFAULT_BRAND_HREF} className="rd-brand">
               <span className="rd-mark" aria-hidden="true">
                 {shell.brand_mark}
               </span>
@@ -30,7 +31,10 @@ export async function SiteHeader() {
           )}
 
           {links.header.length > 0 && (
-            <nav className="rd-nav" aria-label="Main">
+            <nav
+              className="rd-nav"
+              aria-label={shell?.nav_aria_label || DEFAULT_NAV_ARIA_LABEL}
+            >
               <ul className="rd-nav-list">
                 {links.header.map((link) => (
                   <li key={link.id}>
@@ -62,7 +66,9 @@ export async function SiteHeader() {
               links={links.header}
               ctaLabel={ctaLabel}
               ctaHref={ctaHref}
-              menuLabel={shell?.menu_button_label ?? "Menu"}
+              mobileCtaLabel={shell?.mobile_cta_label ?? null}
+              menuLabel={shell?.menu_button_label ?? ""}
+              closeMenuLabel={shell?.close_menu_label ?? ""}
             />
           </div>
         </div>
