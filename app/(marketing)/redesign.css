@@ -722,9 +722,8 @@ html.rd-menu-open {
    exists at all). The scroll distance it appears after is admin-controlled
    via site_shell.sticky_show_after_px. */
 @media (max-width: 700px) {
-  .rd-theme {
-    padding-bottom: 84px;
-  }
+  /* No bottom padding on the theme wrapper: the sticky bar hides itself over
+     the footer, so reserving 84px only left a light band under the footer. */
   .rd-wrap {
     padding: 0 20px;
   }
@@ -3031,4 +3030,22 @@ a.rd-mini:hover {
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--rd-green);
+}
+
+/* Never let the page background show below or around the dark footer
+   (overscroll, short pages, reserved space): pages that use the redesign
+   shell sit on the footer's dark colour. */
+html:has(.rd-theme),
+body:has(.rd-theme) {
+  background-color: #040a07;
+}
+@media (max-width: 700px) {
+  /* The contact column holds the long email address, so it gets its own full
+     row instead of sharing half a row (which broke the address mid-word). */
+  .rd-footer .rd-grid > div:last-child {
+    grid-column: span 2;
+  }
+  .rd-footer .rd-grid {
+    gap: 28px 24px;
+  }
 }
