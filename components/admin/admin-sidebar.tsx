@@ -11,6 +11,8 @@ import {
   Shield,
   Mail,
   Settings,
+  LayoutTemplate,
+  Home,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,6 +50,13 @@ const navGroups: NavGroup[] = [
     title: "Inbox",
     items: [
       { label: "Messages", href: "/admin/messages", icon: <Mail className="h-4 w-4" /> },
+    ],
+  },
+  {
+    title: "Site",
+    items: [
+      { label: "Header & Footer", href: "/admin/site-shell", icon: <LayoutTemplate className="h-4 w-4" /> },
+      { label: "Home hero", href: "/admin/home-hero", icon: <Home className="h-4 w-4" /> },
     ],
   },
   {
