@@ -5,6 +5,7 @@
 .rd-theme {
   font-feature-settings: normal;
   line-height: 1.55;
+  color: var(--rd-txt);
   --rd-ink: #06100c;
   --rd-ink2: #0b1a14;
   --rd-surf: #10231a;
@@ -34,6 +35,11 @@
   max-width: var(--rd-max);
   margin: 0 auto;
   padding: 0 28px;
+}
+
+/* Page scroll lock while the mobile menu is open */
+html.rd-menu-open {
+  overflow: hidden;
 }
 
 /* Skip link */
@@ -231,6 +237,9 @@
   top: 100%;
   left: 0;
   right: 0;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .rd-mnav.rd-open {
   display: flex;
@@ -325,6 +334,10 @@
 .rd-h1 em {
   white-space: nowrap;
 }
+/* The mockup lets the emphasized run inherit the title's -0.03em tracking. */
+.rd-video-title em {
+  letter-spacing: inherit;
+}
 .rd-hero .rd-sub {
   font-size: 19px;
   color: rgba(255, 255, 255, 0.8);
@@ -370,7 +383,7 @@
   max-width: 520px;
 }
 .rd-aud strong {
-  color: #fff;
+  color: inherit;
 }
 
 /* Hero video facade */
@@ -394,10 +407,12 @@
   top: 0;
   bottom: 0;
   width: 48%;
-  background-size: cover;
-  background-position: center 20%;
   -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent);
   mask-image: linear-gradient(90deg, #000 62%, transparent);
+}
+.rd-hvideo .rd-pimg img {
+  object-fit: cover;
+  object-position: center 20%;
 }
 .rd-hvideo .rd-ptxt {
   position: absolute;
@@ -656,6 +671,9 @@
   }
 }
 
+/* 700px is a fixed layout breakpoint (the width at which the sticky bar
+   exists at all). The scroll distance it appears after is admin-controlled
+   via site_shell.sticky_show_after_px. */
 @media (max-width: 700px) {
   .rd-theme {
     padding-bottom: 84px;
@@ -749,7 +767,8 @@
   .rd-footer .rd-grid > div:first-child {
     grid-column: span 2;
   }
-  .stk .rd-hactions .rd-btn {
+  /* Hide only the header's own CTA — the mobile menu's CTA stays visible. */
+  .stk .rd-hactions > .rd-btn {
     display: none;
   }
   .rd-sticky {

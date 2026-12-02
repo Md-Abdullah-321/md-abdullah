@@ -58,6 +58,7 @@ export function HomeHeroForm({
           <TextField label="Secondary label" name="secondary_cta_label" defaultValue={hero.secondary_cta_label} />
           <TextField label="Secondary link" name="secondary_cta_href" defaultValue={hero.secondary_cta_href} hint="Use /, #, mailto:, tel:, http:// or https://." />
         </div>
+        <CheckboxField label="Open primary CTA in a new tab" name="primary_cta_new_tab" defaultChecked={hero.primary_cta_new_tab} />
         <CheckboxField label="Open secondary CTA in a new tab" name="secondary_cta_new_tab" defaultChecked={hero.secondary_cta_new_tab} />
       </fieldset>
 

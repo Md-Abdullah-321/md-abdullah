@@ -12,6 +12,7 @@ import {
   isValidOptionalHref,
   isValidOptionalImage,
 } from "@/lib/content/validation";
+import { DEFAULT_STATS_ARIA_LABEL } from "@/lib/content/defaults";
 
 export interface ActionResult {
   success: boolean;
@@ -83,6 +84,7 @@ export async function saveHomeHero(
       subheading: optional(field(formData, "subheading")),
       primary_cta_label: optional(field(formData, "primary_cta_label")),
       primary_cta_href: optional(primary_cta_href),
+      primary_cta_new_tab: formData.get("primary_cta_new_tab") === "on",
       secondary_cta_label: optional(field(formData, "secondary_cta_label")),
       secondary_cta_href: optional(secondary_cta_href),
       secondary_cta_new_tab: formData.get("secondary_cta_new_tab") === "on",
@@ -101,7 +103,8 @@ export async function saveHomeHero(
       video_note_text: optional(field(formData, "video_note_text")),
       video_note_link_label: optional(field(formData, "video_note_link_label")),
       video_note_link_href: optional(video_note_link_href),
-      stats_aria_label: field(formData, "stats_aria_label") || "Track record",
+      stats_aria_label:
+        field(formData, "stats_aria_label") || DEFAULT_STATS_ARIA_LABEL,
       trust_testimonial_id: optional(field(formData, "trust_testimonial_id")),
       trust_quote: optional(field(formData, "trust_quote")),
       trust_attribution: optional(field(formData, "trust_attribution")),
