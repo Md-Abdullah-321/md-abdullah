@@ -1,0 +1,242 @@
+/**
+ * Declarative table configuration for the landing-section editors.
+ *
+ * Each entry describes one editable table: its allow-listed columns (as field
+ * definitions), the columns the server action may write, the list title field
+ * and how new rows are seeded. The generic server action validates every write
+ * against this config — table and column names from the client are never
+ * trusted directly.
+ */
+
+import {
+  CONTACT_ICON_OPTIONS,
+  SERVICE_ICON_OPTIONS,
+  SERVICE_KIND_OPTIONS,
+  type FieldDef,
+  type SelectOption,
+} from "./field-defs";
+
+export interface TableConfig {
+  /** Database table name (allow-listed here, never taken from the client). */
+  table: string;
+  /** Singular noun for buttons and confirmations. */
+  noun: string;
+  /** Column used as the row's visible title in the collapsed card. */
+  titleField: string;
+  /** Hide these fields behind "More fields" so rows stay compact. */
+  compactFields?: string[];
+  /** Default values applied when creating a new row. */
+  defaults: Record<string, unknown>;
+  fields: FieldDef[];
+}
+
+const ORDER_FIELD: FieldDef = {
+  name: "sort_order",
+  label: "Order",
+  type: "number",
+};
+
+const PUBLISHED_FIELD: FieldDef = {
+  name: "published",
+  label: "Published",
+  type: "boolean",
+};
+
+/* ─── Table view: the four list editors ───────────────── */
+
+export const PROBLEMS_TABLE: TableConfig = {
+  table: "home_problems",
+  noun: "problem",
+  titleField: "title",
+  defaults: { published: true },
+  fields: [
+    { name: "tag", label: "Tag", type: "text", required: true, maxLength: 60, placeholder: "Missed calls" },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 160, inlineCopy: true },
+    { name: "text", label: "Problem", type: "textarea", rows: 2, maxLength: 300 },
+    { name: "fix", label: "What fixes it", type: "textarea", rows: 2, maxLength: 300 },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const DEMOS_TABLE: TableConfig = {
+  table: "home_demos",
+  noun: "demo",
+  titleField: "title",
+  defaults: { published: true },
+  fields: [
+    { name: "tag", label: "Tag", type: "text", maxLength: 60 },
+    { name: "thumb_title", label: "Thumbnail caption", type: "text", maxLength: 160 },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 160, inlineCopy: true },
+    { name: "description", label: "Description", type: "textarea", rows: 2, maxLength: 400 },
+    { name: "href", label: "Video link", type: "url", required: true, hint: "Opens in a new tab on the public site." },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const SERVICES_TABLE: TableConfig = {
+  table: "home_services",
+  noun: "service",
+  titleField: "title",
+  compactFields: ["description", "bullets", "built_with"],
+  defaults: { kind: "main", icon: "mic", published: true, bullets: [] },
+  fields: [
+    { name: "kind", label: "Placement", type: "select", required: true, options: SERVICE_KIND_OPTIONS },
+    { name: "icon", label: "Icon", type: "select", required: true, options: SERVICE_ICON_OPTIONS },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 160, inlineCopy: true },
+    { name: "outcome", label: "Outcome line", type: "textarea", rows: 2, maxLength: 240 },
+    { name: "description", label: "Description", type: "textarea", rows: 3, maxLength: 600 },
+    { name: "bullets", label: "Bullet points", type: "lines", rows: 4, hint: "One bullet per line." },
+    { name: "built_with", label: "Built with", type: "text", maxLength: 160, hint: "Tools listed as supporting evidence." },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const PROCESS_TABLE: TableConfig = {
+  table: "home_process_steps",
+  noun: "step",
+  titleField: "title",
+  defaults: { published: true },
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 120, inlineCopy: true },
+    { name: "text", label: "Step text", type: "textarea", rows: 2, maxLength: 400 },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const FAQ_TABLE: TableConfig = {
+  table: "home_faqs",
+  noun: "question",
+  titleField: "question",
+  defaults: { published: true },
+  fields: [
+    { name: "question", label: "Question", type: "text", required: true, maxLength: 200 },
+    { name: "answer", label: "Answer", type: "textarea", rows: 3, maxLength: 1200, inlineCopy: true },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const FACTS_TABLE: TableConfig = {
+  table: "home_about_facts",
+  noun: "fact",
+  titleField: "label",
+  defaults: { published: true },
+  fields: [
+    { name: "label", label: "Label", type: "text", required: true, maxLength: 60, placeholder: "Experience" },
+    { name: "value", label: "Value", type: "text", required: true, maxLength: 200 },
+    { name: "note", label: "Note", type: "text", maxLength: 240 },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const WAYS_TABLE: TableConfig = {
+  table: "home_contact_ways",
+  noun: "contact option",
+  titleField: "title",
+  compactFields: ["description", "new_tab", "is_primary"],
+  defaults: { icon: "mail", new_tab: false, is_primary: false, published: true },
+  fields: [
+    { name: "icon", label: "Icon", type: "select", required: true, options: CONTACT_ICON_OPTIONS },
+    { name: "title", label: "Title", type: "text", required: true, maxLength: 80 },
+    { name: "description", label: "Description", type: "textarea", rows: 2, maxLength: 300 },
+    { name: "href", label: "Link", type: "url", required: true, hint: "Use /path, #anchor, mailto:, tel:, http:// or https://." },
+    { name: "new_tab", label: "Open in a new tab", type: "boolean" },
+    { name: "is_primary", label: "Primary option", type: "boolean", hint: "Rendered with the stronger emphasis on the public page." },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const RATES_TABLE: TableConfig = {
+  table: "home_contact_rates",
+  noun: "rate",
+  titleField: "label",
+  defaults: { published: true },
+  fields: [
+    { name: "value", label: "Rate", type: "text", required: true, maxLength: 40, placeholder: "$15/hr" },
+    { name: "label", label: "Label", type: "text", required: true, maxLength: 80, placeholder: "Direct work" },
+    ORDER_FIELD,
+    PUBLISHED_FIELD,
+  ],
+};
+
+export const SECTION_TABLES: TableConfig[] = [
+  PROBLEMS_TABLE,
+  DEMOS_TABLE,
+  SERVICES_TABLE,
+  PROCESS_TABLE,
+  FAQ_TABLE,
+  FACTS_TABLE,
+  WAYS_TABLE,
+  RATES_TABLE,
+];
+
+/* ─── Single-row editors: home_section_heads, about, contact ─ */
+
+export const HEAD_FIELDS: FieldDef[] = [
+  { name: "eyebrow", label: "Eyebrow", type: "text", maxLength: 80 },
+  { name: "heading", label: "Heading", type: "textarea", rows: 2, maxLength: 200, inlineCopy: true },
+  { name: "lead", label: "Lead paragraph", type: "textarea", rows: 2, maxLength: 400 },
+  { name: "body_title", label: "Body title", type: "text", maxLength: 160 },
+  { name: "body_text", label: "Body text", type: "textarea", rows: 2, maxLength: 400, inlineCopy: true },
+  { name: "cta_label", label: "Button label", type: "text", maxLength: 80 },
+  { name: "cta_href", label: "Button link", type: "url" },
+  { name: "link_label", label: "Side link label", type: "text", maxLength: 120 },
+  { name: "link_href", label: "Side link", type: "url" },
+  { name: "link_note", label: "Side link note", type: "text", maxLength: 160 },
+  { name: "note_text", label: "Footer note", type: "textarea", rows: 2, maxLength: 400 },
+];
+
+export const ABOUT_FIELDS: FieldDef[] = [
+  { name: "image_url", label: "Portrait image", type: "url", image: true, hint: "An /images/... path or an https:// URL." },
+  { name: "image_alt", label: "Portrait alt text", type: "text", maxLength: 200 },
+  { name: "tag_name", label: "Name tag", type: "text", maxLength: 80 },
+  { name: "tag_label", label: "Name tag subtitle", type: "text", maxLength: 120 },
+  { name: "body", label: "Body", type: "textarea", rows: 8, hint: "Separate paragraphs with a blank line." },
+  { name: "link_label", label: "Link label", type: "text", maxLength: 80 },
+  { name: "link_href", label: "Link", type: "url" },
+  { name: "tools_title", label: "Tools title", type: "text", maxLength: 80 },
+  { name: "tools_text", label: "Tools list", type: "textarea", rows: 3, maxLength: 600 },
+];
+
+export const CONTACT_FIELDS: FieldDef[] = [
+  { name: "email_row_text", label: "Email row text", type: "textarea", rows: 2, maxLength: 300 },
+  { name: "email_row_address", label: "Email address", type: "text", maxLength: 160 },
+  { name: "form_heading", label: "Form heading", type: "text", maxLength: 160, inlineCopy: true },
+  { name: "form_intro", label: "Form intro", type: "textarea", rows: 2, maxLength: 400 },
+  { name: "name_label", label: "Name label", type: "text", maxLength: 80 },
+  { name: "name_placeholder", label: "Name placeholder", type: "text", maxLength: 120 },
+  { name: "email_label", label: "Email label", type: "text", maxLength: 80 },
+  { name: "email_placeholder", label: "Email placeholder", type: "text", maxLength: 120 },
+  { name: "message_label", label: "Message label", type: "text", maxLength: 80 },
+  { name: "message_placeholder", label: "Message placeholder", type: "text", maxLength: 400 },
+  {
+    name: "consent_text",
+    label: "Consent text",
+    type: "textarea",
+    rows: 2,
+    maxLength: 600,
+    hint: "Supports [label](https://…) links.",
+  },
+  { name: "submit_label", label: "Submit button label", type: "text", maxLength: 80 },
+  { name: "success_message", label: "Success message", type: "textarea", rows: 2, maxLength: 300 },
+  { name: "form_note", label: "Form note", type: "text", maxLength: 240 },
+];
+
+export const HEAD_KEYS: { key: string; label: string; description: string }[] = [
+  { key: "problems", label: "Problems", description: "“Sound familiar?” — the pain points block." },
+  { key: "demos", label: "Video demos", description: "“See it working” — the demo gallery." },
+  { key: "services", label: "Services", description: "“Three things that win back time.”" },
+  { key: "work", label: "Featured work", description: "“Real systems for real businesses.”" },
+  { key: "reviews", label: "Client reviews", description: "“What clients say.”" },
+  { key: "process", label: "Process", description: "“Simple, clear and no jargon.”" },
+  { key: "faq", label: "FAQ", description: "“Before you get in touch.”" },
+  { key: "contact", label: "Contact", description: "“Ready to stop missing leads?”" },
+];
+
+export type { FieldDef, SelectOption };

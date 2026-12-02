@@ -17,6 +17,13 @@ interface TestimonialData {
   project_id: string | null;
   published: boolean;
   sort_order: number;
+  source_label?: string | null;
+  home_excerpt?: string | null;
+  home_featured?: boolean;
+  show_on_home?: boolean;
+  home_sort?: number;
+  avatar_initials?: string | null;
+  rating?: number;
 }
 
 interface Project {
@@ -197,6 +204,119 @@ export function TestimonialForm({
               defaultValue={testimonial?.sort_order ?? 0}
               className="mt-1.5 block w-20 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
+          </div>
+        </div>
+      </fieldset>
+
+      {/* Landing page */}
+      <fieldset className="space-y-4">
+        <legend className="text-lg font-semibold">Landing page</legend>
+        <p className="text-sm text-muted-foreground">
+          Controls whether this review appears in the “what clients say” block
+          on the homepage, and how it is presented there.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              id="show_on_home"
+              name="show_on_home"
+              defaultChecked={testimonial?.show_on_home ?? false}
+              className="h-4 w-4 rounded border-input"
+            />
+            Show on landing page
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              id="home_featured"
+              name="home_featured"
+              defaultChecked={testimonial?.home_featured ?? false}
+              className="h-4 w-4 rounded border-input"
+            />
+            Feature this review
+          </label>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="source_label" className="block text-sm font-medium">
+              Source label <span className="text-xs text-muted-foreground">(optional)</span>
+            </label>
+            <input
+              type="text"
+              id="source_label"
+              name="source_label"
+              defaultValue={testimonial?.source_label ?? ""}
+              placeholder="American Life Insurance · Upwork"
+              className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Where the review came from, shown under the quote.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="avatar_initials" className="block text-sm font-medium">
+              Avatar initials <span className="text-xs text-muted-foreground">(optional)</span>
+            </label>
+            <input
+              type="text"
+              id="avatar_initials"
+              name="avatar_initials"
+              maxLength={3}
+              defaultValue={testimonial?.avatar_initials ?? ""}
+              placeholder="SV"
+              className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Falls back to the client&apos;s initials when empty.
+            </p>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="home_excerpt" className="block text-sm font-medium">
+            Landing excerpt <span className="text-xs text-muted-foreground">(optional)</span>
+          </label>
+          <textarea
+            id="home_excerpt"
+            name="home_excerpt"
+            rows={3}
+            defaultValue={testimonial?.home_excerpt ?? ""}
+            placeholder="A trimmed version of the quote for the homepage"
+            className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Shown instead of the full quote. Keep the client&apos;s wording.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="home_sort" className="block text-sm font-medium">
+              Landing order
+            </label>
+            <input
+              type="number"
+              id="home_sort"
+              name="home_sort"
+              defaultValue={testimonial?.home_sort ?? 0}
+              className="mt-1.5 block w-24 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+          <div>
+            <label htmlFor="rating" className="block text-sm font-medium">
+              Rating
+            </label>
+            <select
+              id="rating"
+              name="rating"
+              defaultValue={testimonial?.rating ?? 5}
+              className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {[5, 4, 3, 2, 1].map((value) => (
+                <option key={value} value={value}>
+                  {value} {value === 1 ? "star" : "stars"}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </fieldset>

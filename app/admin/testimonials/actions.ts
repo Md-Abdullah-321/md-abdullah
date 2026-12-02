@@ -16,6 +16,13 @@ interface TestimonialFormData {
   project_id: string;
   published: boolean;
   sort_order: number;
+  source_label: string;
+  home_excerpt: string;
+  home_featured: boolean;
+  show_on_home: boolean;
+  home_sort: number;
+  avatar_initials: string;
+  rating: number;
 }
 
 interface ActionResult {
@@ -25,17 +32,30 @@ interface ActionResult {
 
 /* ─── Helpers ─────────────────────────────────────────── */
 
+function text(formData: FormData, key: string): string {
+  return (formData.get(key) as string | null)?.trim() ?? "";
+}
+
 function parseFormData(formData: FormData): TestimonialFormData {
+  const rating = parseInt(text(formData, "rating"), 10);
+
   return {
-    quote: (formData.get("quote") as string)?.trim() ?? "",
-    highlight_text: (formData.get("highlight_text") as string)?.trim() ?? "",
-    client_name: (formData.get("client_name") as string)?.trim() ?? "",
-    client_role: (formData.get("client_role") as string)?.trim() ?? "",
-    company: (formData.get("company") as string)?.trim() ?? "",
-    avatar_url: (formData.get("avatar_url") as string)?.trim() ?? "",
-    project_id: (formData.get("project_id") as string)?.trim() ?? "",
+    quote: text(formData, "quote"),
+    highlight_text: text(formData, "highlight_text"),
+    client_name: text(formData, "client_name"),
+    client_role: text(formData, "client_role"),
+    company: text(formData, "company"),
+    avatar_url: text(formData, "avatar_url"),
+    project_id: text(formData, "project_id"),
     published: formData.get("published") === "on",
-    sort_order: parseInt(formData.get("sort_order") as string) || 0,
+    sort_order: parseInt(text(formData, "sort_order"), 10) || 0,
+    source_label: text(formData, "source_label"),
+    home_excerpt: text(formData, "home_excerpt"),
+    home_featured: formData.get("home_featured") === "on",
+    show_on_home: formData.get("show_on_home") === "on",
+    home_sort: parseInt(text(formData, "home_sort"), 10) || 0,
+    avatar_initials: text(formData, "avatar_initials"),
+    rating: Number.isFinite(rating) ? Math.min(5, Math.max(1, rating)) : 5,
   };
 }
 
@@ -43,8 +63,16 @@ function validate(data: TestimonialFormData): string | null {
   if (!data.quote) return "Quote is required.";
   if (data.quote.length > 2000) return "Quote must be under 2000 characters.";
   if (!data.client_name) return "Client name is required.";
-  if (data.client_name.length > 100) return "Client name must be under 100 characters.";
-  if (data.highlight_text.length > 200) return "Highlight text must be under 200 characters.";
+  if (data.client_name.length > 100)
+    return "Client name must be under 100 characters.";
+  if (data.highlight_text.length > 200)
+    return "Highlight text must be under 200 characters.";
+  if (data.source_label.length > 160)
+    return "Source label must be under 160 characters.";
+  if (data.home_excerpt.length > 1000)
+    return "Landing excerpt must be under 1000 characters.";
+  if (data.avatar_initials.length > 3)
+    return "Initials must be at most 3 characters.";
   return null;
 }
 
@@ -59,6 +87,13 @@ function toDbRecord(data: TestimonialFormData) {
     project_id: data.project_id || null,
     published: data.published,
     sort_order: data.sort_order,
+    source_label: data.source_label || null,
+    home_excerpt: data.home_excerpt || null,
+    home_featured: data.home_featured,
+    show_on_home: data.show_on_home,
+    home_sort: data.home_sort,
+    avatar_initials: data.avatar_initials || null,
+    rating: data.rating,
   };
 }
 
@@ -71,7 +106,7 @@ function revalidatePages() {
 
 export async function createTestimonial(
   _prevState: ActionResult,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult> {
   const data = parseFormData(formData);
 
@@ -95,7 +130,7 @@ export async function createTestimonial(
 export async function updateTestimonial(
   id: string,
   _prevState: ActionResult,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult> {
   const data = parseFormData(formData);
 
