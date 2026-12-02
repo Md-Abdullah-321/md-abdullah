@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
+import { MobileNav } from "./mobile-nav";
+
+function isExternal(href: string) {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
+
+export async function SiteHeader() {
+  const [shell, links] = await Promise.all([getSiteShell(), getNavLinks()]);
+
+  if (!shell && links.header.length === 0) return null;
+
+  const ctaLabel = shell?.header_cta_label ?? null;
+  const ctaHref = shell?.header_cta_href ?? null;
+
+  return (
+    <header className="rd-sitehead">
+      <div className="rd-wrap">
+        <div className="rd-row">
+          {shell ? (
+            <Link href="/#top" className="rd-brand">
+              <span className="rd-mark" aria-hidden="true">
+                {shell.brand_mark}
+              </span>
+              {shell.brand_name}
+            </Link>
+          ) : (
+            <span />
+          )}
+
+          {links.header.length > 0 && (
+            <nav className="rd-nav" aria-label="Main">
+              <ul className="rd-nav-list">
+                {links.header.map((link) => (
+                  <li key={link.id}>
+                    <a
+                      href={link.href}
+                      target={link.open_in_new_tab ? "_blank" : undefined}
+                      rel={link.open_in_new_tab ? "noopener noreferrer" : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div className="rd-hactions">
+            {ctaLabel && ctaHref && (
+              <a
+                href={ctaHref}
+                className="rd-btn rd-btn-p"
+                target={isExternal(ctaHref) ? "_blank" : undefined}
+                rel={isExternal(ctaHref) ? "noopener noreferrer" : undefined}
+              >
+                {ctaLabel}
+              </a>
+            )}
+            <MobileNav
+              links={links.header}
+              ctaLabel={ctaLabel}
+              ctaHref={ctaHref}
+              menuLabel={shell?.menu_button_label ?? "Menu"}
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

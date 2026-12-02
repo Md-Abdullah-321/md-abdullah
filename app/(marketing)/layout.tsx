@@ -1,21 +1,37 @@
 import { Analytics } from "@vercel/analytics/next";
-import { Header } from "@/components/navigation/header";
-import { Footer } from "@/components/navigation/footer";
 import { LenisProvider } from "@/components/motion/lenis-provider";
 import { MotionProvider } from "@/components/motion/provider";
 import { PageEnter } from "@/components/motion/page-enter";
+import { SiteHeader } from "@/components/redesign/site-header";
+import { SiteFooter } from "@/components/redesign/site-footer";
+import { StickyCta } from "@/components/redesign/sticky-cta";
+import { getSiteShell } from "@/lib/supabase/site-content";
+import "./redesign.css";
 
-export default function MarketingLayout({ children }: LayoutProps<"/">) {
+export default async function MarketingLayout({ children }: LayoutProps<"/">) {
+  const shell = await getSiteShell();
+
   return (
     <MotionProvider>
       <LenisProvider>
-        <div className="flex min-h-screen flex-col">
-          <Header />
+        <div className="rd-theme flex min-h-screen flex-col">
+          {shell?.skip_link_label && (
+            <a href="#main" className="rd-skip">
+              {shell.skip_link_label}
+            </a>
+          )}
+          <SiteHeader />
           {/* PageEnter stays inside main so flex-1 still applies to it */}
-          <main className="flex-1">
+          <main id="main" className="flex-1">
             <PageEnter>{children}</PageEnter>
           </main>
-          <Footer />
+          <SiteFooter />
+          <StickyCta
+            primaryLabel={shell?.sticky_primary_label ?? null}
+            primaryHref={shell?.sticky_primary_href ?? null}
+            secondaryLabel={shell?.sticky_secondary_label ?? null}
+            secondaryHref={shell?.sticky_secondary_href ?? null}
+          />
           {/* Analytics — only on public pages, not admin */}
           <Analytics />
         </div>

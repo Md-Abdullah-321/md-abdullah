@@ -1,4 +1,5 @@
-import { HomeStory } from "@/components/sections/home-story/home-story";
+import { HomeHero } from "@/components/redesign/home-hero";
+import { TrustStrip } from "@/components/redesign/trust-strip";
 import { HomeWork } from "@/components/sections/home-work/home-work";
 import { HomeProof } from "@/components/sections/home-proof/home-proof";
 import { HomeContact } from "@/components/sections/home-contact/home-contact";
@@ -15,7 +16,8 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={generateWebsiteJsonLd(settings)} />
-      <HomeStory />
+      <HomeHero />
+      <TrustStrip />
       <HomeWork />
       <HomeProof />
       <HomeContact />
