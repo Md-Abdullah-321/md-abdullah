@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { adminNav, adminNavGroups } from "@/components/admin/nav-config";
 import {
@@ -10,7 +11,6 @@ import { TrendChart } from "@/components/admin/dashboard/trend-chart";
 import { RankedList, type RankedItem } from "@/components/admin/dashboard/ranked-list";
 import { Funnel } from "@/components/admin/dashboard/funnel";
 import { AnalyticsSettings } from "@/components/admin/dashboard/analytics-settings";
-import "./dashboard.css";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +99,12 @@ function leadDate(createdAt: string) {
 function excerpt(message: string) {
   const clean = message.replace(/\s+/g, " ").trim();
   return clean.length > 120 ? `${clean.slice(0, 120)}…` : clean;
+}
+
+function leadStatusClass(status: string) {
+  return status === "new"
+    ? "bg-success/10 text-success"
+    : "bg-muted text-foreground/80";
 }
 
 async function loadSummary(
@@ -309,112 +315,157 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
   ).length;
 
   return (
-    <div className="ad-dash -mx-4 -my-8 sm:-mx-6 lg:-mx-8">
-      <div className="ad-dash-inner">
-        <header className="ad-head">
-          <div>
-            <p className="ad-eyebrow">Analytics</p>
-            <h1>Overview</h1>
-            <p className="ad-sub">
-              Visitors, conversations and the content behind them.
-            </p>
-          </div>
-          <div className="ad-head-actions">
-            <nav className="ad-range" aria-label="Date range">
-              {RANGES.map((range) => (
-                <Link
-                  key={range}
-                  href={`/admin?days=${range}`}
-                  aria-current={range === days ? "true" : undefined}
-                  className={range === days ? "is-active" : undefined}
-                >
-                  {range} days
-                </Link>
-              ))}
-            </nav>
-            <a
-              className="ad-live"
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+    <div className="space-y-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Overview</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Visitors, conversations and the content behind them.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Date range" className="flex gap-1">
+            {RANGES.map((range) => (
+              <Link
+                key={range}
+                href={`/admin?days=${range}`}
+                aria-current={range === days ? "true" : undefined}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  range === days
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                }`}
+              >
+                {range} days
+              </Link>
+            ))}
+          </nav>
+          <Button asChild variant="outline" size="sm">
+            <a href="/" target="_blank" rel="noopener noreferrer">
               View live site
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
-          </div>
-        </header>
+          </Button>
+        </div>
+      </header>
 
-        {!ok && (
-          <div className="ad-notice" role="alert">
-            Couldn&apos;t load analytics: {summaryError}
-          </div>
-        )}
-        {ok && totals.pageviews === 0 && totals.visitors === 0 && (
-          <div className="ad-notice" role="status">
-            No data yet. Visits will appear here once the site receives
-            traffic.
-          </div>
-        )}
+      {!ok && (
+        <div
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+          role="alert"
+        >
+          Couldn&apos;t load analytics: {summaryError}
+        </div>
+      )}
+      {ok && totals.pageviews === 0 && totals.visitors === 0 && (
+        <div
+          className="rounded-lg border border-border bg-surface-muted p-4 text-sm text-muted-foreground"
+          role="status"
+        >
+          No data yet. Visits will appear here once the site receives traffic.
+        </div>
+      )}
 
-        <section className="ad-kpis" aria-label="Key metrics">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="ad-kpi">
-              <span className="ad-kpi-label">{kpi.label}</span>
-              <span className="ad-kpi-value">{kpi.value}</span>
-              {kpi.caption && (
-                <span className="ad-kpi-caption">{kpi.caption}</span>
-              )}
-            </div>
-          ))}
-        </section>
-
-        <section className="ad-card ad-trend-card">
-          <div className="ad-card-head">
-            <h2 className="ad-card-title">Traffic</h2>
-            <p className="ad-muted">
-              Visitors and page views per day. Days are Asia/Dhaka days.
-            </p>
+      <section
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        aria-label="Key metrics"
+      >
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.label}
+            className="rounded-lg border border-border bg-card p-4"
+          >
+            <p className="text-xs text-muted-foreground">{kpi.label}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums">{kpi.value}</p>
+            {kpi.caption && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {kpi.caption}
+              </p>
+            )}
           </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="traffic-heading">
+        <h2 id="traffic-heading" className="text-lg font-semibold">
+          Traffic
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Visitors and page views per day. Days are Asia/Dhaka days.
+        </p>
+        <div className="mt-4 rounded-lg border border-border bg-card p-4 sm:p-5">
           <TrendChart series={summary.series} />
-        </section>
+        </div>
+      </section>
 
-        <div className="ad-two-col">
+      <section aria-labelledby="conversion-heading">
+        <h2 id="conversion-heading" className="text-lg font-semibold">
+          Conversion
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          How many visitors go from a visit to a booked call.
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <Funnel
             visitors={summary.funnel.visitors}
             cta={summary.funnel.cta}
             form={summary.funnel.form}
           />
 
-          <section className="ad-card ad-events">
-            <h2 className="ad-card-title">All events</h2>
+          <div className="rounded-lg border border-border bg-card p-5">
+            <h3 className="text-sm font-semibold">All events</h3>
             {summary.events.length === 0 ? (
-              <p className="ad-empty">No events recorded yet.</p>
+              <p className="mt-4 text-sm text-muted-foreground">
+                No events recorded yet.
+              </p>
             ) : (
-              <div className="ad-table-wrap">
-                <table className="ad-table">
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr>
-                      <th scope="col">Event</th>
-                      <th scope="col">Total</th>
-                      <th scope="col">Visitors</th>
+                    <tr className="border-b border-border bg-muted/50">
+                      <th className="px-4 py-3 text-left font-medium">Event</th>
+                      <th className="px-4 py-3 text-left font-medium">Total</th>
+                      <th className="px-4 py-3 text-left font-medium">
+                        Visitors
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {summary.events.map((event) => (
-                      <tr key={event.name}>
-                        <th scope="row">{event.name}</th>
-                        <td>{formatNumber(event.total)}</td>
-                        <td>{formatNumber(event.visitors)}</td>
+                      <tr
+                        key={event.name}
+                        className="border-b border-border last:border-0"
+                      >
+                        <th
+                          scope="row"
+                          className="px-4 py-3 text-left font-medium"
+                        >
+                          {event.name}
+                        </th>
+                        <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                          {formatNumber(event.total)}
+                        </td>
+                        <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                          {formatNumber(event.visitors)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
-          </section>
+          </div>
         </div>
+      </section>
 
-        <div className="ad-rank-grid">
+      <section aria-labelledby="audience-heading">
+        <h2 id="audience-heading" className="text-lg font-semibold">
+          Audience &amp; sources
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Where visitors come from and what they look at.
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <RankedList title="Top pages" items={topPages} />
           <RankedList title="Top referrers" items={referrers} />
           <RankedList title="UTM campaigns" items={utm} />
@@ -422,48 +473,68 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
           <RankedList title="Devices" items={devices} />
           <RankedList title="Browsers" items={browsers} />
           <RankedList title="Outbound clicks" items={outbound} />
-          <RankedList title="Book-a-call clicks by location" items={ctaLocations} />
+          <RankedList
+            title="Book-a-call clicks by location"
+            items={ctaLocations}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="leads-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="leads-heading" className="text-lg font-semibold">
+              Recent contact submissions
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The latest leads from the contact form.
+            </p>
+          </div>
+          <Link
+            href="/admin/messages"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            All messages
+          </Link>
         </div>
 
-        <section className="ad-card ad-leads" aria-labelledby="ad-leads-title">
-          <div className="ad-card-head ad-card-head-row">
-            <div>
-              <h2 id="ad-leads-title" className="ad-card-title">
-                Recent contact submissions
-              </h2>
-              <p className="ad-muted">The latest leads from the contact form.</p>
-            </div>
-            <Link className="ad-link" href="/admin/messages">
-              All messages
-            </Link>
-          </div>
-
+        <div className="mt-4 rounded-lg border border-border bg-card">
           {leads.length === 0 ? (
-            <p className="ad-empty">No messages yet.</p>
+            <p className="p-4 text-sm text-muted-foreground">
+              No messages yet.
+            </p>
           ) : (
-            <ul className="ad-lead-list">
+            <ul className="divide-y divide-border">
               {leads.map((lead) => (
                 <li key={lead.id}>
                   <Link
                     href={`/admin/messages/${lead.id}`}
-                    className="ad-lead"
+                    className="flex items-start justify-between gap-4 p-4 transition-colors hover:bg-accent"
                   >
-                    <div className="ad-lead-main">
-                      <div className="ad-lead-top">
-                        <span className="ad-lead-name">{lead.name}</span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium">{lead.name}</span>
                         {lead.company && (
-                          <span className="ad-muted"> · {lead.company}</span>
+                          <span className="text-xs text-muted-foreground">
+                            · {lead.company}
+                          </span>
                         )}
                         <span
-                          className={`ad-badge ad-badge-${lead.status}`}
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${leadStatusClass(
+                            lead.status,
+                          )}`}
                         >
                           {lead.status}
                         </span>
                       </div>
-                      <span className="ad-lead-email">{lead.email}</span>
-                      <span className="ad-lead-msg">{excerpt(lead.message)}</span>
+                      <p className="mt-0.5 break-words text-xs text-muted-foreground">
+                        {lead.email}
+                      </p>
+                      <p className="mt-1 line-clamp-1 break-words text-sm text-muted-foreground">
+                        {excerpt(lead.message)}
+                      </p>
                     </div>
-                    <span className="ad-lead-date">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {leadDate(lead.created_at)}
                     </span>
                   </Link>
@@ -471,40 +542,43 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
               ))}
             </ul>
           )}
-        </section>
+        </div>
+      </section>
 
-        <section className="ad-quick" aria-labelledby="ad-quick-title">
-          <div className="ad-card-head">
-            <h2 id="ad-quick-title" className="ad-card-title">
-              Quick links
-            </h2>
-            <p className="ad-muted">
-              Every editor, {quickLinkTotal} places to keep the site current.
-            </p>
-          </div>
+      <section aria-labelledby="quick-links-heading">
+        <h2 id="quick-links-heading" className="text-lg font-semibold">
+          Quick links
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Every editor, {quickLinkTotal} places to keep the site current.
+        </p>
+        <div className="mt-6 space-y-6">
           {quickLinkGroups.map((group) => (
-            <div key={group.group} className="ad-quick-group">
-              <h3 className="ad-quick-group-title">{group.group}</h3>
-              <div className="ad-quick-grid">
+            <div key={group.group}>
+              <h3 className="mb-2 text-sm font-semibold">{group.group}</h3>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="ad-quick-card"
+                      className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <span className="ad-quick-icon">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="ad-quick-copy">
-                        <span className="ad-quick-label">{item.label}</span>
-                        <span className="ad-quick-desc">
+                      <Icon
+                        className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
                           {item.description}
                         </span>
                       </span>
                       {counts[item.href] && (
-                        <span className="ad-quick-count">
+                        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground/80">
                           {counts[item.href]}
                         </span>
                       )}
@@ -514,10 +588,10 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
               </div>
             </div>
           ))}
-        </section>
+        </div>
+      </section>
 
-        <AnalyticsSettings enabled={settings.enabled} />
-      </div>
+      <AnalyticsSettings enabled={settings.enabled} />
     </div>
   );
 }

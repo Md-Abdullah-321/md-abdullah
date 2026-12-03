@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { requireAuth } from "@/lib/supabase/auth";
 import { isValidOptionalImage } from "@/lib/content/validation";
 import {
   linesToArray,
@@ -128,10 +129,25 @@ function revalidate(slug?: string) {
   if (slug) revalidatePath(`/work/${slug}`);
 }
 
+/** Returns an error result when the caller is not an authorised admin. */
+async function authorize(): Promise<Result | null> {
+  try {
+    await requireAuth();
+    return null;
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+}
+
 export async function createProjectWithRelations(
   _prev: Result,
   formData: FormData,
 ): Promise<Result> {
+  const denied = await authorize();
+  if (denied) return denied;
   const data = parse(formData);
   const validationError = validate(data);
   if (validationError) return { success: false, error: validationError };
@@ -159,6 +175,8 @@ export async function updateProjectWithRelations(
   _prev: Result,
   formData: FormData,
 ): Promise<Result> {
+  const denied = await authorize();
+  if (denied) return denied;
   const data = parse(formData);
   const validationError = validate(data);
   if (validationError) return { success: false, error: validationError };

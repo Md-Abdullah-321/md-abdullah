@@ -21,29 +21,41 @@ export function RankedList({
   const max = Math.max(1, ...items.map((item) => item.value));
 
   return (
-    <section className="ad-card ad-rank">
-      <h3 className="ad-card-title">{title}</h3>
+    <section className="rounded-lg border border-border bg-card p-5">
+      <h3 className="text-sm font-semibold">{title}</h3>
       {items.length === 0 ? (
-        <p className="ad-empty">{empty}</p>
+        <p className="mt-4 text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <ul className="ad-rank-list">
+        <ul className="mt-4 space-y-3">
           {items.map((item) => {
             const width = item.value > 0 ? Math.max(2, (item.value / max) * 100) : 0;
             return (
-              <li key={item.key ?? item.label} className="ad-rank-item">
-                <div className="ad-rank-row">
-                  <span className="ad-rank-label" title={item.label}>
+              <li key={item.key ?? item.label}>
+                <div className="mb-1 flex items-baseline justify-between gap-3">
+                  <span
+                    className="min-w-0 truncate text-sm"
+                    title={item.label}
+                  >
                     {item.label}
                   </span>
-                  <span className="ad-rank-value">
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
                     {formatNumber(item.value)}
                     {item.detail && (
-                      <span className="ad-rank-detail"> · {item.detail}</span>
+                      <span className="font-normal text-muted-foreground">
+                        {" "}
+                        · {item.detail}
+                      </span>
                     )}
                   </span>
                 </div>
-                <div className="ad-bar" aria-hidden="true">
-                  <span style={{ width: `${width}%` }} />
+                <div
+                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${width}%` }}
+                  />
                 </div>
               </li>
             );

@@ -25,33 +25,39 @@ export function Funnel({
   const max = Math.max(1, visitors);
 
   return (
-    <section className="ad-card ad-funnel">
-      <h3 className="ad-card-title">Conversion funnel</h3>
-      <div className="ad-funnel-steps">
+    <div className="rounded-lg border border-border bg-card p-5">
+      <h3 className="text-sm font-semibold">Conversion funnel</h3>
+      <div className="mt-4 space-y-4">
         {steps.map((step) => {
           const width =
             step.value > 0
               ? Math.max(3, (Math.min(step.value, max) / max) * 100)
               : 0;
           return (
-            <div key={step.label} className="ad-funnel-step">
-              <div className="ad-funnel-row">
-                <span className="ad-funnel-label">{step.label}</span>
-                <span className="ad-funnel-value">
+            <div key={step.label}>
+              <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className="text-sm font-medium">{step.label}</span>
+                <span className="text-sm font-semibold tabular-nums">
                   {formatNumber(step.value)}
-                  <span className="ad-muted">
+                  <span className="font-normal text-muted-foreground">
                     {" "}
                     · {percentOfVisitors(step.value, visitors)}% of visitors
                   </span>
                 </span>
               </div>
-              <div className="ad-funnel-bar" aria-hidden="true">
-                <span style={{ width: `${width}%` }} />
+              <div
+                className="h-2.5 overflow-hidden rounded-full bg-muted"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${width}%` }}
+                />
               </div>
             </div>
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

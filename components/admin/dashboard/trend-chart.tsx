@@ -65,29 +65,29 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
   const gridValues = [0, 0.5, 1];
 
   return (
-    <div className="ad-chart">
-      <div className="ad-legend" aria-hidden="true">
-        <span className="ad-legend-item">
-          <span className="ad-legend-swatch ad-legend-visitors" />
+    <div>
+      <div className="mb-3 flex flex-wrap gap-4" aria-hidden="true">
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="h-2 w-2 rounded-full bg-primary" />
           Visitors
         </span>
-        <span className="ad-legend-item">
-          <span className="ad-legend-swatch ad-legend-pageviews" />
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="h-2 w-2 rounded-full bg-muted-foreground" />
           Page views
         </span>
       </div>
 
       <svg
-        className="ad-chart-svg"
+        className="block h-auto w-full"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label="Visitors and page views per day"
       >
         <defs>
-          <linearGradient id="ad-visitors-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3ddc84" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#3ddc84" stopOpacity="0" />
+          <linearGradient id="trend-visitors-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -104,13 +104,14 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
                 x2={WIDTH - PAD.right}
                 y1={gy}
                 y2={gy}
-                className="ad-grid-line"
+                className="stroke-border"
+                strokeWidth={1}
               />
               <text
                 x={PAD.left - 8}
                 y={gy + 4}
                 textAnchor="end"
-                className="ad-axis-label"
+                className="fill-muted-foreground text-xs"
               >
                 {formatNumber(label)}
               </text>
@@ -123,22 +124,37 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
             x={WIDTH / 2}
             y={HEIGHT / 2}
             textAnchor="middle"
-            className="ad-chart-empty-text"
+            className="fill-muted-foreground text-sm"
           >
             No visits recorded yet
           </text>
         ) : (
           <>
-            <path d={areaPath} fill="url(#ad-visitors-fill)" />
-            <path d={`M ${visitorLine}`} className="ad-line-visitors" />
-            <path d={`M ${pvLine}`} className="ad-line-pageviews" />
+            <path d={areaPath} fill="url(#trend-visitors-fill)" />
+            <path
+              d={`M ${visitorLine}`}
+              fill="none"
+              className="stroke-primary"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M ${pvLine}`}
+              fill="none"
+              className="stroke-muted-foreground"
+              strokeWidth={1.8}
+              strokeDasharray="4 5"
+              strokeLinejoin="round"
+            />
 
             {visitorPoints.length > 0 && (
               <circle
                 cx={visitorPoints[visitorPoints.length - 1].cx}
                 cy={visitorPoints[visitorPoints.length - 1].cy}
                 r={4}
-                className="ad-line-dot"
+                className="fill-primary stroke-card"
+                strokeWidth={2}
               />
             )}
           </>
@@ -156,14 +172,15 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
                   ? "end"
                   : "middle"
             }
-            className="ad-axis-label"
+            className="fill-muted-foreground text-xs"
           >
             {formatDay(series[index].day)}
           </text>
         ))}
       </svg>
 
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>Visitors and page views per day (Asia/Dhaka days)</caption>
         <thead>
           <tr>
@@ -182,6 +199,7 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

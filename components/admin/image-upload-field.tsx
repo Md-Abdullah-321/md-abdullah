@@ -61,7 +61,9 @@ export function ImageUploadField({
 
     const mime = (file.type || "").toLowerCase();
     if (!ALLOWED_MIME[mime]) {
-      setError("Use a JPEG, PNG, WebP, AVIF or GIF image.");
+      setError(
+        "That file isn't a supported image. Please choose a JPEG, PNG, WebP, AVIF or GIF file.",
+      );
       return;
     }
     if (file.size === 0) {
@@ -97,7 +99,9 @@ export function ImageUploadField({
               ? "Not allowed: sign in again with an admin account."
               : text.includes("exceeded") || text.includes("too large")
                 ? "Image must be 5 MB or smaller."
-                : `Upload failed: ${uploadError.message}`,
+                : text.includes("mime") || text.includes("not supported") || text.includes("invalid")
+                  ? "That file isn't a supported image. Please choose a JPEG, PNG, WebP, AVIF or GIF file."
+                  : "Upload failed. Please try again, or use a different image.",
           );
           return;
         }

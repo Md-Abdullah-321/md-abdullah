@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/button";
 import {
   saveAnalyticsSettings,
   type AnalyticsSettingsState,
@@ -32,55 +33,59 @@ function optOutServerSnapshot() {
   return false;
 }
 
-export function AnalyticsSettings({
-  enabled,
-}: {
-  enabled: boolean;
-}) {
+export function AnalyticsSettings({ enabled }: { enabled: boolean }) {
   const [state, formAction, pending] = useActionState(
     saveAnalyticsSettings,
     initialState,
   );
 
   return (
-    <section className="ad-card ad-settings">
-      <h3 className="ad-card-title">Analytics settings</h3>
-      <p className="ad-muted ad-settings-desc">
-        Cookieless, with no IP stored: visits are counted with an anonymous
+    <section aria-labelledby="analytics-settings-heading">
+      <h2 id="analytics-settings-heading" className="text-lg font-semibold">
+        Analytics settings
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Cookieless, with no IP stored: visits are counted with a pseudonymous
         daily hash and kept for 14 months. Do Not Track and Global Privacy
         Control are always honoured.
       </p>
 
-      <form action={formAction}>
-        <label className="ad-switch">
-          <input type="checkbox" name="enabled" defaultChecked={enabled} />
-          <span className="ad-switch-track" aria-hidden="true">
-            <span className="ad-switch-thumb" />
-          </span>
-          <span className="ad-switch-copy">
-            <b>Count visits</b>
-            <span>Record page views and interactions on the public site.</span>
-          </span>
-        </label>
-
-        <div className="ad-settings-actions">
-          <button type="submit" className="ad-btn" disabled={pending}>
-            {pending ? "Saving…" : "Save settings"}
-          </button>
-          {state.success && (
-            <span className="ad-ok" role="status">
-              Saved.
+      <div className="mt-4 rounded-lg border border-border bg-card p-5">
+        <form action={formAction}>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="enabled"
+              defaultChecked={enabled}
+              className="mt-0.5 h-4 w-4 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">Count visits</span>
+              <span className="text-xs text-muted-foreground">
+                Record page views and interactions on the public site.
+              </span>
             </span>
-          )}
-          {state.error && (
-            <span className="ad-err" role="alert">
-              {state.error}
-            </span>
-          )}
-        </div>
-      </form>
+          </label>
 
-      <DeviceOptOut />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button type="submit" size="sm" loading={pending}>
+              Save settings
+            </Button>
+            {state.success && (
+              <span role="status" className="text-sm text-success">
+                Saved.
+              </span>
+            )}
+            {state.error && (
+              <span role="alert" className="text-sm text-destructive">
+                {state.error}
+              </span>
+            )}
+          </div>
+        </form>
+
+        <DeviceOptOut />
+      </div>
     </section>
   );
 }
@@ -106,25 +111,27 @@ function DeviceOptOut() {
   }
 
   return (
-    <div className="ad-device">
+    <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="ad-device-title">This device</p>
-        <p className="ad-muted">
+        <p className="text-sm font-medium">This device</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">
           {ignored
             ? "Visits from this device are not counted."
             : "Visits from this device are counted."}
         </p>
       </div>
-      <button
+      <Button
         type="button"
         onClick={toggle}
         aria-pressed={ignored}
-        className={`ad-btn ad-btn-ghost${ignored ? " is-on" : ""}`}
+        variant="outline"
+        size="sm"
+        className="self-start sm:self-auto"
       >
         {ignored
           ? "Count my visits again"
           : "Don't count my visits on this device"}
-      </button>
+      </Button>
     </div>
   );
 }

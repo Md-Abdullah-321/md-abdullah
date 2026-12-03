@@ -140,7 +140,7 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                   type="button"
                   onClick={() => move(row.key, "up")}
                   disabled={isPending || isFirst}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
                   aria-label={`Move ${row.label} up`}
                 >
                   <ChevronUp className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                   type="button"
                   onClick={() => move(row.key, "down")}
                   disabled={isPending || isLast}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-30"
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
                   aria-label={`Move ${row.label} down`}
                 >
                   <ChevronDown className="h-4 w-4" />
@@ -172,7 +172,8 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                 aria-pressed={row.visible}
                 aria-describedby={required ? hintId : undefined}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium disabled:opacity-60",
+                  "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium disabled:cursor-not-allowed",
+                  isPending && !required && "opacity-60",
                   row.visible
                     ? "bg-success/10 text-success"
                     : "bg-muted text-muted-foreground",
