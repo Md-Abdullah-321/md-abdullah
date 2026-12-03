@@ -140,7 +140,7 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                   type="button"
                   onClick={() => move(row.key, "up")}
                   disabled={isPending || isFirst}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-75"
                   aria-label={`Move ${row.label} up`}
                 >
                   <ChevronUp className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                   type="button"
                   onClick={() => move(row.key, "down")}
                   disabled={isPending || isLast}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-75"
                   aria-label={`Move ${row.label} down`}
                 >
                   <ChevronDown className="h-4 w-4" />
