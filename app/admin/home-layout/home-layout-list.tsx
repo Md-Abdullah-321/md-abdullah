@@ -14,6 +14,7 @@ import {
 /** Where each home section's content is edited from /admin. */
 const EDIT_HREF: Record<string, string> = {
   hero: "/admin/home-hero#hero",
+  proof_bar: "/admin/proof-bar",
   trust: "/admin/home-hero",
   problems: "/admin/home-sections#problems",
   demos: "/admin/home-sections#demos",
@@ -24,6 +25,7 @@ const EDIT_HREF: Record<string, string> = {
   faq: "/admin/home-sections#faq",
   about: "/admin/home-sections#about",
   contact: "/admin/home-sections#contact",
+  voice_demo: "/admin/voice-demo",
 };
 
 const ANCHOR_KEYS = [
@@ -36,6 +38,7 @@ const ANCHOR_KEYS = [
   "faq",
   "about",
   "contact",
+  "voice_demo",
 ];
 
 /** Sections that must stay visible: the site's primary CTAs link to them. */
@@ -160,7 +163,12 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                 <p className="truncate text-sm font-medium">{row.label}</p>
                 {ANCHOR_KEYS.includes(row.key) && (
                   <p className="text-xs text-muted-foreground">
-                    Anchor #{row.key === "case_studies" ? "work" : row.key}
+                    Anchor #
+                    {row.key === "case_studies"
+                      ? "work"
+                      : row.key === "voice_demo"
+                        ? "voice-demo"
+                        : row.key}
                   </p>
                 )}
               </div>

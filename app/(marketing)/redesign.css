@@ -4175,5 +4175,265 @@ html.rd-cc-open .rd-footer {
   .rd-book-facade {
     width: 100%;
     justify-content: center;
+
+/* ═══════════════════════════════════════════════════════
+   Batch 1B — proof bar + voice demo
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── Proof bar (compact band under the hero) ────────── */
+.rd-proofbar {
+  background: var(--rd-ink2);
+  border-top: 1px solid var(--rd-line);
+  border-bottom: 1px solid var(--rd-line);
+  color: #fff;
+  font-family: var(--rd-sans);
+}
+.rd-pb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.rd-pb-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-pb-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rd-pb-item b {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+  white-space: nowrap;
+}
+.rd-pb-item span {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.72);
+}
+.rd-pb-star {
+  color: var(--rd-amber);
+  margin-left: 2px;
+  font-size: 0.85em;
+}
+.rd-pb-badge {
+  flex-direction: row;
+  align-items: center;
+}
+.rd-pb-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(61, 220, 132, 0.14);
+  border: 1px solid rgba(61, 220, 132, 0.4);
+  color: var(--rd-mint);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.rd-pb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--rd-green);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rd-pb-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rd-pb-link svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.rd-pb-reviews {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 24px;
+  list-style: none;
+}
+.rd-pb-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.rd-pb-review p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rd-pb-review-by {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: auto;
+}
+.rd-pb-review-by b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.rd-pb-review-by small {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ─── Voice demo ─────────────────────────────────────── */
+.rd-voice {
+  background: var(--rd-ink2);
+  background-image: radial-gradient(
+    720px 360px at 15% 0,
+    rgba(61, 220, 132, 0.12),
+    transparent 60%
+  );
+}
+.rd-vd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  max-width: 720px;
+}
+.rd-vd-live {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+.rd-vd-widget {
+  width: 100%;
+  min-height: 96px;
+  border-radius: 18px;
+}
+.rd-vd-widget:focus-visible {
+  outline: 3px solid var(--rd-green);
+  outline-offset: 4px;
+}
+.rd-vd-loading {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid var(--rd-line);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14.5px;
+}
+.rd-vd-error {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 184, 46, 0.45);
+  background: rgba(245, 184, 46, 0.1);
+  color: #f7dc9c;
+  font-size: 14.5px;
+}
+.rd-vd-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.62);
+}
+.rd-vd-audio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--rd-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.rd-vd-audio-head {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rd-green);
+}
+.rd-vd-audio audio {
+  width: 100%;
+  max-width: 100%;
+}
+.rd-vd-caption {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ─── Batch 1B responsive ────────────────────────────── */
+@media (max-width: 700px) {
+  .rd-pb-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  /* Badge spans both columns; the short stats wrap two per row. */
+  .rd-pb-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    width: 100%;
+  }
+  .rd-pb-badge {
+    grid-column: 1 / -1;
+  }
+  .rd-pb-item b {
+    font-size: 20px;
+  }
+  .rd-pb-reviews {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rd-pb-review {
+    padding: 12px 14px;
+  }
+  .rd-pb-review p {
+    -webkit-line-clamp: 3;
+  }
+  .rd-vd-audio {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-pb-review p {
+    -webkit-line-clamp: 4;
   }
 }
