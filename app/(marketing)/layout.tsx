@@ -9,6 +9,7 @@ import { StickyCta } from "@/components/redesign/sticky-cta";
 import { ConsentGate } from "@/components/redesign/consent-gate";
 import { FirstPartyBeacon } from "@/components/analytics/first-party-beacon";
 import { getSiteShell } from "@/lib/supabase/site-content";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { getThemeColor } from "@/lib/supabase/settings";
 import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 import "./redesign.css";
@@ -21,7 +22,19 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function MarketingLayout({ children }: LayoutProps<"/">) {
-  const shell = await getSiteShell();
+  const [shell, booking] = await Promise.all([
+    getSiteShell(),
+    getBookingSettings(),
+  ]);
+  const stickyPrimaryHref = shell?.sticky_primary_href ?? null;
+  const stickyPrimary = stickyPrimaryHref
+    ? resolveBookingHref(stickyPrimaryHref, booking)
+    : null;
+  // Booking links follow their own setting; any other absolute URL keeps the
+  // previous "open externally in a new tab" behaviour.
+  const stickyPrimaryNewTab = stickyPrimary?.external
+    ? stickyPrimary.newTab
+    : /^https?:\/\//.test(stickyPrimaryHref ?? "");
 
   return (
     <MotionProvider>
@@ -40,7 +53,9 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
           <StickyCta
             primaryLabel={shell?.sticky_primary_label ?? null}
-            primaryHref={shell?.sticky_primary_href ?? null}
+            primaryHref={stickyPrimary?.href ?? null}
+            primaryNewTab={stickyPrimaryNewTab}
+            primaryIsBooking={stickyPrimary?.external ?? false}
             secondaryLabel={shell?.sticky_secondary_label ?? null}
             secondaryHref={shell?.sticky_secondary_href ?? null}
             showAfterPx={shell?.sticky_show_after_px ?? DEFAULT_STICKY_SHOW_AFTER_PX}

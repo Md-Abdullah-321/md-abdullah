@@ -115,6 +115,13 @@ export function FirstPartyBeacon() {
 
       const text = (anchor.textContent || "").replace(/\s+/g, " ").trim();
 
+      // Booking CTAs point at an external scheduler; log them as CTA clicks
+      // before the outbound rule below would otherwise fire.
+      if (anchor.closest('[data-cta="book"]')) {
+        trackFirstParty("cta_click", { location: clickLocation(anchor) });
+        return;
+      }
+
       if (isContactLink(href, url) || /book a free call/i.test(text)) {
         trackFirstParty("cta_click", { location: clickLocation(anchor) });
         return;

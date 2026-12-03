@@ -6,6 +6,7 @@ import type {
   CaseStudyPage,
 } from "@/lib/supabase/case-study-content";
 import type { ShellLabels, WorkPage } from "@/lib/supabase/site-content";
+import type { ResolvedBookingHref } from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
 import { cn } from "@/lib/utils";
 import { PageCrumb } from "./page-crumb";
@@ -121,11 +122,17 @@ function Snapshot({
   page,
   labels,
   websiteLabel,
+  sideCtaHref,
+  sideCtaBooking,
+  sideCtaNewTab,
 }: {
   study: CaseStudy;
   page: CaseStudyPage;
   labels: ShellLabels;
   websiteLabel: string | null;
+  sideCtaHref: string;
+  sideCtaBooking: boolean;
+  sideCtaNewTab: boolean;
 }) {
   const hasFacts =
     Boolean(study.snapshotClient) ||
@@ -209,13 +216,19 @@ function Snapshot({
       <div className="rd-cs-snapc rd-cs-dk">
         <h3>{page.sideCtaTitle}</h3>
         <p>{renderInline(study.sideCtaText || page.sideCtaDefaultText)}</p>
-        {isInternal(page.sideCtaHref) ? (
-          <Link className="rd-btn rd-btn-p" href={page.sideCtaHref}>
+        {isInternal(sideCtaHref) ? (
+          <Link className="rd-btn rd-btn-p" href={sideCtaHref}>
             {page.sideCtaLabel}
             <ArrowRight aria-hidden="true" />
           </Link>
         ) : (
-          <a className="rd-btn rd-btn-p" href={page.sideCtaHref}>
+          <a
+            className="rd-btn rd-btn-p"
+            href={sideCtaHref}
+            target={sideCtaNewTab ? "_blank" : undefined}
+            rel={sideCtaNewTab ? "noopener noreferrer" : undefined}
+            data-cta={sideCtaBooking ? "book" : undefined}
+          >
             {page.sideCtaLabel}
             <ArrowRight aria-hidden="true" />
           </a>
@@ -281,6 +294,7 @@ interface CaseStudyViewProps {
   neighbors: CaseStudyNeighbors;
   labels: ShellLabels;
   workPage: WorkPage | null;
+  bookingPrimary: ResolvedBookingHref | null;
 }
 
 export function CaseStudyView({
@@ -289,8 +303,12 @@ export function CaseStudyView({
   neighbors,
   labels,
   workPage,
+  bookingPrimary,
 }: CaseStudyViewProps) {
   const hasVideo = Boolean(study.videoUrl);
+  const sideCtaHref = bookingPrimary?.href ?? page.sideCtaHref;
+  const sideCtaBooking = bookingPrimary?.external ?? false;
+  const sideCtaNewTab = bookingPrimary?.external ? bookingPrimary.newTab : false;
 
   return (
     <>
@@ -313,6 +331,9 @@ export function CaseStudyView({
               page={page}
               labels={labels}
               websiteLabel={workPage?.website_label ?? null}
+              sideCtaHref={sideCtaHref}
+              sideCtaBooking={sideCtaBooking}
+              sideCtaNewTab={sideCtaNewTab}
             />
           </div>
         </div>

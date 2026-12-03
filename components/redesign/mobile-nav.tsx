@@ -14,19 +14,19 @@ interface MobileNavProps {
   links: NavLink[];
   ctaLabel: string | null;
   ctaHref: string | null;
+  ctaNewTab: boolean;
+  ctaIsBooking: boolean;
   mobileCtaLabel: string | null;
   menuLabel: string;
   closeMenuLabel: string;
-}
-
-function isExternal(href: string) {
-  return href.startsWith("http://") || href.startsWith("https://");
 }
 
 export function MobileNav({
   links,
   ctaLabel,
   ctaHref,
+  ctaNewTab,
+  ctaIsBooking,
   mobileCtaLabel,
   menuLabel,
   closeMenuLabel,
@@ -127,8 +127,9 @@ export function MobileNav({
           <a
             href={ctaHref}
             className="rd-btn rd-btn-p"
-            target={isExternal(ctaHref) ? "_blank" : undefined}
-            rel={isExternal(ctaHref) ? "noopener noreferrer" : undefined}
+            target={ctaNewTab ? "_blank" : undefined}
+            rel={ctaNewTab ? "noopener noreferrer" : undefined}
+            data-cta={ctaIsBooking ? "book" : undefined}
             onClick={() => setOpen(false)}
           >
             {resolvedCtaLabel}

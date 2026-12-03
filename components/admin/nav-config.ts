@@ -19,6 +19,9 @@ import {
   Mail,
   Search,
   Rows3,
+  CalendarClock,
+  BadgeCheck,
+  AudioLines,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -60,6 +63,20 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/home-layout",
     icon: Rows3,
     description: "Order and visibility of the home page sections.",
+  },
+  {
+    group: "Pages",
+    label: "Proof bar",
+    href: "/admin/proof-bar",
+    icon: BadgeCheck,
+    description: "Upwork badge, rating, project count and short quotes under the hero.",
+  },
+  {
+    group: "Pages",
+    label: "Voice demo",
+    href: "/admin/voice-demo",
+    icon: AudioLines,
+    description: "ElevenLabs agent demo or audio sample (off until you turn it on).",
   },
   {
     group: "Pages",
@@ -111,6 +128,13 @@ export const adminNav: AdminNavItem[] = [
     description: "The branded page for unknown URLs.",
   },
 
+  {
+    group: "Site",
+    label: "Booking & availability",
+    href: "/admin/booking",
+    icon: CalendarClock,
+    description: "Booking link or embed, and the hours shown in each visitor's time zone.",
+  },
   {
     group: "Site",
     label: "Header & Footer",

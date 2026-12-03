@@ -7,9 +7,12 @@ import {
   resolveHomeContactErrors,
   type HomeContactWay,
 } from "@/lib/supabase/site-content";
+import { getAvailabilitySettings, getBookingSettings } from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
 import { SectionIcon } from "./icons";
 import { HomeContactForm } from "./home-contact-form";
+import { AvailabilityLine } from "./availability-line";
+import { BookingEmbed } from "./booking-embed";
 
 type ContactMethod = "email" | "whatsapp" | "upwork" | "fiverr" | "linkedin";
 
@@ -71,15 +74,18 @@ function Way({ way }: { way: HomeContactWay }) {
 }
 
 export async function HomeContact() {
-  const [heads, contact, ways, rates] = await Promise.all([
+  const [heads, contact, ways, rates, booking, availability] = await Promise.all([
     getHomeSectionHeads(),
     getHomeContact(),
     getHomeContactWays(),
     getHomeContactRates(),
+    getBookingSettings(),
+    getAvailabilitySettings(),
   ]);
 
   if (!contact && ways.length === 0) return null;
   const head = heads.contact;
+  const bookingUrl = booking.booking_url;
 
   return (
     <section
@@ -118,6 +124,36 @@ export async function HomeContact() {
                     <span>{rate.label}</span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {availability.enabled && (
+              <AvailabilityLine
+                settings={availability}
+                className="rd-contact-avail"
+              />
+            )}
+
+            {bookingUrl && (
+              <div className="rd-book">
+                <h3>Book a time</h3>
+                {booking.booking_embed_enabled ? (
+                  <BookingEmbed
+                    url={bookingUrl}
+                    title={booking.booking_embed_title}
+                    height={booking.booking_embed_height}
+                  />
+                ) : (
+                  <a
+                    className="rd-btn rd-btn-p"
+                    href={bookingUrl}
+                    target={booking.booking_new_tab ? "_blank" : undefined}
+                    rel={booking.booking_new_tab ? "noopener noreferrer" : undefined}
+                    data-cta="book"
+                  >
+                    Book a time
+                  </a>
+                )}
               </div>
             )}
 

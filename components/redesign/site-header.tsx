@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getSiteShell, getNavLinks } from "@/lib/supabase/site-content";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { DEFAULT_BRAND_HREF, DEFAULT_NAV_ARIA_LABEL } from "@/lib/content/defaults";
 import { MobileNav } from "./mobile-nav";
 import { HeaderNavLink } from "./header-nav-link";
@@ -10,12 +11,18 @@ function isExternal(href: string) {
 }
 
 export async function SiteHeader() {
-  const [shell, links] = await Promise.all([getSiteShell(), getNavLinks()]);
+  const [shell, links, booking] = await Promise.all([
+    getSiteShell(),
+    getNavLinks(),
+    getBookingSettings(),
+  ]);
 
   if (!shell && links.header.length === 0) return null;
 
   const ctaLabel = shell?.header_cta_label ?? null;
   const ctaHref = shell?.header_cta_href ?? null;
+  const cta = ctaHref ? resolveBookingHref(ctaHref, booking) : null;
+  const ctaNewTab = cta?.external ? cta.newTab : isExternal(ctaHref ?? "");
 
   return (
     <header className="rd-sitehead">
@@ -60,12 +67,13 @@ export async function SiteHeader() {
           )}
 
           <div className="rd-hactions">
-            {ctaLabel && ctaHref && (
+            {ctaLabel && cta && (
               <a
-                href={ctaHref}
+                href={cta.href}
                 className="rd-btn rd-btn-p"
-                target={isExternal(ctaHref) ? "_blank" : undefined}
-                rel={isExternal(ctaHref) ? "noopener noreferrer" : undefined}
+                target={ctaNewTab ? "_blank" : undefined}
+                rel={ctaNewTab ? "noopener noreferrer" : undefined}
+                data-cta={cta.external ? "book" : undefined}
               >
                 {ctaLabel}
               </a>
@@ -73,7 +81,9 @@ export async function SiteHeader() {
             <MobileNav
               links={links.header}
               ctaLabel={ctaLabel}
-              ctaHref={ctaHref}
+              ctaHref={cta?.href ?? null}
+              ctaNewTab={ctaNewTab}
+              ctaIsBooking={cta?.external ?? false}
               mobileCtaLabel={shell?.mobile_cta_label ?? null}
               menuLabel={shell?.menu_button_label ?? ""}
               closeMenuLabel={shell?.close_menu_label ?? ""}

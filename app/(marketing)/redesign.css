@@ -4110,3 +4110,70 @@ html.rd-cc-open .rd-footer {
     transition: none;
   }
 }
+
+/* ─── Batch 1A — booking + availability ─────────────────────────────────────
+   Availability line under the hero CTAs and in the contact section, and the
+   click-to-load booking calendar / button in the contact section. */
+
+.rd-avail {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+.rd-avail-ic {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--rd-green);
+}
+.rd-avail-ic svg {
+  width: 17px;
+  height: 17px;
+}
+.rd-avail > span:last-child {
+  min-width: 0;
+}
+
+/* The contact section sits on the dark emerald canvas already. */
+.rd-contact-avail {
+  margin-top: 24px;
+}
+
+.rd-book {
+  margin-top: 26px;
+}
+.rd-book h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 12px;
+}
+.rd-book-facade {
+  flex-wrap: wrap;
+  text-align: left;
+  white-space: normal;
+}
+.rd-book-frame {
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+}
+.rd-book-iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .rd-book .rd-btn,
+  .rd-book-facade {
+    width: 100%;
+    justify-content: center;
+  }
+}

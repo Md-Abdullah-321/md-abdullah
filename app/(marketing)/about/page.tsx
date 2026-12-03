@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAboutItems, getAboutPage } from "@/lib/supabase/about-content";
 import { getSiteShell, resolveShellLabels } from "@/lib/supabase/site-content";
 import { getSiteSettings } from "@/lib/supabase/settings";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { AboutView } from "@/components/redesign/about-page";
 import { stripInlineMarkdown } from "@/components/ui/rich-text";
 import {
@@ -45,15 +46,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [page, items, shell, settings] = await Promise.all([
+  const [page, items, shell, settings, booking] = await Promise.all([
     getAboutPage(),
     getAboutItems(),
     getSiteShell(),
     getSiteSettings(),
+    getBookingSettings(),
   ]);
 
   const row = page ?? DEFAULT_ABOUT_PAGE;
   const labels = resolveShellLabels(shell);
+  const bookingPrimary =
+    row.hero_cta_primary_href && row.hero_cta_primary_label
+      ? resolveBookingHref(row.hero_cta_primary_href, booking)
+      : null;
   const crumbLabel = stripInlineMarkdown(row.breadcrumb_label || "About");
   const jobTitle = row.portrait_tag_role
     ? stripInlineMarkdown(row.portrait_tag_role)
@@ -68,7 +74,12 @@ export default async function AboutPage() {
           { name: crumbLabel, url: "/about" },
         ])}
       />
-      <AboutView page={row} items={items} labels={labels} />
+      <AboutView
+        page={row}
+        items={items}
+        labels={labels}
+        bookingPrimary={bookingPrimary}
+      />
     </>
   );
 }

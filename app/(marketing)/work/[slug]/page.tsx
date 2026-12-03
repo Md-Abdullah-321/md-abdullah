@@ -20,6 +20,7 @@ import {
   JsonLd,
 } from "@/lib/seo/structured-data";
 import { getSiteSettings } from "@/lib/supabase/settings";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
 import { SITE_URL } from "@/lib/constants";
 
@@ -82,14 +83,16 @@ export async function generateMetadata(
 export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
   const { slug } = await props.params;
 
-  const [study, page, neighbors, shell, workPage, settings] = await Promise.all([
-    getCaseStudyBySlug(slug),
-    getCaseStudyPage(),
-    getCaseStudyNeighbors(slug),
-    getSiteShell(),
-    getWorkPage(),
-    getSiteSettings(),
-  ]);
+  const [study, page, neighbors, shell, workPage, settings, booking] =
+    await Promise.all([
+      getCaseStudyBySlug(slug),
+      getCaseStudyPage(),
+      getCaseStudyNeighbors(slug),
+      getSiteShell(),
+      getWorkPage(),
+      getSiteSettings(),
+      getBookingSettings(),
+    ]);
 
   if (!study) notFound();
 
@@ -131,6 +134,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
         neighbors={neighbors}
         labels={labels}
         workPage={workPage}
+        bookingPrimary={resolveBookingHref(page.sideCtaHref, booking)}
       />
     </>
   );

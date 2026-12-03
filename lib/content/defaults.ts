@@ -119,9 +119,11 @@ export const DEFAULT_PERSON_JSONLD = {
 /** Homepage section order; fallback for `home_layout` when empty/unreachable. */
 export const DEFAULT_HOME_LAYOUT = [
   { key: "hero", label: "Hero" },
+  { key: "proof_bar", label: "Proof bar" },
   { key: "trust", label: "Trust strip" },
   { key: "problems", label: "Problems" },
   { key: "demos", label: "Demos" },
+  { key: "voice_demo", label: "Voice demo" },
   { key: "services", label: "Services" },
   { key: "case_studies", label: "Case studies" },
   { key: "reviews", label: "Reviews" },

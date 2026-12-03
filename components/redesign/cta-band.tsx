@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { renderInline } from "@/lib/content/inline";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 
 interface CtaBandProps {
   eyebrow?: string | null;
@@ -21,7 +22,7 @@ function isInternal(href: string): boolean {
  * The dark "Let's talk" band shared by the inner pages. Any empty part is
  * hidden; the whole band disappears when there is no heading.
  */
-export function CtaBand({
+export async function CtaBand({
   eyebrow,
   heading,
   lead,
@@ -37,6 +38,14 @@ export function CtaBand({
     (primaryLabel && primaryHref) || (secondaryLabel && secondaryHref),
   );
 
+  const primary = primaryHref
+    ? resolveBookingHref(primaryHref, await getBookingSettings())
+    : null;
+  const primaryNewTab = primary?.external ? primary.newTab : false;
+  const primaryInternal = primary
+    ? !primary.external && isInternal(primary.href)
+    : false;
+
   return (
     <section className="rd-cta-band rd-dark">
       <div className="rd-wrap">
@@ -50,14 +59,20 @@ export function CtaBand({
           {hasButtons && (
             <div className="rd-btns">
               {primaryLabel &&
-                primaryHref &&
-                (isInternal(primaryHref) ? (
-                  <Link className="rd-btn rd-btn-p" href={primaryHref}>
+                primary &&
+                (primaryInternal ? (
+                  <Link className="rd-btn rd-btn-p" href={primary.href}>
                     {primaryLabel}
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 ) : (
-                  <a className="rd-btn rd-btn-p" href={primaryHref}>
+                  <a
+                    className="rd-btn rd-btn-p"
+                    href={primary.href}
+                    target={primaryNewTab ? "_blank" : undefined}
+                    rel={primaryNewTab ? "noopener noreferrer" : undefined}
+                    data-cta={primary.external ? "book" : undefined}
+                  >
                     {primaryLabel}
                     <ArrowRight aria-hidden="true" />
                   </a>

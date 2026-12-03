@@ -7,6 +7,7 @@ import type {
   AboutPage,
 } from "@/lib/supabase/about-content";
 import type { ShellLabels } from "@/lib/supabase/site-content";
+import type { ResolvedBookingHref } from "@/lib/booking";
 import { PageCrumb } from "./page-crumb";
 import { SectionHead } from "./section-head";
 import { HeroVideo } from "./hero-video";
@@ -22,12 +23,14 @@ function ButtonLink({
   variant,
   newTab = false,
   srNewTab,
+  isBooking = false,
 }: {
   label: string;
   href: string;
   variant: "primary" | "secondary";
   newTab?: boolean;
   srNewTab?: string;
+  isBooking?: boolean;
 }) {
   const className = variant === "primary" ? "rd-btn rd-btn-p" : "rd-btn rd-btn-g";
   const icon =
@@ -64,6 +67,7 @@ function ButtonLink({
       href={href}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
+      data-cta={isBooking ? "book" : undefined}
     >
       {content}
     </a>
@@ -74,16 +78,21 @@ function Hero({
   page,
   items,
   labels,
+  bookingPrimary,
 }: {
   page: AboutPage;
   items: AboutItems;
   labels: ShellLabels;
+  bookingPrimary: ResolvedBookingHref | null;
 }) {
   const hasPrimary = Boolean(page.hero_cta_primary_label && page.hero_cta_primary_href);
   const hasSecondary = Boolean(
     page.hero_cta_secondary_label && page.hero_cta_secondary_href,
   );
   const hasTag = Boolean(page.portrait_tag_name || page.portrait_tag_role);
+  const primaryNewTab = bookingPrimary?.external
+    ? bookingPrimary.newTab
+    : false;
 
   return (
     <section className="rd-wk-phero rd-dark">
@@ -104,8 +113,10 @@ function Hero({
                 {hasPrimary && (
                   <ButtonLink
                     label={page.hero_cta_primary_label as string}
-                    href={page.hero_cta_primary_href as string}
+                    href={bookingPrimary?.href ?? (page.hero_cta_primary_href as string)}
                     variant="primary"
+                    newTab={primaryNewTab}
+                    isBooking={bookingPrimary?.external ?? false}
                   />
                 )}
                 {hasSecondary && (
@@ -383,14 +394,16 @@ export function AboutView({
   page,
   items,
   labels,
+  bookingPrimary,
 }: {
   page: AboutPage;
   items: AboutItems;
   labels: ShellLabels;
+  bookingPrimary: ResolvedBookingHref | null;
 }) {
   return (
     <>
-      <Hero page={page} items={items} labels={labels} />
+      <Hero page={page} items={items} labels={labels} bookingPrimary={bookingPrimary} />
       <Timeline page={page} items={items} />
       <Think page={page} items={items} />
       <Process page={page} items={items} />

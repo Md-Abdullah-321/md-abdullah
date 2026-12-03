@@ -6,6 +6,8 @@ import { DEFAULT_STICKY_SHOW_AFTER_PX } from "@/lib/content/defaults";
 interface StickyCtaProps {
   primaryLabel: string | null;
   primaryHref: string | null;
+  primaryNewTab: boolean;
+  primaryIsBooking: boolean;
   secondaryLabel: string | null;
   secondaryHref: string | null;
   showAfterPx: number;
@@ -18,6 +20,8 @@ function isExternal(href: string) {
 export function StickyCta({
   primaryLabel,
   primaryHref,
+  primaryNewTab,
+  primaryIsBooking,
   secondaryLabel,
   secondaryHref,
   showAfterPx,
@@ -98,8 +102,9 @@ export function StickyCta({
         <a
           href={primaryHref}
           className="rd-btn rd-btn-p"
-          target={isExternal(primaryHref) ? "_blank" : undefined}
-          rel={isExternal(primaryHref) ? "noopener noreferrer" : undefined}
+          target={primaryNewTab ? "_blank" : undefined}
+          rel={primaryNewTab ? "noopener noreferrer" : undefined}
+          data-cta={primaryIsBooking ? "book" : undefined}
         >
           {primaryLabel}
         </a>

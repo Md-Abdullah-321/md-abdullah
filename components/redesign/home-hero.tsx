@@ -1,6 +1,12 @@
 import Image from "next/image";
 import { getHomeHero } from "@/lib/supabase/site-content";
+import {
+  getAvailabilitySettings,
+  getBookingSettings,
+  resolveBookingHref,
+} from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
+import { AvailabilityLine } from "./availability-line";
 import { HeroVideo } from "./hero-video";
 
 function isExternal(href: string) {
@@ -40,8 +46,19 @@ function ArrowUpRight() {
 }
 
 export async function HomeHero() {
-  const hero = await getHomeHero();
+  const [hero, booking, availability] = await Promise.all([
+    getHomeHero(),
+    getBookingSettings(),
+    getAvailabilitySettings(),
+  ]);
   if (!hero) return null;
+
+  const primary = hero.primary_cta_href
+    ? resolveBookingHref(hero.primary_cta_href, booking)
+    : null;
+  const primaryNewTab = primary?.external
+    ? primary.newTab
+    : hero.primary_cta_new_tab;
 
   const hasPrimary = Boolean(hero.primary_cta_label && hero.primary_cta_href);
   const hasSecondary = Boolean(hero.secondary_cta_label && hero.secondary_cta_href);
@@ -73,12 +90,13 @@ export async function HomeHero() {
 
             {(hasPrimary || hasSecondary) && (
               <div className="rd-cta">
-                {hasPrimary && (
+                {hasPrimary && primary && (
                   <a
-                    href={hero.primary_cta_href!}
+                    href={primary.href}
                     className="rd-btn rd-btn-p"
-                    target={hero.primary_cta_new_tab ? "_blank" : undefined}
-                    rel={hero.primary_cta_new_tab ? "noopener noreferrer" : undefined}
+                    target={primaryNewTab ? "_blank" : undefined}
+                    rel={primaryNewTab ? "noopener noreferrer" : undefined}
+                    data-cta={primary.external ? "book" : undefined}
                   >
                     {hero.primary_cta_label}
                     <ArrowRight />
@@ -96,6 +114,10 @@ export async function HomeHero() {
                   </a>
                 )}
               </div>
+            )}
+
+            {availability.enabled && (
+              <AvailabilityLine settings={availability} />
             )}
 
             {hasProof && (
