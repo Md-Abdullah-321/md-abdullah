@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState, useTransition, type Dispatch, type SetStateAction } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,14 @@ import type {
   ServiceFaq,
 } from "@/lib/supabase/service-pages";
 import {
+  itemsFromLines,
+  type ServiceItem,
+} from "@/lib/service-page-items";
+import {
+  SERVICE_ICON_OPTIONS,
+  HERO_VISUAL_OPTIONS,
+} from "@/components/redesign/icons";
+import {
   createServicePage,
   deleteServicePage,
   updateServicePage,
@@ -27,6 +35,9 @@ interface ProcessRow extends ServiceProcessStep {
   key: string;
 }
 interface FaqRow extends ServiceFaq {
+  key: string;
+}
+interface ItemRow extends ServiceItem {
   key: string;
 }
 
@@ -123,6 +134,28 @@ export function ServicePageForm({ page }: { page: ServicePage | null }) {
       ? page.faqs.map((faq) => ({ ...faq, key: nextKey("faq") }))
       : [{ q: "", a: "", key: nextKey("faq") }],
   );
+  const [whoRows, setWhoRows] = useState<ItemRow[]>(() => {
+    const items = itemsFromLines(page?.who_for_items ?? [], page?.who_for ?? []);
+    return items.length > 0
+      ? items.map((item) => ({ ...item, key: nextKey("who") }))
+      : [{ icon: "users", title: "", description: "", key: nextKey("who") }];
+  });
+  const [deliverableRows, setDeliverableRows] = useState<ItemRow[]>(() => {
+    const items = itemsFromLines(
+      page?.deliverable_items ?? [],
+      page?.deliverables ?? [],
+    );
+    return items.length > 0
+      ? items.map((item) => ({ ...item, key: nextKey("deliv") }))
+      : [
+          {
+            icon: "check",
+            title: "",
+            description: "",
+            key: nextKey("deliv"),
+          },
+        ];
+  });
 
   function updateProcess(index: number, field: keyof ServiceProcessStep, value: string) {
     setProcessRows((prev) =>
@@ -223,7 +256,28 @@ export function ServicePageForm({ page }: { page: ServicePage | null }) {
             name="intro"
             rows={3}
             defaultValue={page?.intro}
+            hint="The one-line value proposition under the headline."
           />
+          <div>
+            <label htmlFor="hero_visual" className="block text-sm font-medium">
+              Hero visual
+            </label>
+            <select
+              id="hero_visual"
+              name="hero_visual"
+              defaultValue={page?.hero_visual ?? "crm"}
+              className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {HERO_VISUAL_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Decorative mock UI shown beside the headline.
+            </p>
+          </div>
           <TextAreaField
             label="Card summary"
             name="card_summary"
@@ -270,26 +324,46 @@ export function ServicePageForm({ page }: { page: ServicePage | null }) {
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="text-lg font-semibold">Content</legend>
-          <LinesField
-            label="Who it's for"
-            name="who_for"
-            value={page?.who_for ?? []}
-            hint="One item per line."
-            rows={4}
+          <legend className="text-lg font-semibold">Who it&apos;s for</legend>
+          <p className="text-sm text-muted-foreground">
+            Shown as icon cards. Aim for 3 or 4 items so the grid stays balanced.
+          </p>
+          <ItemRows
+            rows={whoRows}
+            setRows={setWhoRows}
+            prefix="who"
+            iconName="who_icon"
+            titleName="who_title"
+            titleLabel="Audience"
+            noun="audience card"
           />
-          <LinesField
-            label="What you get (deliverables)"
-            name="deliverables"
-            value={page?.deliverables ?? []}
-            hint="One item per line."
-            rows={5}
+        </fieldset>
+
+        <fieldset className="space-y-4">
+          <legend className="text-lg font-semibold">What you get</legend>
+          <p className="text-sm text-muted-foreground">
+            Deliverable cards with an icon, a short title and a one-line
+            description.
+          </p>
+          <ItemRows
+            rows={deliverableRows}
+            setRows={setDeliverableRows}
+            prefix="deliv"
+            iconName="deliverable_icon"
+            titleName="deliverable_title"
+            descriptionName="deliverable_description"
+            titleLabel="Title"
+            noun="deliverable"
           />
+        </fieldset>
+
+        <fieldset className="space-y-4">
+          <legend className="text-lg font-semibold">Tools and related work</legend>
           <LinesField
             label="Tools"
             name="tools"
             value={page?.tools ?? []}
-            hint="One tool per line."
+            hint="One tool per line. Shown as chips."
             rows={3}
           />
           <LinesField
@@ -512,5 +586,145 @@ export function ServicePageForm({ page }: { page: ServicePage | null }) {
         </section>
       )}
     </div>
+  );
+}
+
+function ItemRows({
+  rows,
+  setRows,
+  prefix,
+  iconName,
+  titleName,
+  descriptionName,
+  titleLabel,
+  noun,
+}: {
+  rows: ItemRow[];
+  setRows: Dispatch<SetStateAction<ItemRow[]>>;
+  prefix: string;
+  iconName: string;
+  titleName: string;
+  descriptionName?: string;
+  titleLabel: string;
+  noun: string;
+}) {
+  function update(index: number, field: keyof ServiceItem, value: string) {
+    setRows((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
+    );
+  }
+  function move(index: number, direction: -1 | 1) {
+    setRows((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+  function remove(index: number) {
+    setRows((prev) =>
+      prev.length === 1
+        ? prev
+        : prev.filter((_, i) => i !== index),
+    );
+  }
+
+  return (
+    <>
+      <div className="space-y-3">
+        {rows.map((row, index) => (
+          <div key={row.key} className="rounded-md border border-border p-3">
+            <div className="grid gap-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+              <div>
+                <label
+                  htmlFor={`${prefix}-${index}-icon`}
+                  className="block text-sm font-medium"
+                >
+                  Icon
+                </label>
+                <select
+                  id={`${prefix}-${index}-icon`}
+                  name={iconName}
+                  value={row.icon}
+                  onChange={(event) => update(index, "icon", event.target.value)}
+                  className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {SERVICE_ICON_OPTIONS.map((icon) => (
+                    <option key={icon} value={icon}>
+                      {icon}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-3">
+                <div>
+                  <label
+                    htmlFor={`${prefix}-${index}-title`}
+                    className="block text-sm font-medium"
+                  >
+                    {titleLabel}
+                  </label>
+                  <input
+                    id={`${prefix}-${index}-title`}
+                    name={titleName}
+                    value={row.title}
+                    onChange={(event) =>
+                      update(index, "title", event.target.value)
+                    }
+                    className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+                {descriptionName ? (
+                  <div>
+                    <label
+                      htmlFor={`${prefix}-${index}-desc`}
+                      className="block text-sm font-medium"
+                    >
+                      Description
+                    </label>
+                    <input
+                      id={`${prefix}-${index}-desc`}
+                      name={descriptionName}
+                      value={row.description}
+                      onChange={(event) =>
+                        update(index, "description", event.target.value)
+                      }
+                      className="mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <RowControls
+              index={index}
+              total={rows.length}
+              onMove={move}
+              onRemove={remove}
+              noun={noun}
+            />
+          </div>
+        ))}
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        onClick={() =>
+          setRows((prev) => [
+            ...prev,
+            {
+              icon: "check",
+              title: "",
+              description: "",
+              key: nextKey(prefix),
+            },
+          ])
+        }
+      >
+        <Plus className="h-4 w-4" />
+        Add {noun}
+      </Button>
+    </>
   );
 }

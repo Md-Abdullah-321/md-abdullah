@@ -191,10 +191,14 @@ export function availabilityDays(
     return [];
   }
 
-  const today = clockAt(now.getTime(), sourceZone);
+  const nowMs = now.getTime();
+  const today = clockAt(nowMs, sourceZone);
   const byDay = new Map<number, Array<[number, number]>>();
+  const seenTargetDate = new Set<string>();
 
-  for (let offset = 0; offset < 7; offset += 1) {
+  // Walk enough upcoming source days that each visitor weekday gets its next
+  // future occurrence, converted with that date's own offset (not today's).
+  for (let offset = 0; offset < 14; offset += 1) {
     const date = addCalendarDays(today.year, today.month, today.day, offset);
     const sourceWeekday = isoWeekday(date.year, date.month, date.day);
     if (!weekdays.includes(sourceWeekday)) continue;
@@ -221,13 +225,15 @@ export function availabilityDays(
         sourceZone,
       );
     }
-    if (endInstant <= startInstant) continue;
+    if (endInstant <= startInstant || endInstant <= nowMs) continue;
 
     let cursor = startInstant;
     let guard = 0;
     while (cursor < endInstant && guard < MAX_SPLIT_SEGMENTS) {
       guard += 1;
       const local = clockAt(cursor, target);
+      const dateKey = `${local.year}-${local.month}-${local.day}`;
+      const weekday = isoWeekday(local.year, local.month, local.day);
       const nextDate = addCalendarDays(local.year, local.month, local.day, 1);
       const nextMidnight = zonedToUtc(
         nextDate.year,
@@ -240,21 +246,31 @@ export function availabilityDays(
       const segmentEnd = Math.min(endInstant, nextMidnight);
       if (segmentEnd <= cursor) break;
 
-      const startMinutes = local.hour * 60 + local.minute;
-      // A segment that stops exactly at local midnight is shown as 11:59 PM.
-      const endMinutes =
-        segmentEnd === nextMidnight
-          ? MINUTES_PER_DAY
-          : (() => {
-              const at = clockAt(segmentEnd, target);
-              return at.hour * 60 + at.minute;
-            })();
-
-      if (startMinutes < endMinutes) {
-        const weekday = isoWeekday(local.year, local.month, local.day);
-        const intervals = byDay.get(weekday) ?? [];
-        intervals.push([startMinutes, endMinutes]);
-        byDay.set(weekday, intervals);
+      // Skip a target-day segment that has already ended (e.g. last night).
+      // Later segments for the same weekday are kept only if they fall on
+      // that first upcoming date, so EST and EDT hours are never mixed.
+      if (segmentEnd > nowMs) {
+        const weekKey = `wd-${weekday}`;
+        const existing = [...seenTargetDate].find((key) =>
+          key.startsWith(`${weekKey}:`),
+        );
+        const thisKey = `${weekKey}:${dateKey}`;
+        if (!existing || existing === thisKey) {
+          const startMinutes = local.hour * 60 + local.minute;
+          const endMinutes =
+            segmentEnd === nextMidnight
+              ? MINUTES_PER_DAY
+              : (() => {
+                  const at = clockAt(segmentEnd, target);
+                  return at.hour * 60 + at.minute;
+                })();
+          if (startMinutes < endMinutes) {
+            const intervals = byDay.get(weekday) ?? [];
+            intervals.push([startMinutes, endMinutes]);
+            byDay.set(weekday, intervals);
+            seenTargetDate.add(thisKey);
+          }
+        }
       }
 
       cursor = segmentEnd;
@@ -296,30 +312,22 @@ function sameIntervals(
   );
 }
 
-/** Minutes since midnight → "h:mm AM" (a local-midnight end reads as 11:59 PM). */
-function formatClock(minutes: number): string {
-  const total = minutes >= MINUTES_PER_DAY ? 23 * 60 + 59 : minutes;
+/** Minutes since midnight → "9 PM" / "1:30 PM". A midnight end is "midnight", never "11:59 PM". */
+function formatClock(minutes: number, role: "start" | "end" = "start"): string {
+  if (role === "end" && (minutes >= MINUTES_PER_DAY || minutes === 0)) {
+    return "midnight";
+  }
+  const total = minutes >= MINUTES_PER_DAY ? 0 : minutes;
   const hour24 = Math.floor(total / 60);
   const minute = total % 60;
   const period = hour24 >= 12 ? "PM" : "AM";
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
+  return minute === 0
+    ? `${hour12} ${period}`
+    : `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
-/**
- * The full line, e.g.
- * "Usually available Mon–Thu 12:00 AM – 1:00 PM & 9:00 PM – 11:59 PM (your time)".
- * Null when the windows cannot be built.
- */
-export function formatAvailability(
-  settings: AvailabilitySettings,
-  targetZone: string,
-  label: string,
-  now: Date = new Date(),
-): string | null {
-  const days = availabilityDays(settings, targetZone, now);
-  if (days.length === 0) return null;
-
+function groupDays(days: AvailabilityDay[]) {
   const groups: Array<{
     from: number;
     to: number;
@@ -341,23 +349,192 @@ export function formatAvailability(
       });
     }
   }
+  return groups;
+}
 
-  const body = groups
+function formatRange(start: number, end: number): string {
+  return `${formatClock(start, "start")}–${formatClock(end, "end")}`;
+}
+
+function isMonFri(settings: AvailabilitySettings): boolean {
+  const days = normalizeWeekdays(settings.weekdays);
+  return days.length === 5 && days.every((day, index) => day === index + 1);
+}
+
+function shortSchedule(
+  settings: AvailabilitySettings,
+  days: AvailabilityDay[],
+): string | null {
+  if (days.length === 0) return null;
+
+  const eveningStarts = new Set<number>();
+  const morningEnds = new Set<number>();
+  let hasZeroStart = false;
+  for (const day of days) {
+    for (const [start, end] of day.intervals) {
+      if (start === 0) hasZeroStart = true;
+      if (start >= 12 * 60) eveningStarts.add(start);
+      if (end > 0 && end <= 16 * 60) morningEnds.add(end);
+    }
+  }
+
+  if (
+    isMonFri(settings) &&
+    hasZeroStart &&
+    eveningStarts.size === 1 &&
+    morningEnds.size === 1
+  ) {
+    const start = [...eveningStarts][0];
+    const end = [...morningEnds][0];
+    return `weekdays ${formatRange(start, end)}`;
+  }
+
+  if (
+    isMonFri(settings) &&
+    days.every((day) => sameIntervals(day.intervals, days[0].intervals)) &&
+    days[0].intervals.length === 1
+  ) {
+    const [start, end] = days[0].intervals[0];
+    return `weekdays ${formatRange(start, end)}`;
+  }
+
+  const body = groupDays(days)
     .map((group) => {
-      const names = WEEKDAY_LABELS;
       const dayLabel =
         group.from === group.to
-          ? names[group.from - 1]
-          : `${names[group.from - 1]}–${names[group.to - 1]}`;
+          ? WEEKDAY_LABELS[group.from - 1]
+          : `${WEEKDAY_LABELS[group.from - 1]}–${WEEKDAY_LABELS[group.to - 1]}`;
       const times = group.intervals
-        .map(([start, end]) => `${formatClock(start)} – ${formatClock(end)}`)
+        .map(([start, end]) => formatRange(start, end))
         .join(" & ");
       return `${dayLabel} ${times}`;
     })
     .join(", ");
+  return body;
+}
 
-  const prefix = settings.prefix.trim();
-  const text = prefix ? `${prefix} ${body}` : body;
+/**
+ * A short weekly schedule, e.g. "weekdays 9 PM–1 PM your time".
+ * Null when the windows cannot be built.
+ */
+export function formatAvailability(
+  settings: AvailabilitySettings,
+  targetZone: string,
+  label: string,
+  now: Date = new Date(),
+): string | null {
+  const days = availabilityDays(settings, targetZone, now);
+  const body = shortSchedule(settings, days);
+  if (!body) return null;
   const suffix = label.trim();
-  return suffix ? `${text} (${suffix})` : text;
+  return suffix ? `${body} ${suffix}` : body;
+}
+
+export type AvailabilityStatus =
+  | { kind: "now" }
+  | {
+      kind: "back";
+      sameDay: boolean;
+      weekday: number;
+      minutes: number;
+    };
+
+/** Whether Md is in a working window right now, or when the next window starts. */
+export function availabilityStatus(
+  settings: AvailabilitySettings,
+  targetZone: string,
+  now: Date = new Date(),
+): AvailabilityStatus | null {
+  const sourceZone = safeZone(settings.timezone, "UTC");
+  const target = safeZone(targetZone, sourceZone);
+  const weekdays = normalizeWeekdays(settings.weekdays);
+  const start = parseClock(settings.start_time);
+  const end = parseClock(settings.end_time);
+  if (weekdays.length === 0 || start === null || end === null || end <= start) {
+    return null;
+  }
+
+  const nowMs = now.getTime();
+  const sourceNow = clockAt(nowMs, sourceZone);
+  const sourceMinutes = sourceNow.hour * 60 + sourceNow.minute;
+  const sourceWeekday = isoWeekday(sourceNow.year, sourceNow.month, sourceNow.day);
+  if (
+    weekdays.includes(sourceWeekday) &&
+    sourceMinutes >= start &&
+    sourceMinutes < end
+  ) {
+    return { kind: "now" };
+  }
+
+  for (let step = 0; step < 8; step += 1) {
+    const date = addCalendarDays(
+      sourceNow.year,
+      sourceNow.month,
+      sourceNow.day,
+      step,
+    );
+    const weekday = isoWeekday(date.year, date.month, date.day);
+    if (!weekdays.includes(weekday)) continue;
+
+    const startInstant = zonedToUtc(
+      date.year,
+      date.month,
+      date.day,
+      Math.floor(start / 60),
+      start % 60,
+      sourceZone,
+    );
+    let endInstant: number;
+    if (end >= MINUTES_PER_DAY) {
+      const next = addCalendarDays(date.year, date.month, date.day, 1);
+      endInstant = zonedToUtc(next.year, next.month, next.day, 0, 0, sourceZone);
+    } else {
+      endInstant = zonedToUtc(
+        date.year,
+        date.month,
+        date.day,
+        Math.floor(end / 60),
+        end % 60,
+        sourceZone,
+      );
+    }
+    if (endInstant <= nowMs) continue;
+    if (startInstant <= nowMs) return { kind: "now" };
+
+    const local = clockAt(startInstant, target);
+    const nowLocal = clockAt(nowMs, target);
+    const sameDay =
+      local.year === nowLocal.year &&
+      local.month === nowLocal.month &&
+      local.day === nowLocal.day;
+    return {
+      kind: "back",
+      sameDay,
+      weekday: isoWeekday(local.year, local.month, local.day),
+      minutes: local.hour * 60 + local.minute,
+    };
+  }
+
+  return null;
+}
+
+export function formatAvailabilityStatus(status: AvailabilityStatus): string {
+  if (status.kind === "now") return "Available now";
+  const clock = formatClock(status.minutes, "start");
+  if (status.sameDay) return `Back at ${clock}`;
+  return `Back ${WEEKDAY_LABELS[status.weekday - 1]} ${clock}`;
+}
+
+/** Full visitor-facing line: "Available now · weekdays 9 PM–1 PM your time". */
+export function formatAvailabilityLine(
+  settings: AvailabilitySettings,
+  targetZone: string,
+  label: string,
+  now: Date = new Date(),
+): string | null {
+  const schedule = formatAvailability(settings, targetZone, label, now);
+  const status = availabilityStatus(settings, targetZone, now);
+  const state = status ? formatAvailabilityStatus(status) : null;
+  if (state && schedule) return `${state} · ${schedule}`;
+  return state ?? schedule;
 }

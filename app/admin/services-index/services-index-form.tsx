@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "@/components/admin/form-fields";
-import type { ServicesIndex } from "@/lib/supabase/service-pages";
+import type { ServicesIndex, ServiceFaq } from "@/lib/supabase/service-pages";
 import { saveServicesIndex, type ActionResult } from "./actions";
 
 const initialResult: ActionResult = { success: false };
@@ -13,6 +13,12 @@ export function ServicesIndexForm({ index }: { index: ServicesIndex }) {
   const [state, formAction, saving] = useActionState(
     boundAction,
     initialResult,
+  );
+  const [faqRows, setFaqRows] = useState<(ServiceFaq & { key: string })[]>(
+    () =>
+      index.shared_faqs.length > 0
+        ? index.shared_faqs.map((faq, i) => ({ ...faq, key: `faq-${i}` }))
+        : [{ q: "", a: "", key: "faq-0" }],
   );
 
   return (
@@ -70,6 +76,61 @@ export function ServicesIndexForm({ index }: { index: ServicesIndex }) {
           name="cta_label"
           defaultValue={index.cta_label}
         />
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="text-lg font-semibold">Shared FAQ</legend>
+        <p className="text-sm text-muted-foreground">
+          Shown on every service page after that page&apos;s own questions.
+          Use this for answers that should stay the same everywhere (pricing,
+          ownership, how technical you need to be). Empty answers are hidden.
+        </p>
+        <div className="space-y-3">
+          {faqRows.map((row, index) => (
+            <div key={row.key} className="grid gap-3 rounded-md border border-border p-3">
+              <input
+                name="faq_q"
+                value={row.q}
+                onChange={(event) =>
+                  setFaqRows((prev) =>
+                    prev.map((item, i) =>
+                      i === index ? { ...item, q: event.target.value } : item,
+                    ),
+                  )
+                }
+                placeholder="Question"
+                className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <textarea
+                name="faq_a"
+                value={row.a}
+                rows={3}
+                onChange={(event) =>
+                  setFaqRows((prev) =>
+                    prev.map((item, i) =>
+                      i === index ? { ...item, a: event.target.value } : item,
+                    ),
+                  )
+                }
+                placeholder="Answer (supports **bold**)"
+                className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          ))}
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            setFaqRows((prev) => [
+              ...prev,
+              { q: "", a: "", key: `faq-${prev.length + 1}` },
+            ])
+          }
+        >
+          Add question
+        </Button>
       </fieldset>
 
       <fieldset className="space-y-4">

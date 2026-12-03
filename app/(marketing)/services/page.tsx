@@ -7,13 +7,23 @@ import {
 } from "@/lib/supabase/service-pages";
 import { getSiteShell, resolveShellLabels } from "@/lib/supabase/site-content";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
+import { brandedTitle } from "@/lib/seo/brand-title";
+import {
+  generateBreadcrumbJsonLd,
+  generateServicesIndexJsonLd,
+  JsonLd,
+} from "@/lib/seo/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [index, shell] = await Promise.all([
     getServicesIndex(),
     getSiteShell(),
   ]);
-  const title = stripInlineMarkdown(index.seo_title || index.headline || "Services");
+  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
+  const title = brandedTitle(
+    stripInlineMarkdown(index.seo_title || index.headline || "Services"),
+    siteName,
+  );
   const description = index.seo_description
     ? stripInlineMarkdown(index.seo_description)
     : index.intro
@@ -22,7 +32,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const image =
     index.og_image_url || shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
   const imageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
-  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
 
   return {
     title: { absolute: title },
@@ -52,11 +61,31 @@ export default async function ServicesPage() {
     getSiteShell(),
   ]);
 
+  const labels = resolveShellLabels(shell);
+  const name = stripInlineMarkdown(index.headline || "Services");
+  const description = stripInlineMarkdown(
+    index.seo_description || index.intro || name,
+  );
+
   return (
-    <ServicesIndexView
-      index={index}
-      pages={pages}
-      labels={resolveShellLabels(shell)}
-    />
+    <>
+      <JsonLd
+        data={generateServicesIndexJsonLd({
+          name,
+          description,
+          services: pages.map((page) => ({
+            name: page.nav_label,
+            slug: page.slug,
+          })),
+        })}
+      />
+      <JsonLd
+        data={generateBreadcrumbJsonLd([
+          { name: labels.breadcrumbHome, url: "/" },
+          { name: "Services", url: "/services" },
+        ])}
+      />
+      <ServicesIndexView index={index} pages={pages} labels={labels} />
+    </>
   );
 }

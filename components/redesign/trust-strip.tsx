@@ -1,9 +1,16 @@
 import { getHomeHero, getHomeStats } from "@/lib/supabase/site-content";
+import { getProofBar } from "@/lib/supabase/proof-bar-content";
 import { renderInline } from "@/lib/content/inline";
 import { DEFAULT_STATS_ARIA_LABEL } from "@/lib/content/defaults";
 
 export async function TrustStrip() {
-  const [hero, stats] = await Promise.all([getHomeHero(), getHomeStats()]);
+  const [hero, stats, proof] = await Promise.all([
+    getHomeHero(),
+    getHomeStats(),
+    getProofBar(),
+  ]);
+  // The proof bar already shows the same stats and quotes; don't repeat them.
+  if (proof?.enabled) return null;
 
   const testimonial = hero?.trust_testimonial ?? null;
   const quoteText =

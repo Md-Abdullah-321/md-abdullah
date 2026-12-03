@@ -9,6 +9,7 @@ import {
   setServicePagePublished,
   updateServicePage as updateServicePageRecord,
   type ServicePageInput,
+  type ServiceItem,
 } from "@/lib/supabase/service-pages";
 
 export interface ActionResult {
@@ -32,6 +33,27 @@ function linesToArray(value: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+function parseItems(
+  formData: FormData,
+  iconKey: string,
+  titleKey: string,
+  descKey?: string,
+): { items: ServiceItem[]; titles: string[] } {
+  const icons = formData.getAll(iconKey).map((value) => String(value).trim());
+  const titles = formData.getAll(titleKey).map((value) => String(value).trim());
+  const descriptions = descKey
+    ? formData.getAll(descKey).map((value) => String(value).trim())
+    : [];
+  const items = titles
+    .map((title, index) => ({
+      icon: icons[index] ?? "",
+      title,
+      description: descriptions[index] ?? "",
+    }))
+    .filter((item) => item.title);
+  return { items, titles: items.map((item) => item.title) };
 }
 
 function revalidate() {
@@ -77,6 +99,14 @@ function parseInput(formData: FormData): {
     .map((q, index) => ({ q, a: faqAnswers[index] ?? "" }))
     .filter((faq) => faq.q);
 
+  const who = parseItems(formData, "who_icon", "who_title");
+  const deliverables = parseItems(
+    formData,
+    "deliverable_icon",
+    "deliverable_title",
+    "deliverable_description",
+  );
+
   return {
     values: {
       slug,
@@ -89,8 +119,11 @@ function parseInput(formData: FormData): {
       intro: optional(field(formData, "intro")),
       starting_at_price: optional(field(formData, "starting_at_price")),
       price_note: optional(field(formData, "price_note")),
-      who_for: linesToArray(field(formData, "who_for")),
-      deliverables: linesToArray(field(formData, "deliverables")),
+      hero_visual: field(formData, "hero_visual") || "crm",
+      who_for: who.titles,
+      deliverables: deliverables.titles,
+      who_for_items: who.items,
+      deliverable_items: deliverables.items,
       process,
       faqs,
       tools: linesToArray(field(formData, "tools")),

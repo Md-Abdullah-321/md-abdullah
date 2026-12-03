@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import {
-  formatAvailability,
+  formatAvailabilityLine,
   type AvailabilitySettings,
 } from "@/lib/availability";
 
@@ -58,9 +58,9 @@ export function AvailabilityLine({
       } catch {
         zone = "";
       }
-      if (zone) return formatAvailability(settings, zone, settings.suffix);
+      if (zone) return formatAvailabilityLine(settings, zone, settings.suffix);
     }
-    return formatAvailability(
+    return formatAvailabilityLine(
       settings,
       settings.fallback_timezone,
       settings.fallback_label,

@@ -6,6 +6,7 @@ import {
   getRelatedCaseStudies,
   getServicePageBySlug,
   getServicePageSlugs,
+  getServicesIndex,
 } from "@/lib/supabase/service-pages";
 import { getSiteShell, resolveShellLabels } from "@/lib/supabase/site-content";
 import {
@@ -16,6 +17,22 @@ import {
 } from "@/lib/seo/structured-data";
 import { DEFAULT_SEO } from "@/lib/content/defaults";
 import { SITE_URL } from "@/lib/constants";
+import { brandedTitle } from "@/lib/seo/brand-title";
+
+function mergeFaqs(
+  shared: { q: string; a: string }[],
+  page: { q: string; a: string }[],
+) {
+  const seen = new Set<string>();
+  const out: { q: string; a: string }[] = [];
+  for (const faq of [...page, ...shared]) {
+    const key = faq.q.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(faq);
+  }
+  return out;
+}
 
 export async function generateStaticParams() {
   const slugs = await getServicePageSlugs();
@@ -32,8 +49,10 @@ export async function generateMetadata(
   ]);
   if (!page) return { title: "Not Found" };
 
-  const title = stripInlineMarkdown(
-    page.seo_title || page.headline || page.nav_label,
+  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
+  const title = brandedTitle(
+    stripInlineMarkdown(page.seo_title || page.headline || page.nav_label),
+    siteName,
   );
   const description = page.seo_description
     ? stripInlineMarkdown(page.seo_description)
@@ -43,7 +62,6 @@ export async function generateMetadata(
   const ownImage = page.og_image_url;
   const image = ownImage || shell?.og_image_url || DEFAULT_SEO.ogImageUrl;
   const imageAlt = shell?.og_image_alt || DEFAULT_SEO.ogImageAlt;
-  const siteName = shell?.brand_name || DEFAULT_SEO.siteName;
 
   return {
     title: { absolute: title },
@@ -75,9 +93,10 @@ export default async function ServicePage(
 ) {
   const { slug } = await props.params;
 
-  const [page, shell] = await Promise.all([
+  const [page, shell, index] = await Promise.all([
     getServicePageBySlug(slug),
     getSiteShell(),
+    getServicesIndex(),
   ]);
 
   if (!page) notFound();
@@ -87,7 +106,7 @@ export default async function ServicePage(
   const description = stripInlineMarkdown(
     page.seo_description ?? page.intro ?? page.nav_label,
   );
-  const answeredFaqs = page.faqs
+  const answeredFaqs = mergeFaqs(index.shared_faqs, page.faqs)
     .filter((faq) => faq.a.trim())
     .map((faq) => ({ question: faq.q, answer: faq.a }));
 
@@ -101,6 +120,7 @@ export default async function ServicePage(
           providerName: shell?.brand_name || DEFAULT_SEO.siteName,
           jobTitle: shell?.person_job_title,
           areaServed: shell?.person_area_served ?? [],
+          serviceType: page.nav_label,
         })}
       />
       <JsonLd
@@ -113,7 +133,7 @@ export default async function ServicePage(
       {answeredFaqs.length > 0 && (
         <JsonLd data={generateFaqJsonLd(answeredFaqs)} />
       )}
-      <ServicePageView page={page} related={related} labels={labels} />
+      <ServicePageView page={page} related={related} labels={labels} sharedFaqs={index.shared_faqs} />
     </>
   );
 }

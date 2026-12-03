@@ -7,7 +7,7 @@ import {
   resolveHomeContactErrors,
   type HomeContactWay,
 } from "@/lib/supabase/site-content";
-import { getAvailabilitySettings, getBookingSettings } from "@/lib/booking";
+import { getAvailabilitySettings, getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
 import { SectionIcon } from "./icons";
 import { HomeContactForm } from "./home-contact-form";
@@ -26,7 +26,13 @@ function contactMethodFor(href: string): ContactMethod | null {
   return null;
 }
 
-function Way({ way }: { way: HomeContactWay }) {
+function Way({
+  way,
+  isBooking,
+}: {
+  way: HomeContactWay;
+  isBooking?: boolean;
+}) {
   const method = contactMethodFor(way.href);
   const className = `rd-way${way.is_primary ? " rd-primary" : ""}`;
 
@@ -67,6 +73,7 @@ function Way({ way }: { way: HomeContactWay }) {
       className={className}
       target={way.new_tab ? "_blank" : undefined}
       rel={way.new_tab ? "noopener noreferrer" : undefined}
+      data-cta={isBooking ? "book" : undefined}
     >
       {content}
     </a>
@@ -110,9 +117,20 @@ export async function HomeContact() {
 
             {ways.length > 0 && (
               <div className="rd-ways">
-                {ways.map((way) => (
-                  <Way way={way} key={way.id} />
-                ))}
+                {ways.map((way) => {
+                  const resolved = resolveBookingHref(way.href, booking);
+                  return (
+                    <Way
+                      way={{
+                        ...way,
+                        href: resolved.href,
+                        new_tab: resolved.external ? resolved.newTab : way.new_tab,
+                      }}
+                      isBooking={resolved.external}
+                      key={way.id}
+                    />
+                  );
+                })}
               </div>
             )}
 

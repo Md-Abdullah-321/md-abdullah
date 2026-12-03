@@ -108,11 +108,14 @@ function Results({ study }: { study: CaseStudy }) {
   if (study.results.length === 0) return null;
 
   return (
-    <div className="rd-cs-results">
+    <div
+      className="rd-cs-results"
+      aria-label={study.resultsHeading || "Results"}
+    >
       {study.resultsHeading && (
         <p className="rd-cs-results-h">{study.resultsHeading}</p>
       )}
-      <div className="rd-cs-results-grid">
+      <div className="rd-cs-results-grid" data-count={study.results.length}>
         {study.results.map((result, index) => (
           <div className="rd-cs-result" key={`${index}-${result.value}`}>
             <b>{renderInline(result.value)}</b>

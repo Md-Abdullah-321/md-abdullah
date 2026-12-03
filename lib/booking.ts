@@ -35,7 +35,7 @@ export const MIN_BOOKING_EMBED_HEIGHT = 300;
 export const MAX_BOOKING_EMBED_HEIGHT = 2000;
 
 /** The site's own "start a conversation" anchors the CTAs normally point at. */
-const CONTACT_HREFS = ["/#contact", "#contact", "/contact"];
+const CONTACT_HREFS = ["/#contact", "#contact", "/contact", "/#contact-form", "#contact-form"];
 
 export interface ResolvedBookingHref {
   href: string;

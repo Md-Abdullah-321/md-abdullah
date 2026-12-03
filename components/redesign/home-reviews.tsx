@@ -5,14 +5,16 @@ import {
   getSiteShell,
   resolveShellLabels,
 } from "@/lib/supabase/site-content";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
 import { SectionHead } from "./section-head";
 
 export async function HomeReviews() {
-  const [heads, reviews, shell] = await Promise.all([
+  const [heads, reviews, shell, booking] = await Promise.all([
     getHomeSectionHeads(),
     getHomeReviews(),
     getSiteShell(),
+    getBookingSettings(),
   ]);
 
   if (reviews.length === 0) return null;
@@ -70,9 +72,21 @@ export async function HomeReviews() {
             <div className="rd-rv rd-cta-card">
               <h3>{renderInline(head.body_title)}</h3>
               <p>{renderInline(head.body_text)}</p>
-              <a className="rd-btn rd-btn-p" href={head.cta_href!}>
-                {head.cta_label}
-              </a>
+              {(() => {
+                const cta = resolveBookingHref(head.cta_href!, booking);
+                const props = {
+                  className: "rd-btn rd-btn-p",
+                  href: cta.href,
+                  ...(cta.external
+                    ? {
+                        target: cta.newTab ? "_blank" : undefined,
+                        rel: cta.newTab ? "noopener noreferrer" : undefined,
+                        "data-cta": "book",
+                      }
+                    : {}),
+                };
+                return <a {...props}>{head.cta_label}</a>;
+              })()}
             </div>
           )}
         </div>

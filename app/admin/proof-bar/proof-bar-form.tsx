@@ -70,10 +70,16 @@ export function ProofBarForm({
             hint="For example: Top Rated"
           />
           <TextField
-            label="Job Success"
+            label="Job Success value"
             name="upwork_job_success"
             defaultValue={bar.upwork_job_success}
             hint="For example: 100%"
+          />
+          <TextField
+            label="Job Success label"
+            name="job_success_label"
+            defaultValue={bar.job_success_label}
+            hint="Shown under the value. Leave as “Job Success” unless you want other wording."
           />
           <TextField
             label="Rating"
@@ -86,6 +92,12 @@ export function ProofBarForm({
             name="upwork_reviews"
             defaultValue={bar.upwork_reviews}
             hint="For example: 20"
+          />
+          <TextField
+            label="Reviews label"
+            name="reviews_label"
+            defaultValue={bar.reviews_label}
+            hint="Use {n} for the review count, e.g. “from {n} reviews”."
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -128,6 +140,17 @@ export function ProofBarForm({
             name="years_label"
             defaultValue={bar.years_label}
           />
+          <TextField
+            label="Hours worked"
+            name="hours_worked"
+            defaultValue={bar.hours_worked}
+            hint="Leave empty to hide. For example: 603"
+          />
+          <TextField
+            label="Hours label"
+            name="hours_label"
+            defaultValue={bar.hours_label}
+          />
         </div>
       </fieldset>
 
@@ -144,6 +167,12 @@ export function ProofBarForm({
           type="number"
           defaultValue={String(bar.testimonials_limit)}
           hint="The first N selected testimonials are shown."
+        />
+        <TextField
+          label="Quotes heading"
+          name="reviews_heading"
+          defaultValue={bar.reviews_heading}
+          hint="Accessible name for the quotes row, e.g. “Client reviews”."
         />
 
         <div>

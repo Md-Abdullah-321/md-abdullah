@@ -9,6 +9,13 @@
 import { cache } from "react";
 import { createClient } from "./server";
 import { createPublicClient } from "./public";
+import {
+  itemsFromLines,
+  HERO_VISUAL_DEFAULT,
+  type ServiceItem,
+} from "@/lib/service-page-items";
+
+export { itemsFromLines, HERO_VISUAL_DEFAULT, type ServiceItem };
 
 /* ─── Types ───────────────────────────────────────────── */
 
@@ -33,6 +40,7 @@ export interface ServicesIndex {
   seo_title: string | null;
   seo_description: string | null;
   og_image_url: string | null;
+  shared_faqs: ServiceFaq[];
   updated_at: string;
 }
 
@@ -48,8 +56,11 @@ export interface ServicePage {
   intro: string | null;
   starting_at_price: string | null;
   price_note: string | null;
+  hero_visual: string;
   who_for: string[];
   deliverables: string[];
+  who_for_items: ServiceItem[];
+  deliverable_items: ServiceItem[];
   process: ServiceProcessStep[];
   faqs: ServiceFaq[];
   tools: string[];
@@ -73,6 +84,11 @@ export interface RelatedCaseStudy {
   slug: string;
   title: string;
   summary: string | null;
+  image_url: string | null;
+  image_alt: string | null;
+  kicker: string | null;
+  visual_title: string | null;
+  client: string | null;
 }
 
 export interface ServicePageInput {
@@ -86,8 +102,11 @@ export interface ServicePageInput {
   intro: string | null;
   starting_at_price: string | null;
   price_note: string | null;
+  hero_visual: string;
   who_for: string[];
   deliverables: string[];
+  who_for_items: unknown;
+  deliverable_items: unknown;
   process: unknown;
   faqs: unknown;
   tools: string[];
@@ -111,6 +130,7 @@ export const DEFAULT_SERVICES_INDEX: ServicesIndex = {
   seo_title: null,
   seo_description: null,
   og_image_url: null,
+  shared_faqs: [],
   updated_at: "",
 };
 
@@ -153,11 +173,32 @@ function toFaqs(value: unknown): ServiceFaq[] {
   return faqs;
 }
 
+function toItems(value: unknown): ServiceItem[] {
+  if (!Array.isArray(value)) return [];
+  const items: ServiceItem[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const title = typeof record.title === "string" ? record.title.trim() : "";
+    if (!title) continue;
+    items.push({
+      icon: typeof record.icon === "string" ? record.icon.trim() : "",
+      title,
+      description:
+        typeof record.description === "string" ? record.description.trim() : "",
+    });
+  }
+  return items;
+}
+
 function toServicePage(row: ServicePage): ServicePage {
   return {
     ...row,
+    hero_visual: (row.hero_visual || "").trim() || HERO_VISUAL_DEFAULT,
     who_for: textArray(row.who_for),
     deliverables: textArray(row.deliverables),
+    who_for_items: toItems(row.who_for_items),
+    deliverable_items: toItems(row.deliverable_items),
     process: toProcess(row.process),
     faqs: toFaqs(row.faqs),
     tools: textArray(row.tools),
@@ -176,7 +217,8 @@ export const getServicesIndex = cache(async (): Promise<ServicesIndex> => {
       .maybeSingle();
 
     if (error || !data) return DEFAULT_SERVICES_INDEX;
-    return data as ServicesIndex;
+    const row = data as ServicesIndex;
+    return { ...row, shared_faqs: toFaqs(row.shared_faqs) };
   } catch {
     return DEFAULT_SERVICES_INDEX;
   }
@@ -247,7 +289,9 @@ export async function getRelatedCaseStudies(
   try {
     const { data, error } = await createPublicClient()
       .from("projects")
-      .select("slug, title, card_title, work_title, card_summary")
+      .select(
+        "slug, title, card_title, work_title, card_summary, card_image_url, card_image_alt, work_image_url, work_image_alt, work_kicker, card_category, work_visual_title, work_client",
+      )
       .in("slug", unique)
       .eq("published", true);
 
@@ -259,17 +303,37 @@ export async function getRelatedCaseStudies(
       card_title: string | null;
       work_title: string | null;
       card_summary: string | null;
+      card_image_url: string | null;
+      card_image_alt: string | null;
+      work_image_url: string | null;
+      work_image_alt: string | null;
+      work_kicker: string | null;
+      card_category: string | null;
+      work_visual_title: string | null;
+      work_client: string | null;
     }[];
     const bySlug = new Map(rows.map((row) => [row.slug, row]));
 
     return unique.flatMap((slug) => {
       const row = bySlug.get(slug);
       if (!row) return [];
+      const image_url =
+        textOrNull(row.work_image_url) ?? textOrNull(row.card_image_url);
+      const image_alt = image_url
+        ? (textOrNull(row.work_image_alt) ??
+          textOrNull(row.card_image_alt) ??
+          null)
+        : null;
       return [
         {
           slug: row.slug,
           title: textOrNull(row.work_title) ?? textOrNull(row.card_title) ?? row.title,
           summary: textOrNull(row.card_summary),
+          image_url,
+          image_alt,
+          kicker: textOrNull(row.work_kicker) ?? textOrNull(row.card_category),
+          visual_title: textOrNull(row.work_visual_title),
+          client: textOrNull(row.work_client),
         },
       ];
     });
@@ -314,7 +378,9 @@ export async function getServicesIndexAdmin(): Promise<ServicesIndex | null> {
     .maybeSingle();
 
   if (error) throw error;
-  return (data as ServicesIndex | null) ?? null;
+  if (!data) return null;
+  const row = data as ServicesIndex;
+  return { ...row, shared_faqs: toFaqs(row.shared_faqs) };
 }
 
 /* ─── Admin mutations (throw) ─────────────────────────── */

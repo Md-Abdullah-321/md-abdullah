@@ -31,11 +31,15 @@ export async function ProofBar() {
   const reviewCount = data(bar.upwork_reviews);
   const projects = data(bar.projects_completed);
   const years = data(bar.years_experience);
+  const hours = data(bar.hours_worked);
   const upworkUrl = data(bar.upwork_url);
+  const jobSuccessLabel = data(bar.job_success_label) || "Job Success";
+  const reviewsLabelTemplate = data(bar.reviews_label) || "from {n} reviews";
+  const reviewsHeading = data(bar.reviews_heading) || "Client reviews";
 
   const hasRating = Boolean(rating || reviewCount);
   const hasStats = Boolean(
-    badge || jobSuccess || hasRating || projects || years,
+    badge || jobSuccess || hasRating || projects || years || hours,
   );
   const hasLink = Boolean(upworkUrl && bar.upwork_link_label);
   const hasReviews = reviews.length > 0;
@@ -55,7 +59,7 @@ export async function ProofBar() {
             {jobSuccess && (
               <li className="rd-pb-item">
                 <b>{jobSuccess}</b>
-                <span>Job Success</span>
+                <span>{jobSuccessLabel}</span>
               </li>
             )}
             {hasRating && (
@@ -68,7 +72,13 @@ export async function ProofBar() {
                     </span>
                   </b>
                 )}
-                {reviewCount && <span>from {reviewCount} reviews</span>}
+                {reviewCount && (
+                  <span>
+                    {reviewsLabelTemplate.includes("{n}")
+                      ? reviewsLabelTemplate.replace("{n}", reviewCount)
+                      : `${reviewsLabelTemplate} ${reviewCount}`}
+                  </span>
+                )}
               </li>
             )}
             {projects && (
@@ -81,6 +91,12 @@ export async function ProofBar() {
               <li className="rd-pb-item">
                 <b>{years}</b>
                 <span>{bar.years_label}</span>
+              </li>
+            )}
+            {hours && (
+              <li className="rd-pb-item">
+                <b>{hours}</b>
+                <span>{bar.hours_label}</span>
               </li>
             )}
           </ul>
@@ -112,7 +128,7 @@ export async function ProofBar() {
 
       {hasReviews && (
         <div className="rd-wrap">
-          <ul className="rd-pb-reviews" aria-label="Client reviews">
+          <ul className="rd-pb-reviews" aria-label={reviewsHeading}>
             {reviews.map((review) => (
               <li className="rd-pb-review" key={review.id}>
                 <p>&ldquo;{review.text}&rdquo;</p>

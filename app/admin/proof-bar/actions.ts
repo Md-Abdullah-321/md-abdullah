@@ -69,6 +69,11 @@ export async function saveProofBar(
       years_experience: optional(field(formData, "years_experience")),
       years_label:
         field(formData, "years_label") || "years building on GoHighLevel",
+      hours_worked: optional(field(formData, "hours_worked")),
+      hours_label: field(formData, "hours_label") || "hours worked on Upwork",
+      job_success_label: field(formData, "job_success_label") || "Job Success",
+      reviews_label: field(formData, "reviews_label") || "from {n} reviews",
+      reviews_heading: field(formData, "reviews_heading") || "Client reviews",
       show_testimonials: formData.get("show_testimonials") === "on",
       testimonials_limit: limit,
     });

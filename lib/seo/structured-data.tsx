@@ -42,6 +42,7 @@ export function generatePersonJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${SITE_URL}/about#person`,
     name: settings.name || "Md Abdullah",
     jobTitle,
     url: SITE_URL,
@@ -181,25 +182,58 @@ export function generateServiceJsonLd(input: {
   providerName: string;
   jobTitle?: string | null;
   areaServed: string[];
+  serviceType?: string | null;
 }) {
   const areaServed = input.areaServed
     .map((item) => item.trim())
     .filter(Boolean);
   const jobTitle = input.jobTitle?.trim();
+  const absolute = `${SITE_URL}${input.url}`;
+  const serviceType = (input.serviceType || input.name).trim();
 
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${absolute}#service`,
     name: toPlainText(input.name),
+    serviceType: toPlainText(serviceType),
     description: toPlainText(input.description),
-    url: `${SITE_URL}${input.url}`,
+    url: absolute,
     provider: {
       "@type": "Person",
+      "@id": `${SITE_URL}/about#person`,
       name: input.providerName,
       ...(jobTitle ? { jobTitle } : {}),
-      url: SITE_URL,
+      url: `${SITE_URL}/about`,
     },
     ...(areaServed.length > 0 && { areaServed }),
+    inLanguage: "en",
+  };
+}
+
+/** CollectionPage + ItemList + BreadcrumbList for /services. */
+export function generateServicesIndexJsonLd(input: {
+  name: string;
+  description: string;
+  services: { name: string; slug: string }[];
+}) {
+  const items = input.services.map((service, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: `${SITE_URL}/services/${service.slug}`,
+    name: toPlainText(service.name),
+  }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: toPlainText(input.name),
+    description: toPlainText(input.description),
+    url: `${SITE_URL}/services`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items,
+    },
     inLanguage: "en",
   };
 }

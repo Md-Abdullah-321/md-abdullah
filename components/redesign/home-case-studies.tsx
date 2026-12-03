@@ -7,6 +7,7 @@ import {
   resolveShellLabels,
 } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
+import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { SectionHead } from "./section-head";
 
 function ArrowRight() {
@@ -30,10 +31,11 @@ function isExternal(href: string) {
 }
 
 export async function HomeCaseStudies() {
-  const [heads, projects, shell] = await Promise.all([
+  const [heads, projects, shell, booking] = await Promise.all([
     getHomeSectionHeads(),
     getHomeProjects(),
     getSiteShell(),
+    getBookingSettings(),
   ]);
 
   const { featured, more } = projects;
@@ -140,20 +142,28 @@ export async function HomeCaseStudies() {
         {head?.cta_label && head.cta_href && (
           <div className="rd-worknote">
             <span />
-            {isExternal(head.cta_href) ? (
-              <a
-                className="rd-btn rd-btn-g"
-                href={head.cta_href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {head.cta_label} <ArrowRight />
-              </a>
-            ) : (
-              <Link className="rd-btn rd-btn-g" href={head.cta_href}>
-                {head.cta_label} <ArrowRight />
-              </Link>
-            )}
+            {(() => {
+              const cta = resolveBookingHref(head.cta_href, booking);
+              const external = cta.external || isExternal(cta.href);
+              if (external) {
+                return (
+                  <a
+                    className="rd-btn rd-btn-g"
+                    href={cta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cta={cta.external ? "book" : undefined}
+                  >
+                    {head.cta_label} <ArrowRight />
+                  </a>
+                );
+              }
+              return (
+                <Link className="rd-btn rd-btn-g" href={cta.href}>
+                  {head.cta_label} <ArrowRight />
+                </Link>
+              );
+            })()}
           </div>
         )}
       </div>

@@ -25,6 +25,11 @@ export interface ProofBar {
   projects_label: string;
   years_experience: string | null;
   years_label: string;
+  hours_worked: string | null;
+  hours_label: string;
+  job_success_label: string;
+  reviews_label: string;
+  reviews_heading: string;
   show_testimonials: boolean;
   testimonials_limit: number;
   updated_at: string;
@@ -55,6 +60,19 @@ interface ProofBarReviewRow {
 function textOrNull(value: string | null | undefined): string | null {
   const trimmed = (value ?? "").trim();
   return trimmed === "" ? null : trimmed;
+}
+
+/** Cut a quote at a sentence end (or a word) so the card does not trail off mid-word. */
+export function trimProofQuote(text: string, max = 220): string {
+  const clean = text.replace(/\s+/g, " ").replace(/[.…]+$/g, "").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max + 1);
+  const sentence = slice.match(/^(.*[.!?])(?:\s|$)/);
+  if (sentence && sentence[1].length >= Math.floor(max * 0.45)) {
+    return sentence[1].trim();
+  }
+  const word = slice.replace(/\s+\S*$/, "").trim();
+  return `${word || slice.trim()}…`;
 }
 
 /** The single `proof_bar` row, cached per request. Null on error or missing. */
@@ -100,7 +118,7 @@ export const getProofBarReviews = cache(
         reviews.push({
           id: row.id,
           client_name: (row.client_name ?? "").trim(),
-          text,
+          text: trimProofQuote(text),
           source_label: textOrNull(row.source_label),
         });
       }

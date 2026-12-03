@@ -1,5 +1,7 @@
 "use client";
 
+import { trackFirstParty } from "@/lib/analytics/first-party";
+
 import { useEffect, useId, useRef, useState } from "react";
 import type { VoiceDemoSample } from "@/lib/supabase/voice-demo-content";
 
@@ -221,8 +223,10 @@ export function VoiceSamplePlayer({ samples }: { samples: VoiceDemoSample[] }) {
   async function playSample(sample: VoiceDemoSample) {
     const audio = ensureAudio();
     if (activeId === sample.id) {
-      if (audio.paused) await audio.play();
-      else audio.pause();
+      if (audio.paused) {
+        await audio.play();
+        trackFirstParty("voice_demo_start");
+      } else audio.pause();
       return;
     }
     audio.pause();
@@ -233,6 +237,7 @@ export function VoiceSamplePlayer({ samples }: { samples: VoiceDemoSample[] }) {
     setDuration(sample.duration_secs || 0);
     try {
       await audio.play();
+      trackFirstParty("voice_demo_start");
     } catch {
       setPlaying(false);
     }

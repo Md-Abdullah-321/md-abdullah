@@ -31,6 +31,12 @@ export async function saveServicesIndex(
   const headline = field(formData, "headline");
   if (!headline) return { success: false, error: "Headline is required." };
 
+  const questions = formData.getAll("faq_q").map((value) => String(value).trim());
+  const answers = formData.getAll("faq_a").map((value) => String(value).trim());
+  const shared_faqs = questions
+    .map((q, index) => ({ q, a: answers[index] ?? "" }))
+    .filter((faq) => faq.q);
+
   try {
     await updateServicesIndex(id, {
       eyebrow: optional(field(formData, "eyebrow")),
@@ -42,6 +48,7 @@ export async function saveServicesIndex(
       seo_title: optional(field(formData, "seo_title")),
       seo_description: optional(field(formData, "seo_description")),
       og_image_url: optional(field(formData, "og_image_url")),
+      shared_faqs,
     });
   } catch (e) {
     console.error("[Admin] Save services index error:", e);
