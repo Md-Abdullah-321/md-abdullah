@@ -4435,7 +4435,10 @@ html.rd-cc-open .rd-footer {
 }
 
 @media (max-width: 480px) {
+  .rd-pb-reviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .rd-pb-review p {
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 3;
   }
 }
