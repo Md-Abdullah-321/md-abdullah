@@ -53,16 +53,26 @@ export function StickyCta({
       return rect.top < window.innerHeight && rect.bottom > 0;
     }
 
+    function openTranscriptVisible() {
+      const open = document.querySelectorAll(".rd-vd-chat-collapsible.is-open");
+      for (const el of open) {
+        if (isInViewport(el)) return true;
+      }
+      return false;
+    }
+
     function update() {
       // The contact section carries its own CTAs; the bar would overlap its
-      // fields, so hide it the same way as over the footer.
+      // fields, so hide it the same way as over the footer. An open transcript
+      // also needs the full viewport, so hide the bar while it is on screen.
       const contactVisible = isInViewport(document.getElementById("contact"));
       const footerVisible = isInViewport(document.querySelector(".rd-footer"));
       const on =
         mq.matches &&
         window.scrollY > threshold &&
         !footerVisible &&
-        !contactVisible;
+        !contactVisible &&
+        !openTranscriptVisible();
       node.classList.toggle("rd-show", on);
       // A hidden bar must not be focusable or announced.
       node.inert = !on;
@@ -82,12 +92,14 @@ export function StickyCta({
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", update);
+    window.addEventListener("click", scheduleUpdate, true);
     mq.addEventListener("change", update);
     update();
 
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", update);
+      window.removeEventListener("click", scheduleUpdate, true);
       mq.removeEventListener("change", update);
       if (rafId) window.cancelAnimationFrame(rafId);
       document.body.classList.remove("stk");

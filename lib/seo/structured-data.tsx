@@ -105,9 +105,12 @@ export function generateProjectJsonLd(input: {
 export function generateBreadcrumbJsonLd(
   items: { name: string; url: string }[],
 ) {
+  const last = items[items.length - 1];
+  const id = last ? `${SITE_URL}${last.url}#breadcrumb` : undefined;
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    ...(id ? { "@id": id } : {}),
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -224,12 +227,14 @@ export function generateServicesIndexJsonLd(input: {
     name: toPlainText(service.name),
   }));
 
+  const url = `${SITE_URL}/services`;
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
+    "@id": `${url}#collection`,
     name: toPlainText(input.name),
     description: toPlainText(input.description),
-    url: `${SITE_URL}/services`,
+    url,
     mainEntity: {
       "@type": "ItemList",
       itemListElement: items,

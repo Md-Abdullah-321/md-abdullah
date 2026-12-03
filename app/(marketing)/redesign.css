@@ -1918,6 +1918,11 @@ a.rd-mini:hover {
   color: rgba(255, 255, 255, 0.72);
   overflow-wrap: anywhere;
 }
+.rd-way[href^="mailto:"] .rd-waydesc,
+.rd-cta-s .rd-emailrow a {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
 .rd-way .rd-waydesc {
   display: block;
   font-size: 14.5px;
@@ -4163,10 +4168,19 @@ html.rd-cc-open .rd-footer {
 .rd-avail > span:last-child {
   min-width: 0;
 }
+.rd-avail-range {
+  white-space: nowrap;
+}
 
 /* The contact section sits on the dark emerald canvas already. */
 .rd-contact-avail {
   margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  #contact.rd-cta-s {
+    padding-bottom: 108px;
+  }
 }
 
 .rd-book {
@@ -4321,10 +4335,6 @@ html.rd-cc-open .rd-footer {
   font-size: 14px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.88);
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .rd-pb-review-by {
   display: flex;
@@ -4477,9 +4487,6 @@ html.rd-cc-open .rd-footer {
   .rd-pb-review {
     padding: 12px 14px;
   }
-  .rd-pb-review p {
-    -webkit-line-clamp: 3;
-  }
   .rd-vd-audio {
     padding: 16px;
   }
@@ -4488,9 +4495,6 @@ html.rd-cc-open .rd-footer {
 @media (max-width: 480px) {
   .rd-pb-reviews {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .rd-pb-review p {
-    -webkit-line-clamp: 3;
   }
 }
 
@@ -4732,6 +4736,8 @@ html.rd-cc-open .rd-footer {
   padding: 18px 20px 16px;
   max-width: 100%;
   overflow: hidden;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 24px;
 }
 .rd-vd-card-top {
   display: grid;
@@ -4954,6 +4960,13 @@ html.rd-cc-open .rd-footer {
   box-shadow: inset 0 0 0 1px rgba(61, 220, 132, 0.55);
 }
 @media (max-width: 700px) {
+  .rd-vd-card {
+    scroll-margin-top: 96px;
+    scroll-margin-bottom: 96px;
+  }
+  .rd-vd-chat {
+    max-height: min(360px, calc(100svh - 200px));
+  }
   .rd-vd-turn {
     max-width: 90%;
   }
@@ -5063,6 +5076,10 @@ html.rd-cc-open .rd-footer {
   text-transform: uppercase;
   color: #3ddc84;
   margin-bottom: 8px;
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 .rd-sp-pipe-card {
   background: #173328;
@@ -5558,7 +5575,10 @@ html.rd-cc-open .rd-footer {
   .rd-sp-cards[data-count="5"] > .rd-sp-card:last-child,
   .rd-sp-cards[data-count="7"] > .rd-sp-card:last-child,
   .rd-sp-cases[data-count="3"] > .rd-sp-case:last-child {
-    grid-column: 1 / -1;
+    grid-column: auto;
+    max-width: 100%;
+    justify-self: start;
+    width: 100%;
   }
   .rd-sp-steps,
   .rd-sp-steps[data-count="2"],

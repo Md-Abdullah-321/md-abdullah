@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   formatAvailabilityLine,
   type AvailabilitySettings,
@@ -15,6 +15,28 @@ function useHydrated(): boolean {
     () => true,
     () => false,
   );
+}
+
+
+/** Keep "9 PM–1 PM" on one line so the range never wraps mid-dash. */
+const RANGE_PATTERN =
+  /\d{1,2}(?::\d{2})?\s(?:AM|PM)–(?:midnight|\d{1,2}(?::\d{2})?\s(?:AM|PM))/g;
+
+function decorateRanges(text: string): ReactNode {
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(RANGE_PATTERN)) {
+    const start = match.index ?? 0;
+    if (start > last) nodes.push(text.slice(last, start));
+    nodes.push(
+      <span className="rd-avail-range" key={start}>
+        {match[0]}
+      </span>,
+    );
+    last = start + match[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes.length === 1 && typeof nodes[0] === "string" ? text : nodes;
 }
 
 function ClockIcon() {
@@ -74,7 +96,7 @@ export function AvailabilityLine({
       <span className="rd-avail-ic" aria-hidden="true">
         <ClockIcon />
       </span>
-      <span suppressHydrationWarning>{text}</span>
+      <span suppressHydrationWarning>{decorateRanges(text)}</span>
     </p>
   );
 }

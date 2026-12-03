@@ -41,7 +41,7 @@ function PipelineMock() {
   const cols = [
     { name: "New", cards: ["Website enquiry", "Missed call"] },
     { name: "Booked", cards: ["Tuesday 10:30"] },
-    { name: "Follow-up", cards: ["Not sold yet", "Reminder set"] },
+    { name: "Follow\u2011up", cards: ["Not sold yet", "Reminder set"] },
   ];
   return (
     <div className="rd-sp-pipe">

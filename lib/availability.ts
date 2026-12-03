@@ -361,6 +361,40 @@ function isMonFri(settings: AvailabilitySettings): boolean {
   return days.length === 5 && days.every((day, index) => day === index + 1);
 }
 
+/**
+ * Collapse an overnight wrap (evening-to-midnight + midnight-to-morning)
+ * into one "9 PM–1 PM" style range. Single intervals are left as-is.
+ * Returns null when the day cannot be simplified.
+ */
+function collapseIntervals(
+  intervals: Array<[number, number]>,
+): Array<[number, number]> | null {
+  if (intervals.length === 1) return intervals;
+  if (intervals.length === 2) {
+    const morning = intervals.find(([start]) => start === 0);
+    const evening = intervals.find(
+      ([start, end]) => start >= 12 * 60 && end >= MINUTES_PER_DAY,
+    );
+    if (morning && evening) return [[evening[0], morning[1]]];
+  }
+  return null;
+}
+
+function formatGroupedDays(days: AvailabilityDay[]): string {
+  return groupDays(days)
+    .map((group) => {
+      const dayLabel =
+        group.from === group.to
+          ? WEEKDAY_LABELS[group.from - 1]
+          : `${WEEKDAY_LABELS[group.from - 1]}–${WEEKDAY_LABELS[group.to - 1]}`;
+      const times = group.intervals
+        .map(([start, end]) => formatRange(start, end))
+        .join(" & ");
+      return `${dayLabel} ${times}`;
+    })
+    .join(", ");
+}
+
 function shortSchedule(
   settings: AvailabilitySettings,
   days: AvailabilityDay[],
@@ -398,19 +432,23 @@ function shortSchedule(
     return `weekdays ${formatRange(start, end)}`;
   }
 
-  const body = groupDays(days)
-    .map((group) => {
-      const dayLabel =
-        group.from === group.to
-          ? WEEKDAY_LABELS[group.from - 1]
-          : `${WEEKDAY_LABELS[group.from - 1]}–${WEEKDAY_LABELS[group.to - 1]}`;
-      const times = group.intervals
-        .map(([start, end]) => formatRange(start, end))
-        .join(" & ");
-      return `${dayLabel} ${times}`;
-    })
-    .join(", ");
-  return body;
+  // DST-switch weeks produce two wrap ranges an hour apart. Collapse each
+  // overnight window and group the days so the line stays short.
+  const collapsed: AvailabilityDay[] = [];
+  let allCollapsed = true;
+  for (const day of days) {
+    const intervals = collapseIntervals(day.intervals);
+    if (!intervals) {
+      allCollapsed = false;
+      break;
+    }
+    collapsed.push({ weekday: day.weekday, intervals });
+  }
+  if (allCollapsed && collapsed.length > 0) {
+    return formatGroupedDays(collapsed);
+  }
+
+  return formatGroupedDays(days);
 }
 
 /**

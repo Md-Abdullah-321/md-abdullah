@@ -110,6 +110,7 @@ function TranscriptPanel({
   const turns = parseTranscript(transcript);
   const [open, setOpen] = useState(false);
   const [showFade, setShowFade] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const activeIndex = isActive ? activeTurnIndex(turns, progress) : -1;
   const panelId = `transcript-panel-${sampleId}`;
@@ -133,15 +134,24 @@ function TranscriptPanel({
   }, [open, turns.length]);
 
   useEffect(() => {
+    if (!open) return;
+    const card = rootRef.current?.closest(".rd-vd-card");
+    card?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [open]);
+
+  useEffect(() => {
     if (!open || activeIndex < 0) return;
-    const el = scrollerRef.current?.querySelector("[data-current-turn='true']");
-    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const scroller = scrollerRef.current;
+    const turn = scroller?.querySelector<HTMLElement>("[data-current-turn='true']");
+    if (!scroller || !turn) return;
+    const top = turn.offsetTop - scroller.clientHeight / 2 + turn.offsetHeight / 2;
+    scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }, [activeIndex, open]);
 
   if (turns.length === 0) return null;
 
   return (
-    <div className="rd-vd-transcript">
+    <div className="rd-vd-transcript" ref={rootRef}>
       <button
         type="button"
         className="rd-vd-transcript-toggle"

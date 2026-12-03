@@ -5,19 +5,35 @@ import {
   getSiteShell,
   resolveShellLabels,
 } from "@/lib/supabase/site-content";
+import {
+  getProofBar,
+  getProofBarReviews,
+} from "@/lib/supabase/proof-bar-content";
 import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
 import { renderInline } from "@/lib/content/inline";
 import { SectionHead } from "./section-head";
 
 export async function HomeReviews() {
-  const [heads, reviews, shell, booking] = await Promise.all([
+  const [heads, reviews, shell, booking, proofBar] = await Promise.all([
     getHomeSectionHeads(),
     getHomeReviews(),
     getSiteShell(),
     getBookingSettings(),
+    getProofBar(),
   ]);
 
-  if (reviews.length === 0) return null;
+  const proofIds = new Set<string>();
+  if (
+    proofBar?.enabled &&
+    proofBar.show_testimonials &&
+    proofBar.testimonials_limit > 0
+  ) {
+    const proofReviews = await getProofBarReviews(proofBar.testimonials_limit);
+    for (const review of proofReviews) proofIds.add(review.id);
+  }
+  const uniqueReviews = reviews.filter((review) => !proofIds.has(review.id));
+
+  if (uniqueReviews.length === 0) return null;
   const head = heads.reviews;
   const labels = resolveShellLabels(shell);
 
@@ -43,7 +59,7 @@ export async function HomeReviews() {
         />
 
         <div className="rd-rgrid">
-          {reviews.map((review) => (
+          {uniqueReviews.map((review) => (
             <figure
               className={`rd-rv${review.featured ? " rd-big" : ""}`}
               key={review.id}

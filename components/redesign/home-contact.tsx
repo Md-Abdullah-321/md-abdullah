@@ -16,6 +16,20 @@ import { BookingEmbed } from "./booking-embed";
 
 type ContactMethod = "email" | "whatsapp" | "upwork" | "fiverr" | "linkedin";
 
+/** Prefer wrapping an email at @, not mid-local-part. */
+function breakAtAt(text: string) {
+  const at = text.lastIndexOf("@");
+  if (at <= 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <wbr />
+      {text.slice(at)}
+    </>
+  );
+}
+
+
 function contactMethodFor(href: string): ContactMethod | null {
   const value = href.toLowerCase();
   if (value.startsWith("mailto:")) return "email";
@@ -44,7 +58,11 @@ function Way({
       <div>
         <b>{way.title}</b>
         {way.description && (
-          <span className="rd-waydesc">{way.description}</span>
+          <span className="rd-waydesc">
+            {way.description.includes("@")
+              ? breakAtAt(way.description)
+              : way.description}
+          </span>
         )}
       </div>
       <span className="rd-ar" aria-hidden="true">
@@ -179,7 +197,7 @@ export async function HomeContact() {
               <p className="rd-emailrow">
                 {contact.email_row_text}{" "}
                 <a href={`mailto:${contact.email_row_address}`}>
-                  {contact.email_row_address}
+                  {breakAtAt(contact.email_row_address)}
                 </a>
               </p>
             )}
