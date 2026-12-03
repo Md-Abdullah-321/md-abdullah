@@ -12,6 +12,7 @@ interface CtaBandProps {
   secondaryLabel?: string | null;
   secondaryHref?: string | null;
   secondaryNewTab?: boolean;
+  primaryDataCta?: string;
 }
 
 function isInternal(href: string): boolean {
@@ -31,6 +32,7 @@ export async function CtaBand({
   secondaryLabel,
   secondaryHref,
   secondaryNewTab = false,
+  primaryDataCta,
 }: CtaBandProps) {
   if (!heading) return null;
 
@@ -61,7 +63,11 @@ export async function CtaBand({
               {primaryLabel &&
                 primary &&
                 (primaryInternal ? (
-                  <Link className="rd-btn rd-btn-p" href={primary.href}>
+                  <Link
+                    className="rd-btn rd-btn-p"
+                    href={primary.href}
+                    data-cta={primaryDataCta}
+                  >
                     {primaryLabel}
                     <ArrowRight aria-hidden="true" />
                   </Link>
@@ -71,7 +77,7 @@ export async function CtaBand({
                     href={primary.href}
                     target={primaryNewTab ? "_blank" : undefined}
                     rel={primaryNewTab ? "noopener noreferrer" : undefined}
-                    data-cta={primary.external ? "book" : undefined}
+                    data-cta={primary.external ? "book" : primaryDataCta}
                   >
                     {primaryLabel}
                     <ArrowRight aria-hidden="true" />

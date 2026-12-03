@@ -171,6 +171,40 @@ export function generateFaqJsonLd(
 }
 
 /**
+ * Generate Service JSON-LD for a service page. No `offers` until a price is set.
+ * The provider Person is resolved from the site shell.
+ */
+export function generateServiceJsonLd(input: {
+  name: string;
+  description: string;
+  url: string;
+  providerName: string;
+  jobTitle?: string | null;
+  areaServed: string[];
+}) {
+  const areaServed = input.areaServed
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const jobTitle = input.jobTitle?.trim();
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: toPlainText(input.name),
+    description: toPlainText(input.description),
+    url: `${SITE_URL}${input.url}`,
+    provider: {
+      "@type": "Person",
+      name: input.providerName,
+      ...(jobTitle ? { jobTitle } : {}),
+      url: SITE_URL,
+    },
+    ...(areaServed.length > 0 && { areaServed }),
+    inLanguage: "en",
+  };
+}
+
+/**
  * Render JSON-LD script tag.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
