@@ -23,8 +23,8 @@ export default async function AdminVoiceDemoPage() {
       <div>
         <h1 className="text-2xl font-bold">Voice AI demo</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          The ElevenLabs voice-agent demo. Ships off — it renders on the site
-          only when enabled and an agent ID or audio sample is set.
+          Recorded voice-agent samples, with an optional live ElevenLabs agent
+          that stays off until you add an agent ID.
         </p>
       </div>
 

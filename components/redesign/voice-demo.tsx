@@ -1,6 +1,7 @@
 import { getVoiceDemo } from "@/lib/supabase/voice-demo-content";
 import { SectionHead } from "./section-head";
 import { VoiceAgentDemo } from "./voice-agent-demo";
+import { VoiceSamplePlayer } from "./voice-sample-player";
 
 type VoiceDemoPlacement = "home" | "services";
 
@@ -15,9 +16,9 @@ function text(value: string | null | undefined): string | null {
 }
 
 /**
- * ElevenLabs voice-agent demo. Ships off: renders only when enabled and a live
- * agent or an audio sample is configured. Exported for reuse on service pages
- * via `placement="services"`.
+ * Voice-agent demo section. Renders recorded samples (and an optional live
+ * ElevenLabs agent, which stays off until an agent id is set and enabled).
+ * Exported for reuse on service pages via `placement="services"`.
  */
 export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
   const demo = await getVoiceDemo();
@@ -27,7 +28,8 @@ export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
 
   const agentId = text(demo.agent_id);
   const audioUrl = text(demo.audio_url);
-  if (!agentId && !audioUrl) return null;
+  const samples = demo.samples.filter((s) => s.audio_url.trim());
+  if (!agentId && !audioUrl && samples.length === 0) return null;
 
   const heading = text(demo.heading);
   const eyebrow = text(demo.eyebrow);
@@ -51,6 +53,8 @@ export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
         />
 
         <div className="rd-vd-body">
+          {samples.length > 0 && <VoiceSamplePlayer samples={samples} />}
+
           {agentId && (
             <VoiceAgentDemo
               agentId={agentId}
@@ -59,10 +63,10 @@ export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
             />
           )}
 
-          {audioUrl && (
+          {audioUrl && samples.length === 0 && (
             <figure className="rd-vd-audio">
               <figcaption className="rd-vd-audio-head">
-                {agentId ? "Prefer to listen first?" : "Listen to a sample"}
+                Listen to a sample
               </figcaption>
               <audio controls preload="none" src={audioUrl}>
                 Your browser does not support the audio element.
