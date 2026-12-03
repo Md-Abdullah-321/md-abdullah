@@ -167,6 +167,7 @@ export function VoiceDemoForm({ demo }: { demo: VoiceDemo }) {
               name={`samples[${index}].transcript`}
               rows={8}
               defaultValue={sample.transcript}
+              hint="Plain text, one turn per line as 'Agent: …' or 'Caller: …'. The public site shows this as a conversation."
             />
           </div>
         ))}
