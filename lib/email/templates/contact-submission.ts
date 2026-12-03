@@ -1,9 +1,25 @@
 /**
- * Contact submission email template.
+ * Notification email sent to Md when someone submits the contact form.
  *
- * Returns both HTML and plain-text versions.
- * Professional, clean, mobile-friendly.
+ * Same chrome as the visitor confirmation: a light grey canvas around a dark
+ * emerald card, with color-scheme meta tags and Gmail / Outlook dark-mode
+ * re-assertions so clients do not invert the card.
  */
+
+import {
+  EMAIL_CARD_LINE,
+  EMAIL_GREEN,
+  EMAIL_INK,
+  EMAIL_LABEL,
+  EMAIL_MUTED,
+  EMAIL_ON_GREEN,
+  EMAIL_SURF,
+  cardCell,
+  emailButton,
+  emailDocument,
+  emailFont,
+  escapeHtml,
+} from "../shell";
 
 interface ContactEmailData {
   name: string;
@@ -13,6 +29,17 @@ interface ContactEmailData {
   systems: string | null;
   submittedAt: Date;
   adminUrl?: string;
+}
+
+function surfBg(): string {
+  return `background-color:${EMAIL_SURF};background-image:linear-gradient(${EMAIL_SURF},${EMAIL_SURF})`;
+}
+
+function fieldRow(label: string, valueHtml: string): string {
+  return `<tr>
+    <td class="rd-email-label" style="padding:8px 0;color:${EMAIL_LABEL};width:100px;vertical-align:top;font-size:14px;font-family:${emailFont};">${escapeHtml(label)}</td>
+    <td class="rd-email-ink" style="padding:8px 0;color:${EMAIL_INK};font-weight:500;font-size:15px;vertical-align:top;font-family:${emailFont};">${valueHtml}</td>
+  </tr>`;
 }
 
 export function renderContactSubmissionEmail(data: ContactEmailData): {
@@ -30,7 +57,6 @@ export function renderContactSubmissionEmail(data: ContactEmailData): {
     timeZoneName: "short",
   });
 
-  // Plain text version
   const text = [
     "New Portfolio Inquiry",
     "=====================",
@@ -47,54 +73,64 @@ export function renderContactSubmissionEmail(data: ContactEmailData): {
     ...(data.adminUrl ? ["", `View in Admin: ${data.adminUrl}`] : []),
   ].join("\n");
 
-  // HTML version
-  const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <div style="border-bottom: 2px solid #e5e5e5; padding-bottom: 16px; margin-bottom: 24px;">
-    <h1 style="font-size: 20px; font-weight: 600; margin: 0;">New Portfolio Inquiry</h1>
-  </div>
+  const rows = [
+    fieldRow("Name", escapeHtml(data.name)),
+    fieldRow(
+      "Email",
+      `<a class="rd-email-green" href="mailto:${escapeHtml(data.email)}" style="color:${EMAIL_GREEN};text-decoration:underline;">${escapeHtml(data.email)}</a>`,
+    ),
+    data.company ? fieldRow("Company", escapeHtml(data.company)) : "",
+    data.systems
+      ? fieldRow(
+          "Systems",
+          `<span class="rd-email-muted" style="color:${EMAIL_MUTED};font-size:14px;font-weight:400;">${escapeHtml(data.systems)}</span>`,
+        )
+      : "",
+  ]
+    .filter(Boolean)
+    .join("");
 
-  <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-    <tr>
-      <td style="padding: 8px 0; color: #666; width: 100px; vertical-align: top;">Name</td>
-      <td style="padding: 8px 0; font-weight: 500;">${escapeHtml(data.name)}</td>
-    </tr>
-    <tr>
-      <td style="padding: 8px 0; color: #666; vertical-align: top;">Email</td>
-      <td style="padding: 8px 0;"><a href="mailto:${escapeHtml(data.email)}" style="color: #1a1a1a;">${escapeHtml(data.email)}</a></td>
-    </tr>
-    ${data.company ? `<tr><td style="padding: 8px 0; color: #666; vertical-align: top;">Company</td><td style="padding: 8px 0;">${escapeHtml(data.company)}</td></tr>` : ""}
-    ${data.systems ? `<tr><td style="padding: 8px 0; color: #666; vertical-align: top;">Systems</td><td style="padding: 8px 0; color: #666; font-size: 14px;">${escapeHtml(data.systems)}</td></tr>` : ""}
-  </table>
+  const button = data.adminUrl
+    ? cardCell(emailButton(data.adminUrl, "View in Admin"), "padding-bottom:32px;")
+    : cardCell("", "padding-bottom:16px;");
 
-  <div style="background: #f9f9f9; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-    <p style="margin: 0 0 8px; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px;">Message</p>
-    <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(data.message)}</p>
-  </div>
+  const card = [
+    cardCell(
+      `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td class="rd-email-badge" width="40" height="40" bgcolor="${EMAIL_GREEN}" style="width:40px;height:40px;border-radius:12px;background-color:${EMAIL_GREEN};background-image:linear-gradient(${EMAIL_GREEN},${EMAIL_GREEN});text-align:center;vertical-align:middle;font-size:18px;font-weight:800;color:${EMAIL_ON_GREEN};font-family:${emailFont};">MA</td>
+        <td class="rd-email-green" style="padding-left:12px;font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${EMAIL_GREEN};font-family:${emailFont};">New inquiry</td>
+      </tr></table>`,
+      "padding-top:32px;padding-bottom:8px;",
+    ),
+    cardCell(
+      `<h1 class="rd-email-ink" style="margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${EMAIL_INK};font-family:${emailFont};">New portfolio inquiry</h1>`,
+      "padding-top:12px;padding-bottom:8px;",
+    ),
+    cardCell(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rows}</table>`,
+      "padding-top:8px;padding-bottom:16px;",
+    ),
+    cardCell(
+      `<div class="rd-email-surf" style="border:1px solid ${EMAIL_CARD_LINE};border-radius:14px;${surfBg()};padding:16px 18px;">
+        <p class="rd-email-label" style="margin:0 0 8px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:${EMAIL_LABEL};">Message</p>
+        <p class="rd-email-ink" style="margin:0;font-size:15px;line-height:1.65;color:${EMAIL_INK};white-space:pre-wrap;">${escapeHtml(data.message)}</p>
+      </div>`,
+      "padding-bottom:16px;",
+    ),
+    cardCell(
+      `<p class="rd-email-label" style="margin:0;font-size:13px;color:${EMAIL_LABEL};">Submitted ${escapeHtml(dateStr)}</p>`,
+      "padding-bottom:24px;",
+    ),
+    button,
+  ].join("");
 
-  <p style="font-size: 13px; color: #999; margin-bottom: 16px;">
-    Submitted ${dateStr}
-  </p>
-
-  ${data.adminUrl ? `<a href="${data.adminUrl}" style="display: inline-block; background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500;">View in Admin</a>` : ""}
-</body>
-</html>`.trim();
+  const html = emailDocument({
+    title: `New inquiry from ${data.name}`,
+    header: "Md Abdullah",
+    card,
+    footer:
+      "Sent from the contact form on <a href=\"https://mdabdullah.info\" style=\"color:#3d5248;text-decoration:underline;\">mdabdullah.info</a>",
+  });
 
   return { html, text };
-}
-
-/** Escape HTML special characters to prevent injection */
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
