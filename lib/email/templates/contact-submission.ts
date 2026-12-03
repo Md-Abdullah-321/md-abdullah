@@ -14,6 +14,7 @@ import {
   EMAIL_MUTED,
   EMAIL_ON_GREEN,
   EMAIL_SURF,
+  canvasLink,
   cardCell,
   emailButton,
   emailDocument,
@@ -128,8 +129,7 @@ export function renderContactSubmissionEmail(data: ContactEmailData): {
     title: `New inquiry from ${data.name}`,
     header: "Md Abdullah",
     card,
-    footer:
-      "Sent from the contact form on <a href=\"https://mdabdullah.info\" style=\"color:#3d5248;text-decoration:underline;\">mdabdullah.info</a>",
+    footer: `Sent from the contact form on ${canvasLink("https://mdabdullah.info", "mdabdullah.info")}`,
   });
 
   return { html, text };

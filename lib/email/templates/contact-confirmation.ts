@@ -14,6 +14,7 @@ import {
   EMAIL_MUTED,
   EMAIL_ON_GREEN,
   EMAIL_SURF,
+  canvasLink,
   cardCell,
   emailButton,
   emailDocument,
@@ -86,7 +87,7 @@ export function renderContactConfirmationEmail(data: ConfirmationData): {
     title: "I got your message",
     header: "Md Abdullah",
     card,
-    footer: `Md Abdullah · <a href="${escapeHtml(data.siteUrl)}" style="color:#3d5248;text-decoration:underline;">${escapeHtml(siteHost)}</a>`,
+    footer: `Md Abdullah · ${canvasLink(data.siteUrl, siteHost)}`,
   });
 
   return { html, text };
