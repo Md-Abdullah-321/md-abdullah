@@ -9,7 +9,7 @@ set body = replace(
       E'**Videos.**',
       E'**Visit counts, without cookies.** To see how the site is used, my own server records each page view and a few actions: pressing "Book a free call" or any other link to the contact section, playing a video, clicking a link to another website (only the kind of site is kept: Upwork, WhatsApp, LinkedIn, Fiverr, GitHub, YouTube or other), and sending the contact form (only that it was sent, never what you wrote). Each record holds the page, the site you came from, any campaign tag in the link (UTM), your country (worked out from your IP address by my hosting provider), your device type and browser. To count unique visitors, a code is made from your IP address and browser details together with a secret key. The key is replaced every day (at midnight Bangladesh time) and the old key is deleted, so the code cannot be matched across days. Your IP address is passed from my server to Supabase only to make that code and is not stored. Because the code is derived from your IP address, I treat these records as pseudonymous personal data. No cookies or local storage are used for this. The records are stored in Supabase and deleted after 14 months. If your browser sends a Do Not Track or Global Privacy Control signal, I do not record your visit.\n\n**Videos.**'
     ),
-    last_updated = to_char(now() at time zone 'Asia/Dhaka', 'YYYY-MM-DD')
+    last_updated = (now() at time zone 'Asia/Dhaka')::date
 where slug = 'privacy' and body not like '%Visit counts, without cookies%';
 
 -- 2. Heading: only the Google part is consent based
