@@ -111,10 +111,9 @@ function allowedHosts(): Set<string> {
 
 function isAllowedOrigin(host: string, allowed: Set<string>): boolean {
   const bare = stripWww(host);
-  if (isLocalHost(bare)) {
-    return process.env.NODE_ENV !== "production";
-  }
-  return allowed.has(bare);
+  if (allowed.has(bare)) return true;
+  if (isLocalHost(bare)) return process.env.NODE_ENV !== "production";
+  return false;
 }
 
 /* ─── Best-effort per-IP rate limit ───────────────────── */
