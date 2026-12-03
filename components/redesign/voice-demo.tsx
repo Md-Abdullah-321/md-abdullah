@@ -1,5 +1,5 @@
 import { getVoiceDemo } from "@/lib/supabase/voice-demo-content";
-import { SectionHead } from "./section-head";
+import { renderInline } from "@/lib/content/inline";
 import { VoiceAgentDemo } from "./voice-agent-demo";
 import { VoiceSamplePlayer } from "./voice-sample-player";
 
@@ -44,13 +44,17 @@ export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
       className="rd-section rd-dark rd-voice"
       aria-labelledby={heading ? "voice-demo-title" : undefined}
     >
-      <div className="rd-wrap">
-        <SectionHead
-          eyebrow={eyebrow}
-          heading={heading}
-          lead={intro}
-          headingId="voice-demo-title"
-        />
+      <div className="rd-wrap rd-vd-layout">
+        <div className="rd-vd-copy">
+          {eyebrow && <span className="rd-eyebrow">{eyebrow}</span>}
+          {heading && (
+            <h2 className="rd-h2" id="voice-demo-title">
+              {renderInline(heading)}
+            </h2>
+          )}
+          {intro && <p className="rd-lead">{renderInline(intro)}</p>}
+          {!agentId && note && <p className="rd-vd-note">{note}</p>}
+        </div>
 
         <div className="rd-vd-body">
           {samples.length > 0 && <VoiceSamplePlayer samples={samples} />}
@@ -74,8 +78,6 @@ export async function VoiceDemo({ placement = "home" }: VoiceDemoProps) {
               {caption && <p className="rd-vd-caption">{caption}</p>}
             </figure>
           )}
-
-          {!agentId && note && <p className="rd-vd-note">{note}</p>}
         </div>
       </div>
     </section>

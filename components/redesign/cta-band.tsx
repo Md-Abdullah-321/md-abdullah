@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { renderInline } from "@/lib/content/inline";
-import { getBookingSettings, resolveBookingHref } from "@/lib/booking";
+import {
+  getAvailabilitySettings,
+  getBookingSettings,
+  resolveBookingHref,
+} from "@/lib/booking";
+import { AvailabilityLine } from "./availability-line";
 
 interface CtaBandProps {
   eyebrow?: string | null;
@@ -40,9 +45,11 @@ export async function CtaBand({
     (primaryLabel && primaryHref) || (secondaryLabel && secondaryHref),
   );
 
-  const primary = primaryHref
-    ? resolveBookingHref(primaryHref, await getBookingSettings())
-    : null;
+  const [booking, availability] = await Promise.all([
+    getBookingSettings(),
+    getAvailabilitySettings(),
+  ]);
+  const primary = primaryHref ? resolveBookingHref(primaryHref, booking) : null;
   const primaryNewTab = primary?.external ? primary.newTab : false;
   const primaryInternal = primary
     ? !primary.external && isInternal(primary.href)
@@ -58,55 +65,62 @@ export async function CtaBand({
             {lead && <p className="rd-lead">{renderInline(lead)}</p>}
           </div>
 
-          {hasButtons && (
-            <div className="rd-btns">
-              {primaryLabel &&
-                primary &&
-                (primaryInternal ? (
-                  <Link
-                    className="rd-btn rd-btn-p"
-                    href={primary.href}
-                    data-cta={primaryDataCta}
-                  >
-                    {primaryLabel}
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <a
-                    className="rd-btn rd-btn-p"
-                    href={primary.href}
-                    target={primaryNewTab ? "_blank" : undefined}
-                    rel={primaryNewTab ? "noopener noreferrer" : undefined}
-                    data-cta={primary.external ? "book" : primaryDataCta}
-                  >
-                    {primaryLabel}
-                    <ArrowRight aria-hidden="true" />
-                  </a>
-                ))}
+          {(hasButtons || availability.enabled) && (
+            <div className="rd-cta-actions">
+              {hasButtons && (
+                <div className="rd-btns">
+                  {primaryLabel &&
+                    primary &&
+                    (primaryInternal ? (
+                      <Link
+                        className="rd-btn rd-btn-p"
+                        href={primary.href}
+                        data-cta={primaryDataCta}
+                      >
+                        {primaryLabel}
+                        <ArrowRight aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <a
+                        className="rd-btn rd-btn-p"
+                        href={primary.href}
+                        target={primaryNewTab ? "_blank" : undefined}
+                        rel={primaryNewTab ? "noopener noreferrer" : undefined}
+                        data-cta={primary.external ? "book" : primaryDataCta}
+                      >
+                        {primaryLabel}
+                        <ArrowRight aria-hidden="true" />
+                      </a>
+                    ))}
 
-              {secondaryLabel &&
-                secondaryHref &&
-                (isInternal(secondaryHref) ? (
-                  <Link
-                    className="rd-btn rd-btn-g"
-                    href={secondaryHref}
-                    target={secondaryNewTab ? "_blank" : undefined}
-                    rel={secondaryNewTab ? "noopener noreferrer" : undefined}
-                  >
-                    {secondaryLabel}
-                    {secondaryNewTab && <ExternalLink aria-hidden="true" />}
-                  </Link>
-                ) : (
-                  <a
-                    className="rd-btn rd-btn-g"
-                    href={secondaryHref}
-                    target={secondaryNewTab ? "_blank" : undefined}
-                    rel={secondaryNewTab ? "noopener noreferrer" : undefined}
-                  >
-                    {secondaryLabel}
-                    {secondaryNewTab && <ExternalLink aria-hidden="true" />}
-                  </a>
-                ))}
+                  {secondaryLabel &&
+                    secondaryHref &&
+                    (isInternal(secondaryHref) ? (
+                      <Link
+                        className="rd-btn rd-btn-g"
+                        href={secondaryHref}
+                        target={secondaryNewTab ? "_blank" : undefined}
+                        rel={secondaryNewTab ? "noopener noreferrer" : undefined}
+                      >
+                        {secondaryLabel}
+                        {secondaryNewTab && <ExternalLink aria-hidden="true" />}
+                      </Link>
+                    ) : (
+                      <a
+                        className="rd-btn rd-btn-g"
+                        href={secondaryHref}
+                        target={secondaryNewTab ? "_blank" : undefined}
+                        rel={secondaryNewTab ? "noopener noreferrer" : undefined}
+                      >
+                        {secondaryLabel}
+                        {secondaryNewTab && <ExternalLink aria-hidden="true" />}
+                      </a>
+                    ))}
+                </div>
+              )}
+              {availability.enabled && (
+                <AvailabilityLine settings={availability} />
+              )}
             </div>
           )}
         </div>

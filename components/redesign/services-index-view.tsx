@@ -6,6 +6,8 @@ import { renderInline } from "@/lib/content/inline";
 import { PageCrumb } from "./page-crumb";
 import { CtaBand } from "./cta-band";
 import { VoiceDemo } from "./voice-demo";
+import { AvailabilityLine } from "./availability-line";
+import { getAvailabilitySettings } from "@/lib/booking";
 
 interface ServicesIndexViewProps {
   index: ServicesIndex;
@@ -13,11 +15,13 @@ interface ServicesIndexViewProps {
   labels: ShellLabels;
 }
 
-export function ServicesIndexView({
+export async function ServicesIndexView({
   index,
   pages,
   labels,
 }: ServicesIndexViewProps) {
+  const availability = await getAvailabilitySettings();
+
   return (
     <>
       <section className="rd-wk-phero rd-dark">
@@ -32,6 +36,9 @@ export function ServicesIndexView({
           )}
           <h1>{renderInline(index.headline)}</h1>
           {index.intro && <p className="rd-sub">{renderInline(index.intro)}</p>}
+          {availability.enabled && (
+            <AvailabilityLine settings={availability} />
+          )}
         </div>
       </section>
 
