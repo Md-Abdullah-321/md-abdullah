@@ -8,6 +8,13 @@ import type { ShellLabels } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
 import { PageCrumb } from "./page-crumb";
 import { CtaBand } from "./cta-band";
+import { AvailabilityLine } from "./availability-line";
+import { VoiceDemo } from "./voice-demo";
+import {
+  getAvailabilitySettings,
+  getBookingSettings,
+  resolveBookingHref,
+} from "@/lib/booking";
 
 interface ServicePageViewProps {
   page: ServicePage;
@@ -55,8 +62,17 @@ function ListSection({
   );
 }
 
-export function ServicePageView({ page, related, labels }: ServicePageViewProps) {
+export async function ServicePageView({
+  page,
+  related,
+  labels,
+}: ServicePageViewProps) {
   const answeredFaqs = page.faqs.filter((faq) => faq.a.trim());
+  const [booking, availability] = await Promise.all([
+    getBookingSettings(),
+    getAvailabilitySettings(),
+  ]);
+  const cta = resolveBookingHref("/#contact", booking);
 
   return (
     <>
@@ -76,15 +92,25 @@ export function ServicePageView({ page, related, labels }: ServicePageViewProps)
           <PriceNote page={page} />
 
           <div className="rd-btns rd-svc-herocta">
-            <Link
-              className="rd-btn rd-btn-p"
-              href="/#contact"
-              data-cta="book"
-            >
-              {page.cta_label}
-              <ArrowRight aria-hidden="true" />
-            </Link>
+            {cta.external ? (
+              <a
+                className="rd-btn rd-btn-p"
+                href={cta.href}
+                target={cta.newTab ? "_blank" : undefined}
+                rel={cta.newTab ? "noopener noreferrer" : undefined}
+                data-cta="book"
+              >
+                {page.cta_label}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            ) : (
+              <Link className="rd-btn rd-btn-p" href={cta.href} data-cta="book">
+                {page.cta_label}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            )}
           </div>
+          {availability.enabled && <AvailabilityLine settings={availability} />}
         </div>
       </section>
 
@@ -100,7 +126,7 @@ export function ServicePageView({ page, related, labels }: ServicePageViewProps)
         items={page.deliverables}
       />
 
-      {/* voice demo slot */}
+      {page.slug === "ai-voice-agents" && <VoiceDemo placement="services" />}
 
       {(page.process.length > 0 || page.tools.length > 0) && (
         <section className="rd-section rd-dark" aria-labelledby="how-it-works">

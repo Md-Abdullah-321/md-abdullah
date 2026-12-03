@@ -5,6 +5,7 @@ import type { ShellLabels } from "@/lib/supabase/site-content";
 import { renderInline } from "@/lib/content/inline";
 import { PageCrumb } from "./page-crumb";
 import { CtaBand } from "./cta-band";
+import { VoiceDemo } from "./voice-demo";
 
 interface ServicesIndexViewProps {
   index: ServicesIndex;
@@ -68,7 +69,7 @@ export function ServicesIndexView({
         </section>
       )}
 
-      {/* voice demo slot */}
+      <VoiceDemo placement="services" />
 
       <CtaBand
         heading={index.cta_heading}
