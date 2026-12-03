@@ -17,6 +17,7 @@ import {
   DEFAULT_HOME_CONTACT_ERRORS,
   DEFAULT_NOT_FOUND,
   DEFAULT_SHELL_LABELS,
+  DEFAULT_THANK_YOU,
 } from "@/lib/content/defaults";
 
 /* ─── Types ───────────────────────────────────────────── */
@@ -266,6 +267,7 @@ export interface HomeContactErrors {
   consentRequired: string;
   summary: string;
   generic: string;
+  rateLimited: string;
 }
 
 export function resolveHomeContactErrors(
@@ -286,6 +288,8 @@ export function resolveHomeContactErrors(
       DEFAULT_HOME_CONTACT_ERRORS.consentRequired,
     summary: contact?.error_summary || DEFAULT_HOME_CONTACT_ERRORS.summary,
     generic: contact?.error_generic || DEFAULT_HOME_CONTACT_ERRORS.generic,
+    rateLimited:
+      contact?.error_rate_limited || DEFAULT_HOME_CONTACT_ERRORS.rateLimited,
   };
 }
 
@@ -612,6 +616,7 @@ export interface HomeContact {
   error_consent_required: string;
   error_summary: string;
   error_generic: string;
+  error_rate_limited: string | null;
   updated_at: string;
 }
 
@@ -1391,6 +1396,147 @@ export async function updateNotFoundPage(
   const { error } = await supabase
     .from("not_found_page")
     .update(values)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/* ─── Thank-you page (/thank-you) and contact emails ──── */
+
+export interface ThankYouStep {
+  title: string;
+  description: string;
+}
+
+export interface ThankYouPage {
+  id: string;
+  seo_title: string | null;
+  eyebrow: string | null;
+  heading: string | null;
+  body: string | null;
+  confirmation_note: string | null;
+  steps_heading: string | null;
+  /** `{ value: title, label: description }` pairs, as the admin editor stores them. */
+  steps: unknown;
+  work_heading: string | null;
+  work_all_label: string | null;
+  work_all_href: string | null;
+  primary_label: string | null;
+  primary_href: string | null;
+  notify_email: string | null;
+  confirm_enabled: boolean | null;
+  confirm_subject: string | null;
+  confirm_body: string | null;
+  updated_at: string;
+}
+
+export interface ResolvedThankYouPage {
+  seoTitle: string;
+  eyebrow: string;
+  heading: string;
+  body: string;
+  confirmationNote: string;
+  stepsHeading: string;
+  steps: ThankYouStep[];
+  workHeading: string;
+  workAllLabel: string;
+  workAllHref: string;
+  primaryLabel: string;
+  primaryHref: string;
+  notifyEmail: string;
+  confirmEnabled: boolean;
+  confirmSubject: string;
+  confirmBody: string;
+}
+
+function toThankYouSteps(value: unknown): ThankYouStep[] {
+  if (!Array.isArray(value)) return [];
+  const steps: ThankYouStep[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const title = typeof record.value === "string" ? record.value.trim() : "";
+    const description =
+      typeof record.label === "string" ? record.label.trim() : "";
+    if (title) steps.push({ title, description });
+  }
+  return steps;
+}
+
+/** /thank-you copy and email settings resolved from `thank_you_page`. */
+export function resolveThankYouPage(
+  row: ThankYouPage | null | undefined,
+): ResolvedThankYouPage {
+  const steps = toThankYouSteps(row?.steps);
+  return {
+    seoTitle: row?.seo_title?.trim() || DEFAULT_THANK_YOU.seoTitle,
+    eyebrow: row?.eyebrow?.trim() || DEFAULT_THANK_YOU.eyebrow,
+    heading: row?.heading?.trim() || DEFAULT_THANK_YOU.heading,
+    body: row?.body?.trim() || DEFAULT_THANK_YOU.body,
+    // An emptied note means "show nothing", so it only falls back when the row is missing.
+    confirmationNote: row
+      ? (row.confirmation_note?.trim() ?? "")
+      : DEFAULT_THANK_YOU.confirmationNote,
+    stepsHeading: row
+      ? (row.steps_heading?.trim() ?? "")
+      : DEFAULT_THANK_YOU.stepsHeading,
+    steps: row ? steps : DEFAULT_THANK_YOU.steps,
+    workHeading: row
+      ? (row.work_heading?.trim() ?? "")
+      : DEFAULT_THANK_YOU.workHeading,
+    workAllLabel:
+      row?.work_all_label?.trim() || DEFAULT_THANK_YOU.workAllLabel,
+    workAllHref: row?.work_all_href?.trim() || DEFAULT_THANK_YOU.workAllHref,
+    primaryLabel: row?.primary_label?.trim() || DEFAULT_THANK_YOU.primaryLabel,
+    primaryHref: row?.primary_href?.trim() || DEFAULT_THANK_YOU.primaryHref,
+    notifyEmail:
+      row?.notify_email?.trim() ||
+      process.env.CONTACT_EMAIL?.trim() ||
+      DEFAULT_THANK_YOU.notifyEmail,
+    confirmEnabled: row?.confirm_enabled ?? DEFAULT_THANK_YOU.confirmEnabled,
+    confirmSubject:
+      row?.confirm_subject?.trim() || DEFAULT_THANK_YOU.confirmSubject,
+    confirmBody: row?.confirm_body?.trim() || DEFAULT_THANK_YOU.confirmBody,
+  };
+}
+
+export const getThankYouPage = cache(
+  async (): Promise<ThankYouPage | null> => {
+    try {
+      const { data, error } = await createPublicClient()
+        .from("thank_you_page")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as unknown as ThankYouPage;
+    } catch {
+      return null;
+    }
+  },
+);
+
+/** The thank-you row for the admin editor. Throws on error. */
+export async function getThankYouPageAdmin(): Promise<ThankYouPage | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("thank_you_page")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as ThankYouPage | null) ?? null;
+}
+
+export async function updateThankYouPage(
+  id: string,
+  values: Record<string, unknown>,
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("thank_you_page")
+    .update({ ...values, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (error) throw error;
 }

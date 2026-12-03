@@ -44,6 +44,44 @@ export const DEFAULT_NOT_FOUND = {
   secondaryHref: "/work",
 };
 
+/** /thank-you copy and contact emails; fallbacks for `thank_you_page`. */
+export const DEFAULT_THANK_YOU = {
+  seoTitle: "Thank you | Md Abdullah",
+  eyebrow: "Message sent",
+  heading: "Thank you. *I've got your message.*",
+  body: "It's in my inbox now. I read every message myself, so you'll hear back from me, not a bot.",
+  confirmationNote: "A confirmation is also on its way to your email.",
+  stepsHeading: "What happens next",
+  steps: [
+    {
+      title: "I read it",
+      description:
+        "I go through what you wrote and look at your setup before I reply.",
+    },
+    {
+      title: "I reply within one working day",
+      description:
+        "I'm based in Dhaka (UTC+6) and answer Monday to Friday. Messages sent over a weekend get a reply on Monday.",
+    },
+    {
+      title: "We talk it through",
+      description:
+        "If it's a fit, we book a free 30-minute call. No pitch, just a clear plan.",
+    },
+  ],
+  workHeading: "While you wait, see how I've helped others",
+  workAllLabel: "See all my work",
+  workAllHref: "/work",
+  primaryLabel: "Back home",
+  primaryHref: "/",
+  /** Used when neither the admin field nor CONTACT_EMAIL is set. */
+  notifyEmail: "abdullah.dev.it@gmail.com",
+  confirmEnabled: true,
+  confirmSubject: "Thanks {name}, I got your message",
+  confirmBody:
+    "Hi {name},\n\nThanks for getting in touch. Your message reached me and I'll reply personally within one working day. I'm based in Dhaka (UTC+6) and reply Monday to Friday.\n\nIf it's urgent, just reply to this email.\n\nMd Abdullah",
+};
+
 /** Label before the formatted date on the legal pages; fallback for `site_shell.label_last_updated`. */
 export const DEFAULT_LAST_UPDATED_LABEL = "Last updated:";
 
@@ -213,4 +251,6 @@ export const DEFAULT_HOME_CONTACT_ERRORS = {
   consentRequired: "Please tick the box to continue.",
   summary: "Please fix the errors above.",
   generic: "Something went wrong. Please try again or reach out directly.",
+  rateLimited:
+    "You have sent a few messages in a short time. Please wait a little and try again, or email me directly.",
 };

@@ -346,6 +346,14 @@ export const CONTACT_FIELDS: FieldDef[] = [
     fallback: DEFAULT_HOME_CONTACT_ERRORS.generic,
     hint: "Shown when the submission fails for another reason.",
   },
+  {
+    name: "error_rate_limited",
+    label: "Error: too many messages",
+    type: "text",
+    maxLength: 300,
+    fallback: DEFAULT_HOME_CONTACT_ERRORS.rateLimited,
+    hint: "Shown when the same visitor sends more than 5 messages in an hour.",
+  },
 ];
 
 /* ─── Work page single-row editor (/admin/work-page) ─── */

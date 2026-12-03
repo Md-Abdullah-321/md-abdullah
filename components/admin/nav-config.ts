@@ -8,6 +8,7 @@ import {
   UserRound,
   FileText,
   FileQuestion,
+  PartyPopper,
   LayoutTemplate,
   Cookie,
   Settings,
@@ -94,6 +95,13 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/legal-pages",
     icon: FileText,
     description: "Privacy Policy and Terms of Service.",
+  },
+  {
+    group: "Pages",
+    label: "Thank-you page",
+    href: "/admin/thank-you",
+    icon: PartyPopper,
+    description: "The page after the contact form, and the contact emails.",
   },
   {
     group: "Pages",

@@ -26,6 +26,8 @@ export function renderContactSubmissionEmail(data: ContactEmailData): {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+    timeZoneName: "short",
   });
 
   // Plain text version

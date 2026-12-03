@@ -1,6 +1,7 @@
 "use server";
 
-import { submitContactForm } from "./contact/action";
+import { redirect } from "next/navigation";
+import { processContactSubmission } from "@/lib/contact/submit";
 import {
   validateContactForm,
   hasErrors,
@@ -34,15 +35,9 @@ export interface HomeContactFormState {
   values?: HomeContactValues;
 }
 
-const EMPTY_STATE = {
-  success: false,
-  errors: {},
-  message: "",
-};
-
 /**
- * The home contact form adds the consent requirement to the /contact page's
- * server action. Every message comes from `home_contact.error_*`, and the
+ * The home contact form adds the consent requirement to the shared submission
+ * logic (`lib/contact/submit`). Every message comes from `home_contact.error_*`, and the
  * submitted values ride along in the state so the form can restore them after
  * React resets the uncontrolled fields. Nothing is inserted or sent while a
  * field is invalid or consent is missing.
@@ -60,10 +55,9 @@ export async function submitHomeContactForm(
     website: formData.get("website") as string ?? "",
   };
 
-  // Honeypot filled — let the shared action handle it (silent success).
+  // Honeypot filled — look like a success, store and send nothing.
   if (raw.website) {
-    const result = await submitContactForm(EMPTY_STATE, formData);
-    return { success: result.success, errors: {}, message: result.message };
+    redirect("/thank-you");
   }
 
   const values: HomeContactValues = {
@@ -111,17 +105,22 @@ export async function submitHomeContactForm(
     };
   }
 
-  const result = await submitContactForm(EMPTY_STATE, formData);
+  const result = await processContactSubmission(formData, {
+    consent: values.consent,
+  });
 
+  // Success: leave the form behind. `s` marks a real submission so the page
+  // counts the conversion once; `c` says the confirmation email went out.
   if (result.success) {
-    return { success: true, errors: {}, message: result.message };
+    redirect(result.confirmed ? "/thank-you?s=1&c=1" : "/thank-you?s=1");
   }
 
   const errors = resolveHomeContactErrors(await getHomeContact());
   return {
     success: false,
     errors: {},
-    message: errors.generic,
+    message:
+      result.reason === "rate_limited" ? errors.rateLimited : errors.generic,
     values,
   };
 }

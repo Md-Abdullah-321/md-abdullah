@@ -1,15 +1,14 @@
 /**
  * Email notification triggers.
  *
- * Each function represents a specific notification type.
- * Notifications are non-blocking — failures are logged but never
- * propagate to the caller as errors.
+ * Each function is one notification type. They never throw: the outcome comes
+ * back as a SendResult so the contact action can store it on the lead.
  */
 
-import { sendEmail } from "./client";
+import { SITE_URL } from "@/lib/constants";
+import { sendEmail, type SendResult } from "./client";
 import { renderContactSubmissionEmail } from "./templates/contact-submission";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+import { renderContactConfirmationEmail } from "./templates/contact-confirmation";
 
 interface ContactNotificationData {
   id?: string;
@@ -21,31 +20,50 @@ interface ContactNotificationData {
   submittedAt: Date;
 }
 
-/**
- * Send notification when a new contact form submission is received.
- * Non-blocking — returns false if email not configured or delivery fails.
- */
+/** Email Md when a new contact form submission is received. */
 export async function notifyContactSubmission(
-  data: ContactNotificationData
-): Promise<boolean> {
-  const recipientEmail = process.env.CONTACT_EMAIL;
-  if (!recipientEmail) {
-    console.warn("[Email] CONTACT_EMAIL not configured. Notification skipped.");
-    return false;
-  }
-
+  data: ContactNotificationData,
+  recipientEmail: string,
+): Promise<SendResult> {
   const adminUrl = data.id ? `${SITE_URL}/admin/messages/${data.id}` : undefined;
 
-  const { html, text } = renderContactSubmissionEmail({
-    ...data,
-    adminUrl,
-  });
+  const { html, text } = renderContactSubmissionEmail({ ...data, adminUrl });
 
   return sendEmail({
     to: recipientEmail,
-    subject: `New Inquiry from ${data.name}${data.company ? ` (${data.company})` : ""}`,
+    subject: `New inquiry from ${data.name}${data.company ? ` (${data.company})` : ""}`,
     html,
     text,
     replyTo: data.email,
+    // The shared test sender only delivers to the Resend account owner, which is Md.
+    allowTestSenderFallback: true,
+  });
+}
+
+function fillName(template: string, name: string): string {
+  const first = name.trim().split(/\s+/)[0] || name;
+  return template.replace(/\{name\}/g, first);
+}
+
+/** Send the visitor a branded confirmation. Reply-To is Md so a reply reaches him. */
+export async function sendContactConfirmation(
+  data: { name: string; email: string; message: string },
+  copy: { subject: string; body: string },
+  replyTo: string,
+): Promise<SendResult> {
+  const body = fillName(copy.body, data.name);
+  const { html, text } = renderContactConfirmationEmail({
+    name: data.name,
+    body,
+    siteUrl: SITE_URL,
+    message: data.message,
+  });
+
+  return sendEmail({
+    to: data.email,
+    subject: fillName(copy.subject, data.name),
+    html,
+    text,
+    replyTo,
   });
 }

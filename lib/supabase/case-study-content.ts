@@ -491,3 +491,47 @@ export const getCaseStudySlugs = cache(
     }
   },
 );
+
+/** Published case studies in /work order, for "see more" link lists. */
+export const getCaseStudyLinks = cache(
+  async (): Promise<CaseStudyNeighbor[]> => {
+    try {
+      const supabase = createPublicClient();
+
+      const { data: studyData, error: studyError } = await supabase
+        .from("case_studies")
+        .select("project_id")
+        .eq("published", true);
+
+      if (studyError || !studyData || studyData.length === 0) return [];
+
+      const ids = Array.from(
+        new Set(
+          (studyData as { project_id: string }[]).map(
+            (row) => row.project_id,
+          ),
+        ),
+      );
+
+      const { data: projectData, error: projectError } = await supabase
+        .from("projects")
+        .select("id, slug, title, card_title, work_title, work_slot, work_sort")
+        .in("id", ids)
+        .eq("published", true);
+
+      if (projectError || !projectData) return [];
+
+      return (projectData as ProjectRow[])
+        .filter((row) => Boolean(row.slug))
+        .sort((a, b) => {
+          const aRank = a.work_slot === "featured" ? 0 : 1;
+          const bRank = b.work_slot === "featured" ? 0 : 1;
+          if (aRank !== bRank) return aRank - bRank;
+          return (a.work_sort ?? 0) - (b.work_sort ?? 0);
+        })
+        .map((row) => ({ slug: row.slug, title: projectTitle(row) }));
+    } catch {
+      return [];
+    }
+  },
+);
