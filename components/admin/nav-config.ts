@@ -22,6 +22,7 @@ import {
   CalendarClock,
   BadgeCheck,
   AudioLines,
+  Layers,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -77,6 +78,20 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/voice-demo",
     icon: AudioLines,
     description: "ElevenLabs agent demo or audio sample (off until you turn it on).",
+  },
+  {
+    group: "Pages",
+    label: "Service pages",
+    href: "/admin/service-pages",
+    icon: Layers,
+    description: "The /services/... pages: copy, starting price, deliverables, process and FAQ.",
+  },
+  {
+    group: "Pages",
+    label: "Services index",
+    href: "/admin/services-index",
+    icon: LayoutTemplate,
+    description: "The /services overview: hero copy, call to action and SEO.",
   },
   {
     group: "Pages",
