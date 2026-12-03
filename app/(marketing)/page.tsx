@@ -1,7 +1,9 @@
 import { HomeHero } from "@/components/redesign/home-hero";
+import { ProofBar } from "@/components/redesign/proof-bar";
 import { TrustStrip } from "@/components/redesign/trust-strip";
 import { HomeProblems } from "@/components/redesign/home-problems";
 import { HomeDemos } from "@/components/redesign/home-demos";
+import { VoiceDemo } from "@/components/redesign/voice-demo";
 import { HomeServices } from "@/components/redesign/home-services";
 import { HomeCaseStudies } from "@/components/redesign/home-case-studies";
 import { HomeReviews } from "@/components/redesign/home-reviews";
@@ -29,6 +31,7 @@ export const metadata: Metadata = {
 /** Home sections keyed by `home_layout.key`, rendered only when visible. */
 const SECTIONS: Record<string, () => ReactNode> = {
   hero: () => <HomeHero />,
+  proof_bar: () => <ProofBar />,
   trust: () => <TrustStrip />,
   problems: () => <HomeProblems />,
   demos: () => <HomeDemos />,
@@ -39,6 +42,7 @@ const SECTIONS: Record<string, () => ReactNode> = {
   faq: () => <HomeFaq />,
   about: () => <HomeAbout />,
   contact: () => <HomeContact />,
+  voice_demo: () => <VoiceDemo placement="home" />,
 };
 
 export default async function HomePage() {
