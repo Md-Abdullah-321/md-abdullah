@@ -137,6 +137,8 @@ export interface CaseStudy {
   videoTitle: string | null;
   videoNote: string | null;
   videoEmbedTitle: string | null;
+  resultsHeading: string | null;
+  results: CaseStudyKpi[];
   kpis: CaseStudyKpi[];
   snapshotClient: string | null;
   snapshotCategory: string | null;
@@ -189,6 +191,8 @@ interface CaseStudyRow {
   video_title: string | null;
   video_note: string | null;
   video_embed_title: string | null;
+  results_heading: string | null;
+  results: unknown;
   kpis: unknown;
   snapshot_client: string | null;
   snapshot_category: string | null;
@@ -364,6 +368,10 @@ export const getCaseStudyBySlug = cache(
         videoTitle: textOrNull(study.video_title),
         videoNote: textOrNull(study.video_note),
         videoEmbedTitle: textOrNull(study.video_embed_title),
+        resultsHeading: textOrNull(study.results_heading),
+        results: toKpis(study.results)
+          .filter((item) => item.value.trim() && item.label.trim())
+          .slice(0, 3),
         kpis: toKpis(study.kpis),
         snapshotClient: textOrNull(study.snapshot_client),
         snapshotCategory: textOrNull(study.snapshot_category),

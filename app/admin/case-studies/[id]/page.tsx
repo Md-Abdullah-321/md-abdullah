@@ -11,6 +11,7 @@ import {
 } from "../config";
 import { StudyCardForm } from "./study-card-form";
 import { StudyKpisForm } from "./study-kpis-form";
+import { StudyResultsForm } from "./study-results-form";
 import { SectionsManager } from "./sections-manager";
 
 export const dynamic = "force-dynamic";
@@ -99,6 +100,12 @@ export default async function AdminCaseStudyPage(
       />
 
       <StudyKpisForm studyId={study.id} kpis={study.kpis} />
+
+      <StudyResultsForm
+        studyId={study.id}
+        heading={study.resultsHeading}
+        results={study.results}
+      />
 
       <StudyCardForm
         studyId={study.id}

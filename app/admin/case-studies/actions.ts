@@ -59,6 +59,9 @@ const BLOCK_KINDS = new Set<string>(CASE_STUDY_BLOCK_KINDS);
 const MAX_SECTIONS = 20;
 const MAX_BLOCKS_PER_SECTION = 40;
 const MAX_KPIS = 3;
+const MAX_RESULTS = 3;
+const RESULT_VALUE_MAX = 24;
+const RESULT_LABEL_MAX = 120;
 
 function isBlockKind(value: string): value is CaseStudyBlockKind {
   return BLOCK_KINDS.has(value);
@@ -228,6 +231,60 @@ export async function saveStudyKpis(
   } catch (e) {
     console.error("[Admin] Save case study KPIs error:", e);
     return { success: false, error: "Failed to save the KPIs." };
+  }
+
+  const slug = await getCaseStudySlug(studyId);
+  revalidateStudy(slug, studyId);
+  return { success: true };
+}
+
+/* ─── Study: results strip (heading + up to 3 value/label) ─── */
+
+export async function saveStudyResults(
+  studyId: string,
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const authError = await guard();
+  if (authError) return { success: false, error: authError };
+
+  const heading = String(formData.get("results_heading") ?? "").trim();
+  if (heading.length > 120) {
+    return {
+      success: false,
+      error: "The results heading must be under 120 characters.",
+    };
+  }
+
+  const values = formData.getAll("result_value").map((v) => String(v).trim());
+  const labels = formData.getAll("result_label").map((v) => String(v).trim());
+
+  const rows = values
+    .slice(0, MAX_RESULTS)
+    .map((value, index) => ({ value, label: labels[index] ?? "" }))
+    .filter((row) => row.value && row.label);
+
+  if (rows.some((row) => row.value.length > RESULT_VALUE_MAX)) {
+    return {
+      success: false,
+      error: `Each result value must be ${RESULT_VALUE_MAX} characters or fewer.`,
+    };
+  }
+  if (rows.some((row) => row.label.length > RESULT_LABEL_MAX)) {
+    return {
+      success: false,
+      error: `Each result label must be ${RESULT_LABEL_MAX} characters or fewer.`,
+    };
+  }
+
+  try {
+    await updateCaseStudy(studyId, {
+      results_heading: heading || null,
+      results: rows,
+    });
+  } catch (e) {
+    console.error("[Admin] Save case study results error:", e);
+    return { success: false, error: "Failed to save the results." };
   }
 
   const slug = await getCaseStudySlug(studyId);

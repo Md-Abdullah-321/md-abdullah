@@ -82,6 +82,8 @@ function Hero({
         <h1 className="rd-cs-h1">{renderInline(study.headline)}</h1>
         {study.intro && <p className="rd-cs-sub">{renderInline(study.intro)}</p>}
 
+        <Results study={study} />
+
         {hasVideo && (
           <div className="rd-cs-dvid">
             <HeroVideo
@@ -98,6 +100,26 @@ function Hero({
         )}
       </div>
     </section>
+  );
+}
+
+function Results({ study }: { study: CaseStudy }) {
+  if (study.results.length === 0) return null;
+
+  return (
+    <div className="rd-cs-results">
+      {study.resultsHeading && (
+        <p className="rd-cs-results-h">{study.resultsHeading}</p>
+      )}
+      <div className="rd-cs-results-grid">
+        {study.results.map((result, index) => (
+          <div className="rd-cs-result" key={`${index}-${result.value}`}>
+            <b>{renderInline(result.value)}</b>
+            <span>{renderInline(result.label)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
