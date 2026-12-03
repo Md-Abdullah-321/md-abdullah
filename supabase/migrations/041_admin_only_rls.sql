@@ -1,4 +1,4 @@
--- 041 PROPOSED, NOT APPLIED. Replaces every "any signed-in user" policy with an admin-allowlist check.
+-- 041: Replaces every "any signed-in user" policy with an admin-allowlist check (public.is_admin()). APPLIED.
 -- Why: Supabase Auth public signups are ON (disable_signup=false, email provider on), so anyone with a confirmed
 -- email can become `authenticated` and today could read contact_submissions (lead PII) and edit all site content.
 -- Needs migration 040 (public.is_admin(), public.admin_users). Run only once admin_users contains the real admin(s).
