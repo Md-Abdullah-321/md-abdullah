@@ -2,9 +2,10 @@ function formatNumber(value: number) {
   return value.toLocaleString("en-US");
 }
 
-function percentOf(part: number, whole: number) {
-  if (!whole) return 0;
-  return Math.round((part / whole) * 100);
+/** Share of all visitors, capped at 100% (the form can include non-clickers). */
+function percentOfVisitors(part: number, visitors: number) {
+  if (!visitors) return 0;
+  return Math.min(100, Math.round((part / visitors) * 100));
 }
 
 export function Funnel({
@@ -17,9 +18,9 @@ export function Funnel({
   form: number;
 }) {
   const steps = [
-    { label: "Visitors", value: visitors, previous: visitors },
-    { label: 'Clicked "Book a free call"', value: cta, previous: visitors },
-    { label: "Sent the form", value: form, previous: cta },
+    { label: "Visitors", value: visitors },
+    { label: 'Clicked "Book a free call"', value: cta },
+    { label: "Sent the form", value: form },
   ];
   const max = Math.max(1, visitors);
 
@@ -27,7 +28,7 @@ export function Funnel({
     <section className="ad-card ad-funnel">
       <h3 className="ad-card-title">Conversion funnel</h3>
       <div className="ad-funnel-steps">
-        {steps.map((step, index) => {
+        {steps.map((step) => {
           const width =
             step.value > 0
               ? Math.max(3, (Math.min(step.value, max) / max) * 100)
@@ -40,18 +41,13 @@ export function Funnel({
                   {formatNumber(step.value)}
                   <span className="ad-muted">
                     {" "}
-                    · {percentOf(step.value, visitors)}% of visitors
+                    · {percentOfVisitors(step.value, visitors)}% of visitors
                   </span>
                 </span>
               </div>
               <div className="ad-funnel-bar" aria-hidden="true">
                 <span style={{ width: `${width}%` }} />
               </div>
-              {index > 0 && (
-                <p className="ad-funnel-note">
-                  {percentOf(step.value, step.previous)}% of the previous step
-                </p>
-              )}
             </div>
           );
         })}

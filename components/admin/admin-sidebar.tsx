@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
@@ -117,6 +117,9 @@ export function AdminSidebar() {
 function MobileAdminNav({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const current = activeNavItem(pathname);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   // Lock body scroll while the drawer is open.
   useEffect(() => {
@@ -128,12 +131,47 @@ function MobileAdminNav({ pathname }: { pathname: string }) {
     };
   }, [open]);
 
-  // Esc closes the drawer.
+  // Move focus into the drawer on open; restore to the menu button on close.
   useEffect(() => {
     if (!open) return;
+    const menuButton = menuButtonRef.current;
+    closeButtonRef.current?.focus();
+    return () => {
+      menuButton?.focus();
+    };
+  }, [open]);
+
+  // Modal keyboard behaviour: Escape closes, Tab/Shift+Tab stay in the drawer.
+  useEffect(() => {
+    if (!open) return;
+
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusables = drawerRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusables || focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !drawerRef.current?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
+
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
@@ -151,6 +189,7 @@ function MobileAdminNav({ pathname }: { pathname: string }) {
           )}
         </div>
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
@@ -164,25 +203,24 @@ function MobileAdminNav({ pathname }: { pathname: string }) {
 
       {/* Mobile slide-over drawer */}
       {open && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Admin navigation"
-        >
-          <button
-            type="button"
-            aria-label="Close menu"
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="absolute inset-0 h-full w-full cursor-default bg-black/50"
+            className="absolute inset-0 bg-black/50"
           />
-          <aside
+          <div
+            ref={drawerRef}
             id="admin-mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation"
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-surface-muted shadow-xl"
           >
             <div className="flex h-14 items-center justify-between border-b border-border px-4">
               <span className="text-sm font-bold">Portfolio Admin</span>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
@@ -196,7 +234,7 @@ function MobileAdminNav({ pathname }: { pathname: string }) {
               onNavigate={() => setOpen(false)}
             />
             <SidebarFooter onNavigate={() => setOpen(false)} />
-          </aside>
+          </div>
         </div>
       )}
     </>

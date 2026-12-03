@@ -1,6 +1,5 @@
--- 039 PROPOSED: editability gaps that need a NEW column. Additive only.
--- NOT APPLIED. For the parent to review and run. Every seed uses the exact value
--- that is currently hard-coded, so the public site does not change.
+-- 039: editable "Last updated:" label (site_shell) and theme colour (site_settings). APPLIED.
+-- Additive only; seeded with the values the site used before.
 --
 -- Items covered (see .cc-ref/AUDIT-EDITABILITY.md):
 --   * "Last updated:" label on /privacy and /terms

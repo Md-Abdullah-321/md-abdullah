@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /* ─── Types ───────────────────────────────────────────── */
@@ -84,12 +85,28 @@ function revalidateVideoPages() {
   revalidatePath("/work");
 }
 
+/** Returns an error result when the caller is not an authorised admin. */
+async function authorize(): Promise<ActionResult | null> {
+  try {
+    await requireAuth();
+    return null;
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+}
+
 /* ─── Actions ─────────────────────────────────────────── */
 
 export async function createVideo(
   _prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -120,6 +137,9 @@ export async function updateVideo(
   _prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -149,6 +169,9 @@ export async function updateVideo(
 }
 
 export async function publishVideo(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("videos")
@@ -161,6 +184,9 @@ export async function publishVideo(id: string): Promise<ActionResult> {
 }
 
 export async function unpublishVideo(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("videos")
@@ -173,6 +199,9 @@ export async function unpublishVideo(id: string): Promise<ActionResult> {
 }
 
 export async function deleteVideo(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
 
   // project_videos.video_id stores the provider video ID, not our library ID,

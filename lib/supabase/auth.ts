@@ -15,8 +15,8 @@ export class AuthError extends Error {
 }
 
 /**
- * Verify the current user is authenticated.
- * Throws AuthError if not.
+ * Verify the current user is authenticated *and* on the admin allowlist.
+ * Throws AuthError if either check fails.
  *
  * Usage in server actions:
  * ```ts
@@ -33,6 +33,11 @@ export async function requireAuth() {
 
   if (error || !user) {
     throw new AuthError();
+  }
+
+  const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
+  if (adminError || isAdmin !== true) {
+    throw new AuthError("This account is not an admin.");
   }
 
   return user;

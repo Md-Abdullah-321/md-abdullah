@@ -30,7 +30,7 @@ const ANCHOR_KEYS = [
   "problems",
   "demos",
   "services",
-  "work",
+  "case_studies",
   "reviews",
   "process",
   "faq",
@@ -38,31 +38,49 @@ const ANCHOR_KEYS = [
   "contact",
 ];
 
+/** Sections that must stay visible: the site's primary CTAs link to them. */
+const REQUIRED_VISIBLE = new Set(["hero", "contact"]);
+
 export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
   const [isPending, startTransition] = useTransition();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   function move(key: string, direction: "up" | "down") {
+    setError(null);
     startTransition(async () => {
-      await moveHomeSection(key, direction);
+      const result = await moveHomeSection(key, direction);
+      if (!result.success) setError(result.error ?? "Could not reorder.");
     });
   }
 
   function toggle(row: HomeLayoutRow) {
+    setError(null);
     startTransition(async () => {
-      await toggleHomeSectionVisible(row.key, !row.visible);
+      const result = await toggleHomeSectionVisible(row.key, !row.visible);
+      if (!result.success) setError(result.error ?? "Could not update.");
     });
   }
 
   function reset() {
     setConfirmReset(false);
+    setError(null);
     startTransition(async () => {
-      await resetHomeSections();
+      const result = await resetHomeSections();
+      if (!result.success) setError(result.error ?? "Could not reset.");
     });
   }
 
   return (
     <div className="space-y-4">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {error}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           Rows render top to bottom in this order. Hidden sections are skipped on
@@ -109,6 +127,8 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
           const isFirst = index === 0;
           const isLast = index === rows.length - 1;
           const editHref = EDIT_HREF[row.key];
+          const required = REQUIRED_VISIBLE.has(row.key);
+          const hintId = `layout-hint-${row.key}`;
 
           return (
             <div
@@ -148,8 +168,9 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
               <button
                 type="button"
                 onClick={() => toggle(row)}
-                disabled={isPending}
+                disabled={isPending || required}
                 aria-pressed={row.visible}
+                aria-describedby={required ? hintId : undefined}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium disabled:opacity-60",
                   row.visible
@@ -164,6 +185,12 @@ export function HomeLayoutList({ rows }: { rows: HomeLayoutRow[] }) {
                 )}
                 {row.visible ? "Visible" : "Hidden"}
               </button>
+
+              {required && (
+                <p id={hintId} className="w-full text-xs text-muted-foreground">
+                  Always shown: the main call-to-action links point here
+                </p>
+              )}
 
               {editHref && (
                 <Link

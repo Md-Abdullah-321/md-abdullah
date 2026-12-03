@@ -41,7 +41,6 @@ interface ContentStats {
 
 interface AnalyticsSettingsRow {
   enabled: boolean;
-  honor_dnt: boolean;
 }
 
 const EMPTY_CONTENT: ContentStats = {
@@ -90,7 +89,11 @@ function titleCase(value: string) {
 function leadDate(createdAt: string) {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Dhaka",
+  });
 }
 
 function excerpt(message: string) {
@@ -101,15 +104,25 @@ function excerpt(message: string) {
 async function loadSummary(
   supabase: Awaited<ReturnType<typeof createClient>>,
   days: RangeDays,
-): Promise<{ summary: AnalyticsSummary; ok: boolean }> {
+): Promise<{ summary: AnalyticsSummary; ok: boolean; error: string | null }> {
   try {
     const { data, error } = await supabase.rpc("analytics_summary", {
       p_days: days,
     });
-    if (error || !data) return { summary: emptySummary(days), ok: false };
-    return { summary: data as AnalyticsSummary, ok: true };
-  } catch {
-    return { summary: emptySummary(days), ok: false };
+    if (error || !data) {
+      return {
+        summary: emptySummary(days),
+        ok: false,
+        error: error?.message ?? "No data returned.",
+      };
+    }
+    return { summary: data as AnalyticsSummary, ok: true, error: null };
+  } catch (e) {
+    return {
+      summary: emptySummary(days),
+      ok: false,
+      error: e instanceof Error ? e.message : "Unknown error.",
+    };
   }
 }
 
@@ -165,15 +178,14 @@ async function loadSettings(
   try {
     const { data } = await supabase
       .from("analytics_settings")
-      .select("enabled, honor_dnt")
+      .select("enabled")
       .limit(1)
       .maybeSingle();
     return {
       enabled: data?.enabled !== false,
-      honor_dnt: data?.honor_dnt !== false,
     };
   } catch {
-    return { enabled: true, honor_dnt: true };
+    return { enabled: true };
   }
 }
 
@@ -200,7 +212,11 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
     : 30;
 
   const supabase = await createClient();
-  const [{ summary, ok }, { stats, leads }, settings] = await Promise.all([
+  const [
+    { summary, ok, error: summaryError },
+    { stats, leads },
+    settings,
+  ] = await Promise.all([
     loadSummary(supabase, days),
     loadContent(supabase),
     loadSettings(supabase),
@@ -329,9 +345,14 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
         </header>
 
         {!ok && (
+          <div className="ad-notice" role="alert">
+            Couldn&apos;t load analytics: {summaryError}
+          </div>
+        )}
+        {ok && totals.pageviews === 0 && totals.visitors === 0 && (
           <div className="ad-notice" role="status">
-            No analytics data yet. Visits will appear here once the site
-            receives traffic.
+            No data yet. Visits will appear here once the site receives
+            traffic.
           </div>
         )}
 
@@ -350,7 +371,9 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
         <section className="ad-card ad-trend-card">
           <div className="ad-card-head">
             <h2 className="ad-card-title">Traffic</h2>
-            <p className="ad-muted">Visitors and page views per day.</p>
+            <p className="ad-muted">
+              Visitors and page views per day. Days are Asia/Dhaka days.
+            </p>
           </div>
           <TrendChart series={summary.series} />
         </section>
@@ -493,10 +516,7 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
           ))}
         </section>
 
-        <AnalyticsSettings
-          enabled={settings.enabled}
-          honorDnt={settings.honor_dnt}
-        />
+        <AnalyticsSettings enabled={settings.enabled} />
       </div>
     </div>
   );

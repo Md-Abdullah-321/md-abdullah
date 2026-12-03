@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /* ─── Types ───────────────────────────────────────────── */
@@ -80,12 +81,28 @@ function revalidatePages() {
   revalidatePath("/admin/proof");
 }
 
+/** Returns an error result when the caller is not an authorised admin. */
+async function authorize(): Promise<ActionResult | null> {
+  try {
+    await requireAuth();
+    return null;
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+}
+
 /* ─── Actions ─────────────────────────────────────────── */
 
 export async function createProofItem(
   _prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -110,6 +127,9 @@ export async function updateProofItem(
   _prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -131,6 +151,9 @@ export async function updateProofItem(
 }
 
 export async function publishProofItem(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("proof_items")
@@ -143,6 +166,9 @@ export async function publishProofItem(id: string): Promise<ActionResult> {
 }
 
 export async function unpublishProofItem(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("proof_items")
@@ -155,6 +181,9 @@ export async function unpublishProofItem(id: string): Promise<ActionResult> {
 }
 
 export async function deleteProofItem(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("proof_items")

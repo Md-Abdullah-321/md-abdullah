@@ -34,10 +34,8 @@ function optOutServerSnapshot() {
 
 export function AnalyticsSettings({
   enabled,
-  honorDnt,
 }: {
   enabled: boolean;
-  honorDnt: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     saveAnalyticsSettings,
@@ -49,7 +47,8 @@ export function AnalyticsSettings({
       <h3 className="ad-card-title">Analytics settings</h3>
       <p className="ad-muted ad-settings-desc">
         Cookieless, with no IP stored: visits are counted with an anonymous
-        daily hash and kept for 14 months.
+        daily hash and kept for 14 months. Do Not Track and Global Privacy
+        Control are always honoured.
       </p>
 
       <form action={formAction}>
@@ -61,17 +60,6 @@ export function AnalyticsSettings({
           <span className="ad-switch-copy">
             <b>Count visits</b>
             <span>Record page views and interactions on the public site.</span>
-          </span>
-        </label>
-
-        <label className="ad-switch">
-          <input type="checkbox" name="honor_dnt" defaultChecked={honorDnt} />
-          <span className="ad-switch-track" aria-hidden="true">
-            <span className="ad-switch-thumb" />
-          </span>
-          <span className="ad-switch-copy">
-            <b>Honour Do Not Track / GPC</b>
-            <span>Skip recording when a browser sends a privacy signal.</span>
           </span>
         </label>
 

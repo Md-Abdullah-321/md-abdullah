@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /* ─── Types ───────────────────────────────────────────── */
@@ -18,9 +19,25 @@ function revalidateProjectPages() {
   revalidatePath("/admin/projects");
 }
 
+/** Returns an error result when the caller is not an authorised admin. */
+async function authorize(): Promise<ActionResult | null> {
+  try {
+    await requireAuth();
+    return null;
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+}
+
 /* ─── Actions ─────────────────────────────────────────── */
 
 export async function publishProject(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("projects")
@@ -34,6 +51,9 @@ export async function publishProject(id: string): Promise<ActionResult> {
 }
 
 export async function unpublishProject(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("projects")
@@ -47,6 +67,9 @@ export async function unpublishProject(id: string): Promise<ActionResult> {
 }
 
 export async function deleteProject(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
 
   // Delete related videos first (cascade should handle but explicit is safer)
@@ -69,6 +92,9 @@ export async function addProjectVideo(
   projectId: string,
   formData: FormData
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const provider = (formData.get("provider") as string)?.trim();
   const videoId = (formData.get("video_id") as string)?.trim();
   const title = (formData.get("title") as string)?.trim();
@@ -106,6 +132,9 @@ export async function deleteProjectVideo(
   videoId: string,
   projectId: string
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("project_videos")

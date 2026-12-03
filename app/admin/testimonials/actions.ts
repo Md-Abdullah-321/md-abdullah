@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /* ─── Types ───────────────────────────────────────────── */
@@ -102,12 +103,28 @@ function revalidatePages() {
   revalidatePath("/admin/testimonials");
 }
 
+/** Returns an error result when the caller is not an authorised admin. */
+async function authorize(): Promise<ActionResult | null> {
+  try {
+    await requireAuth();
+    return null;
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+}
+
 /* ─── Actions ─────────────────────────────────────────── */
 
 export async function createTestimonial(
   _prevState: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -132,6 +149,9 @@ export async function updateTestimonial(
   _prevState: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const data = parseFormData(formData);
 
   const error = validate(data);
@@ -153,6 +173,9 @@ export async function updateTestimonial(
 }
 
 export async function publishTestimonial(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("testimonials")
@@ -165,6 +188,9 @@ export async function publishTestimonial(id: string): Promise<ActionResult> {
 }
 
 export async function unpublishTestimonial(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("testimonials")
@@ -177,6 +203,9 @@ export async function unpublishTestimonial(id: string): Promise<ActionResult> {
 }
 
 export async function deleteTestimonial(id: string): Promise<ActionResult> {
+  const denied = await authorize();
+  if (denied) return denied;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("testimonials")

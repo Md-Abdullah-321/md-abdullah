@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { SiteSettings } from "@/lib/supabase/settings";
 import { DEFAULT_THEME_COLOR } from "@/lib/content/defaults";
@@ -11,40 +11,6 @@ const initialResult = { success: false, error: undefined as string | undefined }
 
 const inputClass =
   "mt-1.5 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-function ThemeColorField({ defaultValue }: { defaultValue: string }) {
-  const [value, setValue] = useState(defaultValue);
-  const valid = isHexColor(value);
-
-  return (
-    <div>
-      <label htmlFor="theme_color" className="block text-sm font-medium">
-        Browser/app theme colour
-      </label>
-      <div className="mt-1.5 flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="h-9 w-9 shrink-0 rounded-md border border-border"
-          style={{ backgroundColor: valid ? value.trim() : "transparent" }}
-        />
-        <input
-          type="text"
-          id="theme_color"
-          name="theme_color"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder={DEFAULT_THEME_COLOR}
-          spellCheck={false}
-          className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Used for the manifest, browser chrome and PWA splash screen. Six-digit
-        hex, e.g. {DEFAULT_THEME_COLOR}.
-      </p>
-    </div>
-  );
-}
 
 interface TestimonialOption {
   id: string;
@@ -62,10 +28,43 @@ export function SettingsForm({
   const boundAction = saveSettings.bind(null, settings.id);
   const [state, formAction, isPending] = useActionState(boundAction, initialResult);
 
+  const [themeColor, setThemeColor] = useState(
+    settings.theme_color ?? DEFAULT_THEME_COLOR,
+  );
+  const themeValid = isHexColor(themeColor);
+  const [themeErrorShown, setThemeErrorShown] = useState(false);
+
+  const themeInputRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // When the server returns an error, bring it into view and focus it so the
+  // message is not missed at the top of a long form.
+  useEffect(() => {
+    if (!state.error) return;
+    const node = errorRef.current;
+    if (!node) return;
+    node.scrollIntoView({ behavior: "smooth", block: "center" });
+    node.focus();
+  }, [state.error]);
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (themeValid) return;
+    event.preventDefault();
+    setThemeErrorShown(true);
+    const input = themeInputRef.current;
+    input?.scrollIntoView({ behavior: "smooth", block: "center" });
+    input?.focus();
+  }
+
   return (
-    <form action={formAction} className="space-y-8">
+    <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-8">
       {state.error && (
-        <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+        >
           {state.error}
         </div>
       )}
@@ -281,7 +280,53 @@ export function SettingsForm({
           />
           <p className="mt-1 text-xs text-muted-foreground">Used in browser tabs and search results.</p>
         </div>
-        <ThemeColorField defaultValue={settings.theme_color ?? DEFAULT_THEME_COLOR} />
+        <div>
+          <label htmlFor="theme_color" className="block text-sm font-medium">
+            Browser/app theme colour
+          </label>
+          <div className="mt-1.5 flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="h-9 w-9 shrink-0 rounded-md border border-border"
+              style={{ backgroundColor: themeValid ? themeColor.trim() : "transparent" }}
+            />
+            <input
+              ref={themeInputRef}
+              type="text"
+              id="theme_color"
+              name="theme_color"
+              value={themeColor}
+              onChange={(e) => {
+                setThemeColor(e.target.value);
+                if (isHexColor(e.target.value)) setThemeErrorShown(false);
+              }}
+              onBlur={() => {
+                if (!isHexColor(themeColor)) setThemeErrorShown(true);
+              }}
+              aria-invalid={themeErrorShown && !themeValid ? true : undefined}
+              aria-describedby={
+                themeErrorShown && !themeValid ? "theme_color_error" : "theme_color_hint"
+              }
+              placeholder={DEFAULT_THEME_COLOR}
+              spellCheck={false}
+              className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+          {themeErrorShown && !themeValid ? (
+            <p
+              id="theme_color_error"
+              role="alert"
+              className="mt-1 text-xs text-destructive"
+            >
+              Enter a six-digit hex colour, e.g. {DEFAULT_THEME_COLOR}.
+            </p>
+          ) : (
+            <p id="theme_color_hint" className="mt-1 text-xs text-muted-foreground">
+              Used for the manifest, browser chrome and PWA splash screen.
+              6-digit hex, e.g. {DEFAULT_THEME_COLOR}.
+            </p>
+          )}
+        </div>
         <div>
           <label htmlFor="site_description" className="block text-sm font-medium">Site Description</label>
           <textarea

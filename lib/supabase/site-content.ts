@@ -1088,11 +1088,36 @@ export async function reorderHomeLayout(orderedKeys: string[]): Promise<void> {
   if (failed?.error) throw failed.error;
 }
 
+/** Sections that must stay visible; the site's primary CTAs link to them. */
+const REQUIRED_VISIBLE_KEYS = ["hero", "contact"];
+const MIN_VISIBLE_SECTIONS = 3;
+
 export async function setHomeLayoutVisible(
   key: string,
   visible: boolean,
 ): Promise<void> {
   const supabase = await createClient();
+
+  if (!visible) {
+    if (REQUIRED_VISIBLE_KEYS.includes(key)) {
+      throw new Error(
+        "The Hero and Contact sections are always shown — the main calls to action link to them.",
+      );
+    }
+
+    const { data, error: readError } = await supabase
+      .from("home_layout")
+      .select("key, visible");
+    if (readError) throw readError;
+
+    const remaining = (data ?? []).filter(
+      (row) => row.visible && row.key !== key,
+    ).length;
+    if (remaining < MIN_VISIBLE_SECTIONS) {
+      throw new Error(`Keep at least ${MIN_VISIBLE_SECTIONS} sections visible.`);
+    }
+  }
+
   const { error } = await supabase
     .from("home_layout")
     .update({ visible })

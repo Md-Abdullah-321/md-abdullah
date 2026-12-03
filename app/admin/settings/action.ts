@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAuth } from "@/lib/supabase/auth";
 import { updateSiteSettings } from "@/lib/supabase/settings";
 import { isHexColor } from "@/lib/content/validation";
 import { parseVideoUrl } from "@/lib/videos/providers";
@@ -15,6 +16,15 @@ export async function saveSettings(
   _prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
+  try {
+    await requireAuth();
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+
   const name = (formData.get("name") as string)?.trim() ?? "";
   const title = (formData.get("title") as string)?.trim() ?? "";
   const bio = (formData.get("bio") as string)?.trim() ?? "";
@@ -108,5 +118,8 @@ export async function saveSettings(
   revalidatePath("/about");
   revalidatePath("/contact");
   revalidatePath("/admin/settings");
+  // Theme colour and viewport meta live in the root layout + manifest.
+  revalidatePath("/", "layout");
+  revalidatePath("/manifest.webmanifest");
   return { success: true };
 }

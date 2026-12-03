@@ -17,7 +17,6 @@ export async function saveAnalyticsSettings(
     await requireAuth();
 
     const enabled = formData.get("enabled") === "on";
-    const honor_dnt = formData.get("honor_dnt") === "on";
 
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -35,7 +34,6 @@ export async function saveAnalyticsSettings(
       .from("analytics_settings")
       .update({
         enabled,
-        honor_dnt,
         updated_at: new Date().toISOString(),
       })
       .eq("id", data.id);

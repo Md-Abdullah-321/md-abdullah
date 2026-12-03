@@ -164,7 +164,7 @@ export function TrendChart({ series }: { series: AnalyticsDay[] }) {
       </svg>
 
       <table className="sr-only">
-        <caption>Visitors and page views per day</caption>
+        <caption>Visitors and page views per day (Asia/Dhaka days)</caption>
         <thead>
           <tr>
             <th scope="col">Day</th>

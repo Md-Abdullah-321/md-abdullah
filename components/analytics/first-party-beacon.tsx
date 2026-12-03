@@ -42,9 +42,19 @@ function isContactLink(href: string, url: URL): boolean {
   );
 }
 
+/** True when this document was opened from outside the site (not a plain link). */
+function isExternalEntry(): boolean {
+  const referrer = document.referrer;
+  if (!referrer) return true;
+  try {
+    return new URL(referrer).origin !== window.location.origin;
+  } catch {
+    return true;
+  }
+}
+
 export function FirstPartyBeacon() {
   const pathname = usePathname();
-  const sentEntry = useRef(false);
   const lastPath = useRef<string | null>(null);
 
   // A pageview on mount and on every client-side navigation.
@@ -54,14 +64,14 @@ export function FirstPartyBeacon() {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
 
-    const entry = !sentEntry.current;
+    // Internal full-page navigations (header/footer links) are not entries.
+    const entry = isExternalEntry();
     let referrer: string | undefined;
     let utm_source: string | undefined;
     let utm_medium: string | undefined;
     let utm_campaign: string | undefined;
 
     if (entry) {
-      sentEntry.current = true;
       referrer = document.referrer || undefined;
 
       try {
@@ -75,7 +85,7 @@ export function FirstPartyBeacon() {
     }
 
     sendFirstPartyPageview({
-      path: pathname,
+      path: pathname.split(/[?#]/)[0] || "/",
       entry,
       referrer,
       utm_source,

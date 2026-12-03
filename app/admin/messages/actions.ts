@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 interface ActionResult {
@@ -14,6 +15,15 @@ export async function updateMessageStatus(
   id: string,
   status: string
 ): Promise<ActionResult> {
+  try {
+    await requireAuth();
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+
   if (!VALID_STATUSES.includes(status as (typeof VALID_STATUSES)[number])) {
     return { success: false, error: "Invalid status." };
   }
@@ -35,6 +45,15 @@ export async function updateMessageStatus(
 }
 
 export async function deleteMessage(id: string): Promise<ActionResult> {
+  try {
+    await requireAuth();
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : "Authentication required.",
+    };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("contact_submissions")

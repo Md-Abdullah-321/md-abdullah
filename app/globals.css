@@ -198,3 +198,13 @@ body {
   );
   background-size: 12px 12px;
 }
+
+/* Admin uses light surfaces with small text (11–14px). Darken the greens and
+   the destructive red so text clears WCAG AA (4.5:1). Scoped to the admin
+   shell only — the public site and the dark dashboard keep their tokens. */
+.admin-shell {
+  --primary: #1a6b32;
+  --success: #1a6b32;
+  --destructive: #b82b2b;
+  --accent-foreground: #1a6b32;
+}
