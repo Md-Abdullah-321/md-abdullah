@@ -1,8 +1,24 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { uploadSiteImage } from "@/app/admin/upload-image/actions";
+import { createClient } from "@/lib/supabase/client";
 import { inputClass } from "@/components/admin/form-fields";
+
+const BUCKET = "site-images";
+const MAX_BYTES = 5 * 1024 * 1024;
+const ALLOWED_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+  "image/gif": "gif",
+};
+
+function sanitiseName(name: string): string {
+  const base = name.replace(/\.[^.]+$/, "").toLowerCase();
+  const slug = base.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug.slice(0, 60) || "image";
+}
 
 /**
  * URL field with an inline uploader for the public `site-images` bucket.
@@ -42,16 +58,56 @@ export function ImageUploadField({
     if (!file) return;
 
     setError(null);
-    const formData = new FormData();
-    formData.append("file", file);
+
+    const mime = (file.type || "").toLowerCase();
+    if (!ALLOWED_MIME[mime]) {
+      setError("Use a JPEG, PNG, WebP, AVIF or GIF image.");
+      return;
+    }
+    if (file.size === 0) {
+      setError("Choose an image to upload.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setError("Image must be 5 MB or smaller.");
+      return;
+    }
 
     startTransition(async () => {
-      const result = await uploadSiteImage(formData);
-      if (result.error) {
-        setError(result.error);
-        return;
+      // Upload straight from the browser to Supabase Storage with the admin's
+      // own session. A Server Action would cap the body at 1 MB (and Vercel
+      // at 4.5 MB). Storage RLS (is_admin) and the bucket's size and type
+      // limits still enforce who may upload what.
+      try {
+        const now = new Date();
+        const month = String(now.getUTCMonth() + 1).padStart(2, "0");
+        const random = Math.random().toString(36).slice(2, 10);
+        const path = `${now.getUTCFullYear()}/${month}/${random}-${sanitiseName(file.name)}.${ALLOWED_MIME[mime]}`;
+
+        const supabase = createClient();
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET)
+          .upload(path, file, { contentType: mime, upsert: false });
+
+        if (uploadError) {
+          console.error("[Admin] Image upload error:", uploadError.message);
+          const text = uploadError.message.toLowerCase();
+          setError(
+            text.includes("row-level security") || text.includes("unauthorized")
+              ? "Not allowed: sign in again with an admin account."
+              : text.includes("exceeded") || text.includes("too large")
+                ? "Image must be 5 MB or smaller."
+                : `Upload failed: ${uploadError.message}`,
+          );
+          return;
+        }
+
+        const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+        setUrl(data.publicUrl);
+      } catch (e) {
+        console.error("[Admin] Image upload exception:", e);
+        setError("Upload failed. Check your connection and try again.");
       }
-      if (result.url) setUrl(result.url);
     });
   }
 
