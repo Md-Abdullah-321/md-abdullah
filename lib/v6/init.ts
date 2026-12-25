@@ -90,7 +90,6 @@ export function initV6Home(): () => void {
     if (!burger || !drawer) return;
     burger.setAttribute("aria-expanded", String(open));
     burger.classList.toggle("is-open", open);
-    drawer.classList.toggle("is-open", open);
     if (open) {
       lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : burger;
       drawer.hidden = false;
@@ -408,6 +407,8 @@ export function initV6Home(): () => void {
   }
 
   const countFinals = countNodes.map((node) => node.dataset.count || node.textContent || "");
+  const aboutScrollOrigin = window.scrollY;
+  let aboutCountsArmed = aboutScrollOrigin > 0;
   function formatCount(target: number, value: number, finalText: string) {
     if (target % 1 !== 0) return value.toFixed(1);
     if (finalText === String(Math.round(target))) return String(Math.round(value));
@@ -421,13 +422,17 @@ export function initV6Home(): () => void {
         node.textContent = finalText;
         return;
       }
-      if (progress <= 0.22 || progress >= 0.46) {
+      const start = target >= 10 ? Math.max(1, Math.round(target * 0.62)) : Math.max(0.1, Number((target * 0.62).toFixed(1)));
+      if (progress >= 0.46) {
         node.textContent = finalText;
+        return;
+      }
+      if (progress <= 0.22) {
+        node.textContent = formatCount(target, start, finalText);
         return;
       }
       const t = range(progress, 0.22, 0.46);
       const eased = 1 - Math.pow(1 - t, 3);
-      const start = target >= 10 ? Math.max(1, Math.round(target * 0.62)) : Math.max(0.1, Number((target * 0.62).toFixed(1)));
       const value = start + (target - start) * eased;
       node.textContent = formatCount(target, value, finalText);
     });
@@ -470,6 +475,7 @@ export function initV6Home(): () => void {
 
   function syncScrollStages(t = 0) {
     const sy = window.scrollY;
+    if (!aboutCountsArmed && Math.abs(sy - aboutScrollOrigin) > 0.5) aboutCountsArmed = true;
     const vh = window.innerHeight || 900;
     const vw = window.innerWidth || 1440;
     const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - vh);
@@ -544,12 +550,12 @@ export function initV6Home(): () => void {
         aboutStats.forEach((stat, i) => {
           stat.style.setProperty("--stat-p", clamp01((progress - 0.18 - i * 0.06) / 0.28).toFixed(3));
         });
-        applyAboutCounts(progress);
+        if (aboutCountsArmed) applyAboutCounts(progress);
       } else {
         aboutStats.forEach((stat) => {
           stat.style.setProperty("--stat-p", exit === "above" ? "1" : "0");
         });
-        applyAboutCounts(exit === "above" ? 1 : 0);
+        if (aboutCountsArmed) applyAboutCounts(exit === "above" ? 1 : 0);
       }
     }
 
@@ -659,6 +665,7 @@ export function initV6Home(): () => void {
       const phi = (0.5 - progress) * sweep + fanSway + fanPhi;
       setVar(fanDeck, "--fan-f", f);
       fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
+      fanDeck.style.setProperty("--fan-drag", (fanPhi * 0.45).toFixed(2) + "px");
       fanDeck.style.setProperty("--sway", fanSway.toFixed(2));
       fanCards.forEach((card, i) => {
         const idx = Number(card.style.getPropertyValue("--i") || i - 2);
@@ -666,8 +673,10 @@ export function initV6Home(): () => void {
         const facing = Math.cos((angle * Math.PI) / 180);
         const k = clamp01(facing);
         setVar(card, "--k", k);
+        setVar(card, "--ax", Math.min(1, Math.abs(idx) / 2));
         card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 6).toFixed(2) + "px");
-        card.style.zIndex = String(Math.round(8 + k * 16));
+        card.style.setProperty("--z", String(Math.min(20, Math.round(8 + k * 12))));
+        card.style.zIndex = "";
         card.style.visibility = "";
       });
     }
