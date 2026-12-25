@@ -4,13 +4,13 @@
   --rd-ink2: #0b1a14;
   --rd-green: #3ddc84;
   position: fixed;
-  left: 0;
-  right: 0;
+  left: auto;
+  right: 20px;
   bottom: 16px;
   z-index: 70;
   display: flex;
-  justify-content: center;
-  padding: 0 16px;
+  justify-content: flex-end;
+  padding: 0;
   pointer-events: none;
   font-family: var(--rd-sans);
   font-feature-settings: normal;
@@ -21,13 +21,14 @@
 }
 .rd-cc-inner {
   pointer-events: auto;
-  width: 100%;
-  max-width: 780px;
+  width: min(380px, calc(100vw - 32px));
+  max-width: 380px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 20px;
-  padding: 20px 22px;
+  gap: 14px;
+  padding: 14px 16px;
   background: var(--rd-ink2);
   border: 1px solid rgba(61, 220, 132, 0.35);
   border-radius: 18px;
@@ -107,16 +108,20 @@
 
 @media (max-width: 700px) {
   .rd-cc {
+    right: 12px;
+    left: 12px;
     bottom: calc(16px + env(safe-area-inset-bottom));
-    padding: 0 12px;
   }
   .rd-cc-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
+    width: 100%;
+    max-width: none;
     padding: 16px;
   }
   .rd-cc-actions .rd-btn {
     flex: 1;
   }
+}
+
+html:has(.rd-cc) .v6-home .vault__hud {
+  bottom: 7.5rem;
 }
