@@ -1,8 +1,7 @@
 import Lenis from "lenis";
-import { V6_AUDIO } from "@/data/v6-home";
 
 /**
- * Boots landing interactions: Lenis, scroll choreography,
+ * Boots the approved v6 landing interactions: Lenis, scroll choreography,
  * voice studio, survey handoff, and the intro video modal.
  * Returns a cleanup function for React Strict Mode remounts.
  */
@@ -19,119 +18,181 @@ export function initV6Home(): () => void {
     cleanups.push(() => target.removeEventListener(type, listener, options));
   };
 
+
   const CAP_EMBED_URL = "https://cap.so/embed/mqtf291b8cnr3ma?autoplay=1";
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-  const clamp01 = (v: number) => clamp(v, 0, 1);
-  const range = (v: number, a: number, b: number) => clamp01((v - a) / Math.max(0.0001, b - a));
-  const smoothstep = (v: number) => {
-    const x = clamp01(v);
-    return x * x * (3 - 2 * x);
-  };
-  const setVar = (el: HTMLElement | null, name: string, value: string | number) => {
-    if (!el) return;
-    el.style.setProperty(name, typeof value === "number" ? value.toFixed(4) : value);
-  };
 
+  /* 0. LENIS SMOOTH SCROLL (matches guiferreira.com/en/ inertia) */
   let lenis: Lenis | null = null;
   let rafId = 0;
+  let originalScrollTo: typeof window.scrollTo | null = null;
   if (!prefersReducedMotion) {
     try {
       lenis = new Lenis({
-        anchors: true,
-        lerp: 0.09,
-        smoothWheel: true,
+        duration: 1.15,
+        easing: (t: number) => Math.min(1, 1.001 + Math.pow(2, -10 * t) * -1),
+        smoothWheel: true
       });
     } catch {
       lenis = null;
     }
   }
 
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    on(anchor, "click", (e) => {
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      if (lenis) {
+        e.preventDefault();
+        lenis.scrollTo(target as HTMLElement, { offset: 0 });
+      }
+    });
+  });
+
+  /* 1. ADAPTIVE HEADER THEME (Dark / Light + Dark Footer bottom probe) */
   const nav = document.getElementById("site-nav");
-  const themedSections = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-theme]"));
-  const footerEl = document.querySelector<HTMLElement>("footer[data-nav-theme]");
+  const themedSections = Array.from(document.querySelectorAll("[data-nav-theme]"));
+  const footerEl = document.querySelector("footer[data-nav-theme]");
 
   function updateNavTheme() {
     if (!nav || !themedSections.length) return;
     const probeY = 44;
     let activeTheme = themedSections[0].getAttribute("data-nav-theme") || "dark";
+
     for (const sec of themedSections) {
       const r = sec.getBoundingClientRect();
-      if (r.top <= probeY) activeTheme = sec.getAttribute("data-nav-theme") || "dark";
+      if (r.top <= probeY) {
+        activeTheme = sec.getAttribute("data-nav-theme") || "dark";
+      }
     }
-    const fly = document.getElementById("reviews");
-    if (fly?.classList.contains("is-light")) {
-      const fr = fly.getBoundingClientRect();
-      if (fr.top <= probeY && fr.bottom > probeY) activeTheme = "light";
-    }
+
     if (footerEl) {
       const fr = footerEl.getBoundingClientRect();
-      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight + -40;
       if (fr.top <= probeY || (nearBottom && fr.top < window.innerHeight * 0.55)) {
         activeTheme = footerEl.getAttribute("data-nav-theme") || "dark";
       }
     }
+
     nav.setAttribute("data-theme", activeTheme);
   }
 
-  const burger = document.querySelector<HTMLElement>(".nav__burger");
+  /* 2. MOBILE NAVIGATION */
+  const burger = document.querySelector(".nav__burger");
   const drawer = document.getElementById("mobile-drawer");
-  let lastFocus: HTMLElement | null = null;
-
-  function setDrawer(open: boolean) {
-    if (!burger || !drawer) return;
-    burger.setAttribute("aria-expanded", String(open));
-    burger.classList.toggle("is-open", open);
-    drawer.hidden = !open;
-    drawer.classList.toggle("is-open", open);
-    if (open) {
-      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : burger;
-      lenis?.stop();
-    } else {
-      lenis?.start();
-      lastFocus?.focus();
-    }
-  }
-
   if (burger && drawer) {
     on(burger, "click", () => {
-      setDrawer(burger.getAttribute("aria-expanded") !== "true");
+      const open = burger.getAttribute("aria-expanded") === "true";
+      burger.setAttribute("aria-expanded", String(!open));
+      drawer.hidden = open;
     });
     drawer.querySelectorAll("a").forEach((a) => {
-      on(a, "click", () => setDrawer(false));
+      on(a, "click", () => {
+        burger.setAttribute("aria-expanded", "false");
+        drawer.hidden = true;
+      });
     });
   }
 
-  let revObs: IntersectionObserver | null = null;
+  /* 3. HERO INTERACTIVE LENS */
+  const heroStage = document.querySelector(".hero__stage");
+  const heroLens = document.getElementById("hero-lens");
+  if (heroStage && heroLens) {
+    on(heroStage, "pointermove", (event) => {
+      const e = event as PointerEvent;
+      const r = heroStage.getBoundingClientRect();
+      const mx = ((e.clientX + -r.left) / r.width) * 100;
+      const my = ((e.clientY + -r.top) / r.height) * 100;
+      heroLens.style.setProperty("--mx", mx.toFixed(1) + "%");
+      heroLens.style.setProperty("--my", my.toFixed(1) + "%");
+    });
+  }
+
+  /* 4. SCROLL REVEALS */
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
-    revObs = new IntersectionObserver(
+    const revObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-in");
-            revObs?.unobserve(entry.target);
+            revObs.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+      { threshold: 0.08 }
     );
-    revealEls.forEach((el) => revObs?.observe(el));
+    revealEls.forEach((el) => revObs.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("is-in"));
   }
 
-  const flySection = document.getElementById("reviews");
-  const flyQuotes = Array.from(document.querySelectorAll<HTMLElement>(".fly__q"));
-  const orbitCards = Array.from(document.querySelectorAll<HTMLElement>(".fly .fly__item"));
-  const rCounter = document.getElementById("review-counter");
-  const rDotsWrap = document.getElementById("review-dots");
+  /* 5. TESTIMONIALS "FLY" STAGE (Pinned & Scroll-Scrubbed) */
+  const REVIEWS = [
+    {
+      company: "The Office Manager",
+      quote: "MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation.",
+      name: "CHRIS CANTELL",
+      role: "THE OFFICE MANAGER · UPWORK",
+      initials: "CC"
+    },
+    {
+      company: "American Life Insurance",
+      quote: "I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding.",
+      name: "SAMANTHA VENEGAS",
+      role: "AMERICAN LIFE INSURANCE · UPWORK",
+      initials: "SV"
+    },
+    {
+      company: "Storybook Experience",
+      quote: "Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish.",
+      name: "GREG PITRE",
+      role: "STORYBOOK EXPERIENCE · UPWORK",
+      initials: "GP"
+    },
+    {
+      company: "Aptoro",
+      quote: "Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner.",
+      name: "ARDY",
+      role: "APTORO · DIRECT CLIENT",
+      initials: "AR"
+    },
+    {
+      company: "GoHighLevel Deliverability",
+      quote: "Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again.",
+      name: "UPWORK CLIENT",
+      role: "MAILGUN SETUP FOR GOHIGHLEVEL · UPWORK",
+      initials: "UC"
+    }
+  ];
+
   let reviewIdx = 0;
+  const flySection = document.getElementById("reviews");
+  const orbitCards = Array.from(document.querySelectorAll<HTMLElement>(".fly .orbit-card"));
+  const ORBIT_VECTORS = [
+    { ax: -36, ay: -28, rot: -7, phase: 0.0 },
+    { ax: -33, ay: 27, rot: 6, phase: 0.25 },
+    { ax: 36, ay: -26, rot: 8, phase: 0.5 },
+    { ax: 34, ay: 28, rot: -6, phase: 0.75 }
+  ];
+
+  const rStage = document.getElementById("review-stage");
+  const rCounter = document.getElementById("review-counter");
+  const rFill = document.getElementById("review-bar-fill");
+  const rCompany = document.getElementById("review-company");
+  const rQuote = document.getElementById("review-quote");
+  const rName = document.getElementById("review-name");
+  const rRole = document.getElementById("review-role");
+  const rInitials = document.getElementById("review-initials");
+  const rDotsWrap = document.getElementById("review-dots");
 
   function renderReviewDots() {
     if (!rDotsWrap) return;
     rDotsWrap.innerHTML = "";
-    flyQuotes.forEach((_, idx) => {
+    REVIEWS.forEach((_, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fly__dot" + (idx === reviewIdx ? " is-active" : "");
@@ -141,44 +202,55 @@ export function initV6Home(): () => void {
     });
   }
 
-  function applyReviewContent(idx: number) {
-    if (!flyQuotes[idx]) return;
+  function applyReviewContent(idx: number, updateBar: boolean) {
+    const item = REVIEWS[idx];
+    if (!item) return;
     reviewIdx = idx;
-    if (rCounter) rCounter.textContent = "TESTIMONIALS · 0" + (idx + 1) + " / 0" + flyQuotes.length;
-    flyQuotes.forEach((q, i) => {
-      q.classList.toggle("is-on", i === idx);
-      q.classList.toggle("is-out", i < idx);
-    });
+    if (rCounter) rCounter.textContent = "TESTIMONIALS \u00b7 0" + (idx + 1) + " / 0" + REVIEWS.length;
+    if (updateBar && rFill) rFill.style.width = ((idx + 1) / REVIEWS.length) * 100 + "%";
+    if (rCompany) rCompany.textContent = item.company;
+    if (rQuote) rQuote.textContent = "\u201c" + item.quote + "\u201d";
+    if (rName) rName.textContent = item.name;
+    if (rRole) rRole.textContent = item.role;
+    if (rInitials) rInitials.textContent = item.initials;
     renderReviewDots();
   }
 
   function jumpToReview(nextIdx: number) {
-    const targetIdx = (nextIdx + flyQuotes.length) % flyQuotes.length;
-    if (flySection && window.innerWidth >= 761 && !prefersReducedMotion) {
+    const targetIdx = (nextIdx + REVIEWS.length) % REVIEWS.length;
+    if (flySection && window.innerWidth >= 960 && !prefersReducedMotion) {
       const secTop = flySection.getBoundingClientRect().top + window.scrollY;
-      const travel = Math.max(1, flySection.offsetHeight - window.innerHeight);
-      const destY = Math.round(secTop + travel * ((targetIdx + 0.35) / flyQuotes.length));
-      applyReviewContent(targetIdx);
-      if (lenis) lenis.scrollTo(destY);
-      else window.scrollTo({ top: destY, behavior: "smooth" });
+      const travel = Math.max(1, flySection.offsetHeight + -window.innerHeight);
+      const frac = (targetIdx + 0.35) / REVIEWS.length;
+      const destY = Math.round(secTop + travel * frac);
+      applyReviewContent(targetIdx, false);
+      if (lenis) {
+        lenis.scrollTo(destY);
+      } else {
+        window.scrollTo({ top: destY, behavior: "smooth" });
+      }
     } else {
-      applyReviewContent(targetIdx);
+      if (rStage) rStage.classList.add("is-switching");
+      setTimeout(() => {
+        applyReviewContent(targetIdx, true);
+        if (rStage) rStage.classList.remove("is-switching");
+      }, 150);
     }
   }
 
-  on(document.getElementById("review-prev"), "click", () => jumpToReview(reviewIdx - 1));
+  on(document.getElementById("review-prev"), "click", () => jumpToReview(reviewIdx + -1));
   on(document.getElementById("review-next"), "click", () => jumpToReview(reviewIdx + 1));
   renderReviewDots();
 
+  /* 6. UNIFIED SCROLL CHOREOGRAPHY ENGINE (Blueprint Grade, Hero+Portal, Manifesto, Fly, Vault Reel, Photo Fan) */
   const gradeEl = document.getElementById("blueprint-grade");
   const heroSec = document.getElementById("topo");
-  const heroFrame = document.getElementById("hero-frame");
-  const manifestoHead = document.querySelector<HTMLElement>("[data-scroll-lit]");
-  const aboutLead = document.querySelector<HTMLElement>(".about__lead");
+  const manifestoHead = document.querySelector("[data-scroll-lit]");
+  const manifestoWords = manifestoHead ? Array.from(manifestoHead.querySelectorAll(".lit-word")) : [];
   const vaultReel = document.getElementById("vault-reel");
   const vaultTrack = document.getElementById("vault-track");
-  const vaultCards = Array.from(document.querySelectorAll<HTMLElement>(".vault-card"));
   const vaultCounter = document.getElementById("vault-counter");
+  const vaultBarFill = document.getElementById("vault-bar-fill");
   const vaultActiveName = document.getElementById("vault-active-name");
   const VAULT_TITLES = [
     "ELE Logistics Funnel",
@@ -187,369 +259,147 @@ export function initV6Home(): () => void {
     "TeemAI GHL Rebuild",
     "StealthSeminar Live API",
     "Executive Smash Repairs",
-    "American Life Insurance",
+    "American Life Insurance"
   ];
+  const fanWrap = document.querySelector(".fan-wrap");
   const fanDeck = document.getElementById("fan-deck");
-  const fanCards = Array.from(document.querySelectorAll<HTMLElement>(".arc__card"));
-  const footRise = document.getElementById("foot-rise");
-  const viewSections = Array.from(document.querySelectorAll<HTMLElement>("[data-view]"));
-  const countNodes = Array.from(document.querySelectorAll<HTMLElement>("[data-count]"));
 
-  const spot = { x: 50, y: 55, r: 0, tx: 50, ty: 55, tr: 0, active: false };
-  if (heroFrame && !prefersReducedMotion && window.matchMedia("(hover: hover)").matches) {
-    on(heroFrame, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      const box = heroFrame.getBoundingClientRect();
-      spot.tx = ((e.clientX - box.left) / box.width) * 100;
-      spot.ty = ((e.clientY - box.top) / box.height) * 100;
-      spot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.19;
-      spot.active = true;
-    });
-    on(heroFrame, "pointerleave", () => {
-      spot.tr = 0;
-      spot.active = false;
-    });
-  }
-  spot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.15;
-
-  let lastScrollY = -1;
-  let vaultTravel = 0;
-  let vaultSkew = 0;
-  let vaultPrevX = 0;
-  let vaultActive = -1;
-  const reelMq = window.matchMedia("(min-width: 761px)");
-
-  function sizeVaultReel() {
-    if (!vaultReel || !vaultTrack) return;
-    const pinned = !prefersReducedMotion && reelMq.matches;
-    vaultReel.classList.toggle("is-pinned", pinned);
-    if (!pinned) {
-      vaultReel.style.height = "";
-      vaultTravel = 0;
-      return;
-    }
-    vaultTravel = Math.max(0, vaultTrack.scrollWidth - window.innerWidth);
-    vaultReel.style.height = `${window.innerHeight + vaultTravel * 0.65}px`;
-  }
-
-  sizeVaultReel();
-  on(window, "resize", sizeVaultReel);
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => sizeVaultReel()).catch(() => {});
-  }
-
-  const turb = document.querySelector<HTMLElement>("[data-turb]");
-  const turbScene = turb?.querySelector<HTMLElement>(".turb__scene") ?? null;
-  const turbRings = turb ? Array.from(turb.querySelectorAll<HTMLElement>(".turb__ring")) : [];
-  let turbRot = 0;
-  let turbVel = 0;
-  let turbDrag = false;
-  let turbLastX = 0;
-  let turbTx = 0;
-  let turbTz = 0;
-  let turbTargetTx = 0;
-  let turbTargetTz = 0;
-
-  function layoutTurb() {
-    if (!turb || !turbScene) return;
-    turb.classList.remove("is-3d");
-    const measured = turbRings.map((ring) => {
-      const units = Array.from(ring.querySelectorAll<HTMLElement>(".turb__c"));
-      const widths = units.map((unit) => unit.offsetWidth);
-      const gap = Math.max(8, parseFloat(getComputedStyle(ring).fontSize) * 0.18);
-      const circ = widths.reduce((sum, width) => sum + width + gap, 0);
-      return { units, widths, gap, circ };
-    });
-    turb.classList.add("is-3d");
-    let maxR = 0;
-    measured.forEach(({ units, widths, gap, circ }) => {
-      if (!units.length || circ <= 0) return;
-      const radius = circ / (2 * Math.PI);
-      maxR = Math.max(maxR, radius);
-      let cursor = 0;
-      units.forEach((unit, idx) => {
-        const mid = cursor + widths[idx] / 2;
-        cursor += widths[idx] + gap;
-        unit.style.transform = `translateX(-50%) rotateY(${((mid / circ) * 360).toFixed(2)}deg) translateZ(${radius.toFixed(1)}px)`;
-      });
-    });
-    turbScene.style.setProperty("--r", `${Math.max(280, maxR).toFixed(1)}px`);
-  }
-
-  if (turb && !prefersReducedMotion) {
-    turbRings.forEach((ring) => {
-      ring.querySelectorAll<HTMLElement>(".turb__w").forEach((word) => {
-        const text = word.textContent ?? "";
-        word.textContent = "";
-        for (const ch of text) {
-          const span = document.createElement("span");
-          span.className = "turb__c";
-          span.textContent = ch === " " ? "\u00a0" : ch;
-          word.appendChild(span);
-        }
-      });
-    });
-    layoutTurb();
-    on(window, "resize", layoutTurb);
-    on(turb, "pointerdown", (event) => {
-      const e = event as PointerEvent;
-      turbDrag = true;
-      turbLastX = e.clientX;
-      turb.classList.add("is-drag");
-    });
-    on(window, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      const box = turb.getBoundingClientRect();
-      turbTargetTx = ((e.clientY - box.top) / Math.max(1, box.height) - 0.5) * -10;
-      turbTargetTz = ((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 12;
-      if (!turbDrag) return;
-      const dx = e.clientX - turbLastX;
-      turbLastX = e.clientX;
-      turbVel = dx * 0.18;
-      turbRot += dx * 0.18;
-    });
-    on(window, "pointerup", () => {
-      turbDrag = false;
-      turb.classList.remove("is-drag");
-    });
-  }
-
-  let fanPhi = 0;
-  let fanVel = 0;
-  let fanDrag = false;
-  let fanLastX = 0;
-  let fanSway = 0;
-  let fanTargetSway = 0;
-  if (fanDeck && !prefersReducedMotion) {
-    on(fanDeck, "pointerdown", (event) => {
-      const e = event as PointerEvent;
-      fanDrag = true;
-      fanLastX = e.clientX;
-      fanDeck.classList.add("is-drag");
-    });
-    on(window, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      const box = fanDeck.getBoundingClientRect();
-      fanTargetSway = ((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 11;
-      fanCards.forEach((card) => {
-        const pic = card.querySelector<HTMLElement>(".arc__pic");
-        if (!pic) return;
-        const pr = pic.getBoundingClientRect();
-        pic.style.setProperty("--px", (((e.clientX - pr.left) / Math.max(1, pr.width) - 0.5) * 2).toFixed(3));
-        pic.style.setProperty("--py", (((e.clientY - pr.top) / Math.max(1, pr.height) - 0.5) * 2).toFixed(3));
-      });
-      if (!fanDrag) return;
-      const dx = e.clientX - fanLastX;
-      fanLastX = e.clientX;
-      fanVel = dx * 0.12;
-      fanPhi += dx * 0.12;
-    });
-    on(window, "pointerup", () => {
-      fanDrag = false;
-      fanDeck.classList.remove("is-drag");
-    });
-  }
-
-  function lightWords(root: HTMLElement | null, progress: number, from: number, to: number) {
-    if (!root) return;
-    const words = Array.from(root.querySelectorAll(".lit-word"));
-    if (!words.length) return;
-    const lit = Math.round(range(progress, from, to) * words.length);
-    words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
-  }
-
-  function syncScrollStages(t = 0) {
+  function syncScrollStages() {
     const sy = window.scrollY;
     const vh = window.innerHeight || 900;
     const vw = window.innerWidth || 1440;
-    const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    const maxDocScroll = Math.max(1, document.documentElement.scrollHeight + -vh);
+
     updateNavTheme();
 
-    if (gradeEl && sy !== lastScrollY) {
-      lastScrollY = sy;
-      setVar(gradeEl, "--gs", clamp01(sy / maxDocScroll));
-      setVar(gradeEl, "--gy", (-(sy * 0.06 % 300)).toFixed(2));
+    // A. Fixed Blueprint Grid drift & tilt
+    if (gradeEl) {
+      const gs = clamp(sy / maxDocScroll, 0, 1);
+      const gy = ((sy % 240) / 240) * -28;
+      gradeEl.style.setProperty("--gs", gs.toFixed(4));
+      gradeEl.style.setProperty("--gy", gy.toFixed(2));
     }
 
+    // B. Pinned Hero + Scroll-Driven Orbital Portal
     if (heroSec) {
       const r = heroSec.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        let p = 0;
-        if (vw >= 761) {
-          p = clamp01(-r.top / Math.max(1, r.height - vh));
-        }
-        const a = vw >= 761 ? smoothstep(range(p, 0.02, 0.4)) : 0;
-        const b = vw >= 761 ? smoothstep(range(p, 0.62, 0.98)) : 0;
-        setVar(heroSec, "--p", p);
-        setVar(heroSec, "--a", a);
-        setVar(heroSec, "--b", b);
-        heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
-        if (!spot.active) {
-          spot.tx = 50 + Math.sin(t / 1900) * 16;
-          spot.ty = 58 + Math.cos(t / 2600) * 12;
-        }
-        spot.x += (spot.tx - spot.x) * 0.1;
-        spot.y += (spot.ty - spot.y) * 0.1;
-        const restR = Math.min(vw, vh) * (spot.active ? 0.19 : 0.15);
-        const targetR = (spot.active ? spot.tr : restR) * Math.max(0, 1 - a * 2.5);
-        spot.r += (targetR - spot.r) * 0.08;
-        const breath = 1 + Math.sin(t / 420) * 0.04;
-        setVar(heroSec, "--mx", spot.x.toFixed(2) + "%");
-        setVar(heroSec, "--my", spot.y.toFixed(2) + "%");
-        setVar(heroSec, "--r", (spot.r * breath).toFixed(1) + "px");
+      let p = 0;
+      if (vw >= 960) {
+        const travel = Math.max(1, r.height + -vh);
+        p = clamp(-r.top / travel, 0, 1);
+      } else {
+        p = clamp((vh * 0.8 + -r.top) / Math.max(1, r.height), 0, 1);
       }
+      const a = clamp(p / 0.42, 0, 1);
+      const b = clamp((p + -0.16) / 0.52, 0, 1);
+      heroSec.style.setProperty("--p", p.toFixed(4));
+      heroSec.style.setProperty("--a", a.toFixed(4));
+      heroSec.style.setProperty("--b", b.toFixed(4));
+      heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
     }
 
-    if (manifestoHead) {
+    // C. Manifesto scroll-lit words
+    if (manifestoHead && manifestoWords.length) {
       const r = manifestoHead.getBoundingClientRect();
-      lightWords(manifestoHead, (vh - r.top) / (vh + r.height), 0.12, 0.4);
-    }
-    if (aboutLead) {
-      const r = aboutLead.getBoundingClientRect();
-      lightWords(aboutLead, (vh - r.top) / (vh + r.height), 0.12, 0.55);
+      const progress = clamp((vh * 0.85 + -r.top) / (vh * 0.55), 0, 1);
+      const litCount = Math.ceil(progress * manifestoWords.length);
+      manifestoWords.forEach((w, i) => w.classList.toggle("is-lit", i < Math.max(2, litCount)));
     }
 
-    viewSections.forEach((sec) => {
-      const r = sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) return;
-      const progress = clamp01((vh - r.top) / (vh + r.height));
-      setVar(sec, "--v", progress);
-      const eased = 1 - Math.pow(1 - range(progress, 0.22, 0.46), 3);
-      countNodes.forEach((node) => {
-        if (!sec.contains(node)) return;
-        const target = Number(node.dataset.count || 0);
-        const next = target % 1 === 0 ? String(Math.round(target * eased)) : (target * eased).toFixed(1);
-        if (node.textContent !== next) node.textContent = next;
-      });
-      sec.querySelectorAll<HTMLElement>(".ed-stat").forEach((stat, i) => {
-        stat.style.setProperty("--stat-p", clamp01((progress - 0.18 - i * 0.06) / 0.28).toFixed(3));
-      });
-    });
-
-    if (flySection && vw >= 761) {
+    // D. Pinned Testimonials Fly Stage
+    if (flySection && vw >= 960) {
       const r = flySection.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const s = clamp01(-r.top / Math.max(1, r.height - vh));
-        setVar(flySection, "--fly-p", s);
-        setVar(flySection, "--m1", range(s, 0.26, 0.36));
-        setVar(flySection, "--m2", range(s, 0.4, 0.85));
-        const light = s > 0.31;
-        flySection.classList.toggle("is-light", light);
-        flySection.setAttribute("data-nav-theme", light ? "light" : "dark");
-        const n = orbitCards.length;
-        const span = 2600 + (n - 1) * 800;
-        orbitCards.forEach((card, i) => {
-          const p = clamp(1800 + s * span - i * 800, 0, 4700);
-          const k = 1200 / (5200 - p);
-          const o = clamp01(p / 2200) * clamp01((4700 - p) / 600);
-          setVar(card, "--k", k);
-          setVar(card, "--o", o);
-        });
-        const targetIdx = Math.min(flyQuotes.length - 1, Math.floor(s * flyQuotes.length));
-        if (targetIdx !== reviewIdx) applyReviewContent(targetIdx);
-      }
-    }
+      const travel = Math.max(1, r.height + -vh);
+      const flyP = clamp(-r.top / travel, 0, 1);
+      flySection.style.setProperty("--fly-p", flyP.toFixed(4));
 
-    if (vaultReel && vaultTrack && vaultTravel > 0) {
-      const r = vaultReel.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const reelP = clamp01(-r.top / Math.max(1, r.height - vh));
-        const x = -reelP * vaultTravel;
-        vaultSkew += ((x - vaultPrevX) * 0.1 - vaultSkew) * 0.14;
-        vaultPrevX = x;
-        setVar(vaultReel, "--reel-p", reelP);
-        setVar(vaultReel, "--rp", reelP);
-        setVar(vaultReel, "--reel-x", x.toFixed(1) + "px");
-        setVar(vaultReel, "--sk", clamp(vaultSkew, -7, 7).toFixed(3));
-        const mid = vw / 2;
-        let best = 0;
-        let bestDist = Infinity;
-        vaultCards.forEach((card, i) => {
-          const cr = card.getBoundingClientRect();
-          const ix = (cr.left + cr.width / 2 - mid) / (vw * 0.55);
-          const ax = Math.min(1, Math.abs(ix));
-          setVar(card, "--ix", ix);
-          setVar(card, "--ax", ax);
-          if (Math.abs(ix) < bestDist) {
-            bestDist = Math.abs(ix);
-            best = i;
-          }
-        });
-        if (best !== vaultActive) {
-          vaultActive = best;
-          vaultCards.forEach((card, i) => card.classList.toggle("is-on", i === best));
-          const tint = vaultCards[best]?.dataset.bg;
-          if (tint) vaultReel.style.setProperty("--tint", tint);
-          if (vaultCounter) vaultCounter.textContent = "0" + (best + 1) + " / 0" + VAULT_TITLES.length;
-          if (vaultActiveName) vaultActiveName.textContent = VAULT_TITLES[best] || "";
-        }
+      if (rFill) {
+        rFill.style.width = (20 + flyP * 80).toFixed(1) + "%";
       }
-    }
 
-    if (fanDeck) {
-      const wrap = fanDeck.closest(".fan-wrap") || fanDeck;
-      const r = wrap.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const progress = clamp01((vh - r.top) / (vh + r.height));
-        const f = smoothstep(clamp01(progress * 2.4));
-        fanSway += (fanTargetSway - fanSway) * 0.08;
-        if (!fanDrag) {
-          fanPhi += fanVel;
-          fanVel *= 0.92;
-          fanPhi += (0 - fanPhi) * 0.04;
-        }
-        const phi = (0.5 - progress) * 70 + fanSway + fanPhi;
-        setVar(fanDeck, "--f", f);
-        setVar(fanDeck, "--fan-f", f);
-        fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
-        const mid = (fanCards.length - 1) / 2;
-        fanCards.forEach((card, i) => {
-          const angle = (i - mid) * 17 * f + phi;
-          const k = clamp01(1 - Math.abs(angle) / (17 * 1.7));
-          setVar(card, "--k", k);
-          card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 7).toFixed(2) + "px");
-        });
+      const targetIdx = Math.min(REVIEWS.length + -1, Math.floor(flyP * REVIEWS.length));
+      if (targetIdx !== reviewIdx) {
+        applyReviewContent(targetIdx, false);
       }
-    }
 
-    if (turb && turbScene && !prefersReducedMotion) {
-      if (!turbDrag) {
-        turbRot += 9 / 60 + (sy - (lastScrollY < 0 ? sy : lastScrollY)) * 0.07;
-        turbRot += turbVel;
-        turbVel *= 0.94;
-      }
-      turbTx += (turbTargetTx - turbTx) * 0.08;
-      turbTz += (turbTargetTz - turbTz) * 0.08;
-      turbScene.style.setProperty("--tx", turbTx.toFixed(2) + "deg");
-      turbScene.style.setProperty("--tz", turbTz.toFixed(2) + "deg");
-      turbRings.forEach((ring, idx) => {
-        const dir = idx % 2 === 0 ? 1 : -1;
-        ring.style.transform = `rotateY(${(turbRot * dir).toFixed(2)}deg)`;
+      orbitCards.forEach((card, i) => {
+        const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
+        const wave = Math.sin((flyP * Math.PI * 2) + cfg.phase * Math.PI * 2);
+        const radial = 0.68 + 0.36 * ((flyP + cfg.phase) % 1);
+        const ox = cfg.ax * radial;
+        const oy = cfg.ay * radial + wave * 4;
+        const ok = 0.72 + 0.42 * radial;
+        const oo = 0.24 + 0.46 * (1 + -Math.abs(radial + -0.88));
+        const or = cfg.rot + wave * 5;
+        card.style.setProperty("--ox", ox.toFixed(2));
+        card.style.setProperty("--oy", oy.toFixed(2));
+        card.style.setProperty("--ok", ok.toFixed(3));
+        card.style.setProperty("--oo", clamp(oo, 0.18, 0.78).toFixed(3));
+        card.style.setProperty("--or", or.toFixed(2));
       });
     }
 
-    if (footRise) {
-      const r = footRise.getBoundingClientRect();
-      const v = clamp01((vh - r.top) / (vh + r.height));
-      setVar(footRise, "--v", v);
+    // E. Pinned Horizontal Projects Vault Reel
+    if (vaultReel && vaultTrack && vw >= 960) {
+      const r = vaultReel.getBoundingClientRect();
+      const travel = Math.max(1, r.height + -vh);
+      const reelP = clamp(-r.top / travel, 0, 1);
+      const maxX = Math.max(0, vaultTrack.scrollWidth + -vw + 80);
+      const tx = -reelP * maxX;
+
+      vaultReel.style.setProperty("--reel-p", reelP.toFixed(4));
+      vaultTrack.style.setProperty("--reel-x", tx.toFixed(1) + "px");
+
+      const activeIdx = Math.min(VAULT_TITLES.length + -1, Math.floor(reelP * VAULT_TITLES.length));
+      if (vaultCounter) vaultCounter.textContent = "0" + (activeIdx + 1) + " / 0" + VAULT_TITLES.length;
+      const basePct = 100 / VAULT_TITLES.length;
+      if (vaultBarFill) vaultBarFill.style.width = (basePct + reelP * (100 + -basePct)).toFixed(1) + "%";
+      if (vaultActiveName) vaultActiveName.textContent = VAULT_TITLES[activeIdx];
+    }
+
+    // F. Curved 3D Photo Fan (transform-origin: 50% 240%)
+    if (fanWrap && fanDeck) {
+      const r = fanWrap.getBoundingClientRect();
+      const progress = clamp((vh + -r.top) / (vh + r.height * 0.6), 0, 1);
+      const fanF = 0.15 + progress * 0.95;
+      fanDeck.style.setProperty("--fan-f", fanF.toFixed(3));
     }
   }
 
-  if (!lenis) {
-    on(window, "scroll", () => syncScrollStages(performance.now()), { passive: true });
-  }
-  on(window, "resize", () => syncScrollStages(performance.now()));
-  syncScrollStages(performance.now());
+  on(window, "scroll", syncScrollStages, { passive: true });
+  on(window, "resize", syncScrollStages);
+  syncScrollStages();
 
   if (lenis) {
-    const raf = (time: number) => {
+    let fromLenis = false;
+    originalScrollTo = window.scrollTo.bind(window);
+    const origScrollTo = originalScrollTo;
+    window.scrollTo = ((a: number | ScrollToOptions, b?: number) => {
+      if (fromLenis) {
+        if (typeof a === "number") origScrollTo(a, b ?? 0);
+        else origScrollTo(a);
+        return;
+      }
+      const targetY = typeof a === "object" && a !== null
+        ? (typeof a.top === "number" ? a.top : window.scrollY)
+        : (typeof b === "number" ? b : window.scrollY);
+      fromLenis = true;
+      if (typeof a === "number") origScrollTo(a, b ?? 0);
+      else origScrollTo(a);
+      lenis?.scrollTo(targetY, { immediate: true, force: true });
+      fromLenis = false;
+      syncScrollStages();
+    }) as typeof window.scrollTo;
+
+    function raf(time: number) {
+      fromLenis = true;
       lenis?.raf(time);
-      syncScrollStages(time);
+      fromLenis = false;
+      syncScrollStages();
       rafId = requestAnimationFrame(raf);
-    };
+    }
     rafId = requestAnimationFrame(raf);
   }
-
 
   /* 7. PLAYABLE VOICE AI STUDIO (3 Real MP3 Recordings + Live Transcript Highlight Sync + ARIA Label) */
   const DEMOS = [
@@ -559,7 +409,7 @@ export function initV6Home(): () => void {
       duration: "00:43",
       durationSec: 43,
       tag: "Trades Receptionist · 00:43",
-      audioUrl: V6_AUDIO.roofingEmergency,
+      audioUrl: "/audio/voice-demo/emergency-roof-repair.mp3",
       transcript: [
         { speaker: "AI Agent", text: "Hello, you've reached James Neill Roofing Repair. How can I help you?" },
         { speaker: "Caller", text: "We need to have a roof fixed. Got some broken tiles. Is that something you can help with?" },
@@ -576,7 +426,7 @@ export function initV6Home(): () => void {
       duration: "01:25",
       durationSec: 85,
       tag: "Dental Clinic · 01:25",
-      audioUrl: V6_AUDIO.dentalAligners,
+      audioUrl: "/audio/voice-demo/dental-treatment-enquiry.mp3",
       transcript: [
         { speaker: "AI Agent", text: "Hello, you've reached Downtown Houston Dental. How can I help you?" },
         { speaker: "Caller", text: "Yes, hello there. I'm just phoning because I saw on your website that you're offering Invisalign. Could you tell me a bit about how it works?" },
@@ -593,7 +443,7 @@ export function initV6Home(): () => void {
       duration: "01:22",
       durationSec: 82,
       tag: "FAQ & Routing · 01:22",
-      audioUrl: V6_AUDIO.dentalHours,
+      audioUrl: "/audio/voice-demo/dental-hours-and-booking.mp3",
       transcript: [
         { speaker: "Caller", text: "Hello? Is anyone there?" },
         { speaker: "AI Agent", text: "Hello there, and welcome to Louth Dental Care. I'm here and happy to help. What can I do for you today?" },
@@ -770,6 +620,31 @@ export function initV6Home(): () => void {
 
   loadDemo(DEMOS[0], false);
 
+  /* 8. TRUE 3D ROTATING CYLINDER BELT */
+  const beltRing = document.getElementById("belt-3d-ring");
+  if (beltRing) {
+    const BELT_ITEMS = [
+      { top: "GOHIGHLEVEL", sub: "CRM & Snapshots" },
+      { top: "ELEVENLABS", sub: "Voice AI" },
+      { top: "THE OFFICE MANAGER", sub: "9-Step Onboarding" },
+      { top: "N8N WORKFLOWS", sub: "Custom APIs" },
+      { top: "AMERICAN LIFE", sub: "2,000+ Enrollments" },
+      { top: "TWILIO & VAPI", sub: "24/7 Receptionist" },
+      { top: "EXECUTIVE SMASH", sub: "Repair Pipeline" },
+      { top: "UPWORK TOP RATED", sub: "100% Job Success" },
+      { top: "STORYBOOK EXP", sub: "GHL Rebuild" },
+      { top: "APTORO", sub: "Direct Partner" }
+    ];
+    const radius = 430;
+    const stepAngle = 360 / BELT_ITEMS.length;
+    BELT_ITEMS.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "belt-item";
+      div.style.transform = "rotateY(" + idx * stepAngle + "deg) translateZ(" + radius + "px)";
+      div.innerHTML = '<span class="belt-item__top">' + item.top + '</span><span class="belt-item__sub">' + item.sub + "</span>";
+      beltRing.appendChild(div);
+    });
+  }
 
   /* 9. INTERACTIVE 4-STEP SURVEY CONTACT FORM (Strict Validation + Honest Ready-to-Send Handoff) */
   const surveyForm = document.getElementById("project-survey-form") as HTMLFormElement | null;
@@ -981,41 +856,34 @@ export function initV6Home(): () => void {
 
   showStep(1);
 
-
+  /* 10. CAP.SO INTRO VIDEO MODAL */
   const vModal = document.getElementById("video-modal");
   const vIframe = document.getElementById("video-modal-iframe") as HTMLIFrameElement | null;
-  function openVideo() {
-    if (!vModal || !vIframe) return;
-    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    vIframe.src = CAP_EMBED_URL;
-    vModal.hidden = false;
-    vModal.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
-  }
+  document.querySelectorAll("[data-open-video]").forEach((btn) => {
+    on(btn, "click", () => {
+      if (!vModal || !vIframe) return;
+      vIframe.src = CAP_EMBED_URL;
+      vModal.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+  });
   function closeVideo() {
     if (!vModal || !vIframe) return;
-    vModal.classList.remove("is-open");
     vModal.hidden = true;
     vIframe.src = "";
     document.body.style.overflow = "";
-    lenis?.start();
-    lastFocus?.focus();
   }
-  document.querySelectorAll("[data-open-video]").forEach((btn) => on(btn, "click", openVideo));
   document.querySelectorAll("[data-close-video]").forEach((el) => on(el, "click", closeVideo));
   on(window, "keydown", (event) => {
     const e = event as KeyboardEvent;
-    if (e.key !== "Escape") return;
-    if (vModal && !vModal.hidden) closeVideo();
-    if (drawer && !drawer.hidden) setDrawer(false);
+    if (e.key === "Escape" && vModal && !vModal.hidden) closeVideo();
   });
 
   return () => {
     cleanups.forEach((fn) => fn());
-    revObs?.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     if (lenis) lenis.destroy();
+    if (originalScrollTo) window.scrollTo = originalScrollTo;
     document.body.style.overflow = "";
   };
 }

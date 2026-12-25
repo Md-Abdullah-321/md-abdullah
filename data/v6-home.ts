@@ -25,7 +25,9 @@ export const V6_ASSETS = {
     stealthSeminar: "/v6/assets/work-stealthseminar-api.svg",
     executiveSmash: "/v6/assets/work-executive-smash.jpg",
     americanLife: "/v6/assets/work-american-life.svg",
+    americanLifePhoto: "/v6/assets/work-american-life.jpg",
     demoAgentSuite: "/v6/assets/work-demo-agent-suite.jpg",
+    officeManager: "/v6/assets/work-office-manager-ai.jpg",
   },
 } as const;
 

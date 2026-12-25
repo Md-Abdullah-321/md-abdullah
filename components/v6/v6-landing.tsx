@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { V6_MARKUP } from "@/lib/v6/markup";
 import { initV6Home } from "@/lib/v6/init";
 
-const useIsoLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 /**
- * Renders the landing markup and boots scroll, voice, survey,
- * and modal interactions before the first paint when possible.
+ * Renders the approved v6 landing markup and boots its scroll,
+ * voice, survey, and modal interactions after mount.
  */
 export function V6Landing() {
-  useIsoLayoutEffect(() => initV6Home(), []);
+  useEffect(() => initV6Home(), []);
 
   return (
     <div

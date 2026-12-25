@@ -1,39 +1,29 @@
-import { V6_ASSETS, V6_CASE_STUDIES } from "@/data/v6-home";
-
-/** Landing markup with image paths sourced from the central v6 asset map. */
+/** Approved v6 landing markup with local asset paths. */
 export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- FIXED ARCHITECTURAL BLUEPRINT OVERLAY (mix-blend-mode: difference + crosshairs) -->
   <svg class="grade" id="blueprint-grade" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <g class="grade__fixed">
+    <g class="grade__drift">
       <line class="grade__l" style="--i:0" pathLength="1" x1="180" y1="0" x2="180" y2="900"/>
       <line class="grade__l" style="--i:1" pathLength="1" x1="480" y1="0" x2="480" y2="900"/>
       <line class="grade__l" style="--i:2" pathLength="1" x1="720" y1="0" x2="720" y2="900"/>
       <line class="grade__l" style="--i:3" pathLength="1" x1="960" y1="0" x2="960" y2="900"/>
       <line class="grade__l" style="--i:4" pathLength="1" x1="1260" y1="0" x2="1260" y2="900"/>
-    </g>
-    <g class="grade__drift">
-      <line class="grade__l" style="--i:5" pathLength="1" x1="0" y1="150" x2="1440" y2="150"/>
+      <line class="grade__l" style="--i:5" pathLength="1" x1="0" y1="225" x2="1440" y2="225"/>
       <line class="grade__l" style="--i:6" pathLength="1" x1="0" y1="450" x2="1440" y2="450"/>
-      <line class="grade__l" style="--i:7" pathLength="1" x1="0" y1="750" x2="1440" y2="750"/>
+      <line class="grade__l" style="--i:7" pathLength="1" x1="0" y1="675" x2="1440" y2="675"/>
     </g>
     <g class="grade__tilt">
-      <path class="grade__m" d="M174 150 H186 M180 144 V156"/>
-      <path class="grade__m" d="M474 150 H486 M480 144 V156"/>
-      <path class="grade__m" d="M954 150 H966 M960 144 V156"/>
-      <path class="grade__m" d="M1254 150 H1266 M1260 144 V156"/>
+      <path class="grade__m" d="M174 225 H186 M180 219 V231"/>
+      <path class="grade__m" d="M474 225 H486 M480 219 V231"/>
+      <path class="grade__m" d="M954 225 H966 M960 219 V231"/>
+      <path class="grade__m" d="M1254 225 H1266 M1260 219 V231"/>
       <path class="grade__m" d="M174 450 H186 M180 444 V456"/>
       <path class="grade__m" d="M714 450 H726 M720 444 V456"/>
       <path class="grade__m" d="M1254 450 H1266 M1260 444 V456"/>
-      <path class="grade__m" d="M474 750 H486 M480 744 V756"/>
-      <path class="grade__m" d="M954 750 H966 M960 744 V756"/>
-      <circle class="grade__circle" cx="390" cy="450" r="118"/>
-      <circle class="grade__circle" cx="1050" cy="450" r="86"/>
+      <path class="grade__m" d="M474 675 H486 M480 669 V681"/>
+      <path class="grade__m" d="M954 675 H966 M960 669 V681"/>
     </g>
-    <g class="grade__grow">
-      <circle cx="390" cy="450" r="168"/>
-    </g>
-    <circle class="grade__arc" cx="870" cy="450" r="210" pathLength="1"/>
   </svg>
 
 
@@ -41,7 +31,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
   <header class="nav" id="site-nav" data-theme="dark">
     <div class="nav__inner">
       <a class="nav__brand" href="#topo" aria-label="Md Abdullah home">
-        <img class="nav__mark" src="${V6_ASSETS.mark}" alt="" width="30" height="30">
+        <img class="nav__mark" src="/v6/assets/ma-mark.svg" alt="" width="30" height="30">
         <span class="nav__wordmark">Md <em>Abdullah</em></span>
       </a>
 
@@ -55,7 +45,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
 
       <div class="nav__right">
         <a class="nav__handle" href="https://www.upwork.com/freelancers/~01af865d8b1f985f2a" target="_blank" rel="noopener noreferrer">@mdabdullah</a>
-        <a class="btn-solid btn-solid--sm" href="#contact" data-label="CONTACT"><span data-label="CONTACT">CONTACT</span></a>
+        <a class="btn-solid btn-solid--sm" href="#contact">CONTACT</a>
         <button class="nav__burger" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu">
           <span></span><span></span>
         </button>
@@ -68,7 +58,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <a href="#voice-demos">VOICE AI</a>
       <a href="#work">PROJECTS</a>
       <a href="#contact">PROJECT SURVEY</a>
-      <a class="btn-solid" href="#contact" data-label="START PROJECT SURVEY"><span data-label="START PROJECT SURVEY">START PROJECT SURVEY</span></a>
+      <a class="btn-solid" href="#contact">START PROJECT SURVEY</a>
     </nav>
   </header>
 
@@ -77,28 +67,27 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     <section class="hero" id="topo" data-nav-theme="dark" style="--p: 0; --a: 0; --b: 0;">
       <div class="hero__pin">
       <div class="hero__stage">
-        <div class="hero__frame" id="hero-frame">
         <div class="hero__bg-wrap" aria-hidden="true">
-          <img class="hero__bg-img hero__layer hero__layer--base" src="${V6_ASSETS.heroPortrait}" alt="" width="900" height="1125">
-          <img class="hero__bg-img hero__layer hero__layer--alt" src="${V6_ASSETS.heroPortrait}" alt="" width="900" height="1125">
+          <img class="hero__bg-img" src="/v6/assets/about-portrait.jpg" alt="" width="900" height="1125">
           <div class="hero__vignette"></div>
+          <div class="hero__lens" id="hero-lens"></div>
         </div>
 
         <div class="wrap hero__content">
           <div class="hero__left">
-            <p class="hero__kicker" style="--i: 0">Md Abdullah</p>
-            <h1 class="hero__title" style="--i: 1">
+            <p class="hero__kicker">Md Abdullah</p>
+            <h1 class="hero__title">
               <span class="hero__sans">AI AUTOMATION &amp; GHL</span>
               <span class="hero__sans">SYSTEMS ARCHITECT</span>
               <span class="hero__serif">FOR MODERN TEAMS</span>
             </h1>
 
-            <div class="hero__rule-row" style="--i: 2">
+            <div class="hero__rule-row">
               <span class="accent-rule"></span>
               <span class="micro-label">54+ PROJECTS COMPLETED &middot; US, UK &amp; AU BUSINESSES</span>
             </div>
 
-            <div class="hero__logos" aria-label="Core platforms" style="--i: 3">
+            <div class="hero__logos" aria-label="Core platforms">
               <span class="hero-mark" aria-label="GoHighLevel">
                 <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="currentColor">
                   <path d="M3 14.5L7.5 8l3.5 5 4.5-7L19 14.5h-2.6l-1.5-2.9-2.7 4.4-2.8-4.1-2.2 2.6H3z"/>
@@ -139,7 +128,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
             </div>
           </div>
 
-          <div class="hero__badges" style="--i: 4">
+          <div class="hero__badges">
             <div class="laurel-badge">
               <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
                 <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
@@ -153,7 +142,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               <div class="laurel-core">
                 <svg class="laurel-star" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7L8 1z"/></svg>
                 <strong>Upwork Top Rated<br>100% Job Success</strong>
-                <span class="laurel-sub"><span data-count="603">0</span> HOURS WORKED</span>
+                <span class="laurel-sub">603 HOURS WORKED</span>
               </div>
               <svg class="laurel-svg laurel-svg--r" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
                 <path d="M6 69c7-7 12-18 13-31 1-14-3-26-10-34L7 5.5C13 13 16.5 24 15.8 37.5 15 49.5 10.5 59.5 4 66.5L6 69z" opacity="0.72"/>
@@ -191,14 +180,13 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </svg>
             </div>
             <div class="cert-badge">
-              <img class="cert-mark" src="${V6_ASSETS.mark}" alt="" width="28" height="28">
+              <img class="cert-mark" src="/v6/assets/ma-mark.svg" alt="" width="28" height="28">
               <div>
                 <strong>3+ Years Specialist</strong>
                 <span>GOHIGHLEVEL &amp; VOICE AI</span>
               </div>
             </div>
           </div>
-        </div>
         </div>
       </div>
 
@@ -227,7 +215,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
           <div class="orbit-ring orbit-ring--inner" aria-hidden="true"></div>
           <div class="portal-circle">
-            <img src="${V6_ASSETS.portalPortrait}" alt="Md Abdullah outdoors portrait" width="900" height="900">
+            <img src="/v6/assets/portal-portrait.jpg" alt="Md Abdullah outdoors portrait" width="900" height="900">
           </div>
           <span class="orbit-dot" aria-hidden="true"></span>
         </div>
@@ -251,18 +239,18 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           having an AI and GoHighLevel system built right is your unfair advantage.
         </p>
         <div class="manifesto__actions">
-          <a class="btn-solid" href="#contact" data-label="START PROJECT SURVEY"><span data-label="START PROJECT SURVEY">START PROJECT SURVEY</span></a>
-          <a class="btn-outline btn-outline--dark" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer" data-label="BOOK FREE 15-MIN CALL"><span data-label="BOOK FREE 15-MIN CALL">BOOK FREE 15-MIN CALL</span></a>
+          <a class="btn-solid" href="#contact">START PROJECT SURVEY</a>
+          <a class="btn-outline btn-outline--dark" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">BOOK FREE 15-MIN CALL</a>
         </div>
       </div>
     </section>
 
     <!-- 3. ABOUT ME (Warm archival paper, clean pick-2 portrait, 4 editorial top-ruled stats) -->
-    <section class="about" id="about" data-nav-theme="light" data-view>
+    <section class="about" id="about" data-nav-theme="light">
       <div class="wrap about__grid">
         <div class="about__photo-col reveal">
           <div class="about__photo-frame">
-            <img src="${V6_ASSETS.aboutEditorial}" alt="Md Abdullah smiling outdoors under a clear blue sky" width="1000" height="1250">
+            <img src="/v6/assets/about-editorial.jpg" alt="Md Abdullah smiling outdoors under a clear blue sky" width="1000" height="1250">
           </div>
         </div>
 
@@ -272,16 +260,16 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
             <span class="micro-label micro-label--ink">ABOUT ME</span>
           </div>
 
-          <h2 class="about__lead-serif about__lead" data-scroll-lit>
-            <span class="lit-word">I'm</span> <span class="lit-word">Md</span> <span class="lit-word">Abdullah,</span> <em><span class="lit-word">a</span> <span class="lit-word">GoHighLevel</span> <span class="lit-word">and</span> <span class="lit-word">AI</span> <span class="lit-word">Voice</span> <span class="lit-word">specialist</span></em> <span class="lit-word">building</span> <span class="lit-word">systems</span> <span class="lit-word">that</span> <span class="lit-word">book</span> <span class="lit-word">leads</span> <span class="lit-word">while</span> <span class="lit-word">you</span> <span class="lit-word">sleep.</span>
+          <h2 class="about__lead-serif">
+            I&rsquo;m Md Abdullah, <em>a GoHighLevel and AI Voice specialist</em> building systems that book leads while you sleep.
           </h2>
 
           <p class="about__bold">
-            For 3+ years, I've helped agencies and service businesses turn messy pipelines into reliable, automated machines.
+            For 3+ years, I&rsquo;ve helped agencies and service businesses turn messy pipelines into reliable, automated machines.
           </p>
 
           <p class="about__body">
-            I've delivered 54 completed projects across US, UK, and Australian businesses, from AI phone receptionists that qualify and book callers to end-to-end GoHighLevel CRM pipelines and custom n8n integrations. Every system is tested with live calls and handed over cleanly so your team can rely on it from day one.
+            I&rsquo;ve delivered 54 completed projects across US, UK, and Australian businesses, from AI phone receptionists that qualify and book callers to end-to-end GoHighLevel CRM pipelines and custom n8n integrations. Every system is tested with live calls and handed over cleanly so your team can rely on it from day one.
           </p>
 
           <div class="about__video-row">
@@ -294,34 +282,26 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <div class="editorial-stats">
             <div class="ed-stat">
               <span class="ed-stat__top">UPWORK</span>
-              <strong class="ed-stat__num"><span data-count="100">0</span><span class="ed-stat__accent">%</span></strong>
+              <strong class="ed-stat__num">100<span class="ed-stat__accent">%</span></strong>
               <span class="ed-stat__label">JOB SUCCESS</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">20 REVIEWS</span>
-              <strong class="ed-stat__num"><span data-count="4.9">0</span></strong>
+              <strong class="ed-stat__num">4.9</strong>
               <span class="ed-stat__label">CLIENT RATING</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">DELIVERED</span>
-              <strong class="ed-stat__num"><span data-count="54">0</span><span class="ed-stat__accent">+</span></strong>
+              <strong class="ed-stat__num">54</strong>
               <span class="ed-stat__label">PROJECTS BUILT</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">EXPERIENCE</span>
-              <strong class="ed-stat__num"><span data-count="3">0</span><span class="ed-stat__accent">+</span></strong>
+              <strong class="ed-stat__num">3<span class="ed-stat__accent">+</span></strong>
               <span class="ed-stat__label">YEARS IN GHL &amp; AI</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="statement" id="statement" data-nav-theme="light" data-view>
-      <div class="wrap statement__inner reveal">
-        <p class="statement__kicker">A NOTE FROM THE BUILD</p>
-        <p class="statement__pull">A missed call is a missed job. I build the system that answers, books, and follows up.</p>
-        <a class="statement__link" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">Book a 15-min call</a>
       </div>
     </section>
 
@@ -330,49 +310,28 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <div class="fly__stick">
       <!-- Orbiting floating candid / work cards -->
       <div class="fly__orbit-cards" aria-hidden="true">
-        <figure class="orbit-card fly__item orbit-card--1" style="--ax:-1;--ay:-1;--s:-7"><img src="${V6_ASSETS.work.instantLeadTap}" alt=""></figure>
-        <figure class="orbit-card fly__item orbit-card--2" style="--ax:-1;--ay:1;--s:6"><img src="${V6_ASSETS.work.americanLife}" alt=""></figure>
-        <figure class="orbit-card fly__item orbit-card--3" style="--ax:1;--ay:-1;--s:8"><img src="${V6_ASSETS.work.executiveSmash}" alt=""></figure>
-        <figure class="orbit-card fly__item orbit-card--4" style="--ax:1;--ay:1;--s:-6"><img src="${V6_ASSETS.work.demoAgentSuite}" alt=""></figure>
+        <figure class="orbit-card orbit-card--1"><img src="/v6/assets/work-instant-lead-tap.svg" alt=""></figure>
+        <figure class="orbit-card orbit-card--2"><img src="/v6/assets/work-american-life.svg" alt=""></figure>
+        <figure class="orbit-card orbit-card--3"><img src="/v6/assets/work-executive-smash.jpg" alt=""></figure>
+        <figure class="orbit-card orbit-card--4"><img src="/v6/assets/work-demo-agent-suite.jpg" alt=""></figure>
       </div>
 
       <div class="wrap fly__inner">
         <div class="fly__counter">
           <span class="micro-label" id="review-counter">TESTIMONIALS &middot; 01 / 05</span>
-          <div class="fly__bar"><span id="review-bar-fill"></span></div>
+          <div class="fly__bar"><span id="review-bar-fill" style="width: 20%"></span></div>
         </div>
 
         <div class="fly__stage" id="review-stage" aria-live="polite">
-          <article class="fly__q is-on" data-review="0">
-            <div class="fly__company">The Office Manager</div>
-            <blockquote class="fly__quote">"MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation."</blockquote>
-            <div class="fly__author"><strong>CHRIS CANTELL</strong><span>THE OFFICE MANAGER &middot; UPWORK</span></div>
-            <div class="fly__avatar-badge">CC</div>
-          </article>
-          <article class="fly__q" data-review="1">
-            <div class="fly__company">American Life Insurance</div>
-            <blockquote class="fly__quote">"I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding."</blockquote>
-            <div class="fly__author"><strong>SAMANTHA VENEGAS</strong><span>AMERICAN LIFE INSURANCE &middot; UPWORK</span></div>
-            <div class="fly__avatar-badge">SV</div>
-          </article>
-          <article class="fly__q" data-review="2">
-            <div class="fly__company">Storybook Experience</div>
-            <blockquote class="fly__quote">"Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish."</blockquote>
-            <div class="fly__author"><strong>GREG PITRE</strong><span>STORYBOOK EXPERIENCE &middot; UPWORK</span></div>
-            <div class="fly__avatar-badge">GP</div>
-          </article>
-          <article class="fly__q" data-review="3">
-            <div class="fly__company">Aptoro</div>
-            <blockquote class="fly__quote">"Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner."</blockquote>
-            <div class="fly__author"><strong>ARDY</strong><span>APTORO &middot; DIRECT CLIENT</span></div>
-            <div class="fly__avatar-badge">AR</div>
-          </article>
-          <article class="fly__q" data-review="4">
-            <div class="fly__company">GoHighLevel Deliverability</div>
-            <blockquote class="fly__quote">"Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again."</blockquote>
-            <div class="fly__author"><strong>UPWORK CLIENT</strong><span>MAILGUN SETUP FOR GOHIGHLEVEL &middot; UPWORK</span></div>
-            <div class="fly__avatar-badge">UC</div>
-          </article>
+          <div class="fly__company" id="review-company">The Office Manager</div>
+          <blockquote class="fly__quote" id="review-quote">
+            &ldquo;MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation.&rdquo;
+          </blockquote>
+          <div class="fly__author">
+            <strong id="review-name">CHRIS CANTELL</strong>
+            <span id="review-role">THE OFFICE MANAGER &middot; UPWORK</span>
+          </div>
+          <div class="fly__avatar-badge" id="review-initials">CC</div>
         </div>
 
         <div class="fly__controls">
@@ -396,7 +355,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
         </header>
 
         <!-- Playable Voice AI Studio Console -->
-        <div class="voice-console voice-console--editorial reveal">
+        <div class="voice-console reveal">
           <div class="voice-console__left">
             <div class="voice-tabs" role="tablist" aria-label="Recorded AI voice calls">
               <button class="voice-tab is-active" type="button" role="tab" aria-selected="true" data-demo-id="roofing-emergency">
@@ -457,29 +416,38 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <article class="theme-row">
             <div class="theme-row__num">01</div>
             <div class="theme-row__main">
+              <span class="micro-label micro-label--accent">CAPABILITY</span>
               <h3>AI VOICE RECEPTIONISTS &amp; OUTBOUND AGENTS</h3>
               <p>Natural phone assistants that answer missed calls in 2 seconds, qualify leads, book straight into your calendar, and sync every note to CRM.</p>
+            </div>
+            <div class="theme-row__actions">
+              <a class="btn-solid btn-solid--sm" href="#contact" data-prefill-need="AI Voice Receptionist">BUILD MY VOICE AGENT</a>
             </div>
           </article>
 
           <article class="theme-row">
             <div class="theme-row__num">02</div>
             <div class="theme-row__main">
+              <span class="micro-label micro-label--accent">CAPABILITY</span>
               <h3>GOHIGHLEVEL CRM, PIPELINES &amp; SUB-ACCOUNTS</h3>
               <p>Clean stages, instant SMS/email follow-ups, calendar sync, no-show recovery, and snapshot setups built to scale across agency clients.</p>
+            </div>
+            <div class="theme-row__actions">
+              <a class="btn-solid btn-solid--sm" href="#contact" data-prefill-need="GoHighLevel CRM & Pipelines">SCOPE MY GHL BUILD</a>
             </div>
           </article>
 
           <article class="theme-row">
             <div class="theme-row__num">03</div>
             <div class="theme-row__main">
+              <span class="micro-label micro-label--accent">CAPABILITY</span>
               <h3>N8N WORKFLOWS &amp; CUSTOM API INTEGRATIONS</h3>
               <p>When native triggers hit a wall, I connect GoHighLevel with ElevenLabs, Twilio, Xero, Slack, and custom webhooks so data flows with zero manual copy-paste.</p>
             </div>
+            <div class="theme-row__actions">
+              <a class="btn-solid btn-solid--sm" href="#contact" data-prefill-need="n8n & Workflow Automation">CONNECT MY STACK</a>
+            </div>
           </article>
-        </div>
-        <div class="themes-cta reveal">
-          <a class="btn-solid" href="#contact" data-label="START PROJECT SURVEY"><span data-label="START PROJECT SURVEY">START PROJECT SURVEY</span></a>
         </div>
 
         <!-- 4-Column Editorial Index (mirrors Gui's "Some of the stages I've stood on") -->
@@ -507,11 +475,12 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <span class="vault__serif">INTO SYSTEMS THAT BOOK ON AUTOPILOT</span>
         </h2>
         <div class="vault__top-actions">
-          <a class="btn-outline btn-outline--dark" href="https://www.youtube.com/@automationwithabdullah" target="_blank" rel="noopener noreferrer" data-label="WATCH BUILDS ON YOUTUBE"><span data-label="WATCH BUILDS ON YOUTUBE">WATCH BUILDS ON YOUTUBE</span></a>
+          <a class="btn-solid" href="#contact">START PROJECT SURVEY</a>
+          <a class="btn-outline btn-outline--dark" href="https://www.youtube.com/@automationwithabdullah" target="_blank" rel="noopener noreferrer">WATCH BUILDS ON YOUTUBE</a>
         </div>
       </div>
 
-      <div class="vault__ribbon vault__ribbon--quiet" aria-hidden="true">
+      <div class="vault__ribbon" aria-hidden="true">
         <div class="vault__ribbon-track">
           <span>54+ PROJECTS COMPLETED &nbsp;&#10022;&nbsp; 100% JOB SUCCESS &nbsp;&#10022;&nbsp; US &middot; UK &middot; AU &nbsp;&#10022;&nbsp; </span>
           <span>54+ PROJECTS COMPLETED &nbsp;&#10022;&nbsp; 100% JOB SUCCESS &nbsp;&#10022;&nbsp; US &middot; UK &middot; AU &nbsp;&#10022;&nbsp; </span>
@@ -519,131 +488,139 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
         </div>
       </div>
 
-      <div class="vault-reel reel" id="vault-reel" data-reel style="--reel-p: 0; --rp: 0;">
-        <div class="vault-reel__stick reel__stick">
-          <div class="reel__band" aria-hidden="true">SYSTEMS THAT BOOK ON AUTOPILOT</div>
-          <div class="vault__track reel__track" id="vault-track">
+      <div class="vault-reel" id="vault-reel" style="--reel-p: 0;">
+        <div class="vault-reel__stick">
+          <div class="vault__track" id="vault-track">
 
-            <article class="vault-card reel__item vault-card--01 reveal" data-bg="#1d4d38">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">01</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--01 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">01</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">01</span>
-                <img src="${V6_ASSETS.work.eleLogistics}" alt="ELE Logistics driver recruitment funnel and AI intake pipeline" width="800" height="450">
+                <img src="/v6/assets/work-ele-logistics.svg" alt="ELE Logistics driver recruitment funnel and AI intake pipeline" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; APPS SCRIPT &middot; GEMINI AI &middot; A2P SMS</span>
-                <h3 class="reel__name">ELE Logistics Driver Funnel &amp; AI Intake</h3>
-                <p>Indeed driver leads, AI resume parsing, and CRM onboarding for a US fleet.</p>
-                <a class="vault-card__link reel__go" href="#contact">VIEW PROJECT</a>
+                <h3>ELE Logistics Driver Funnel &amp; AI Intake</h3>
+                <p>Automated Indeed driver lead capture, AI resume parsing, CRM pipeline routing, and compliant driver onboarding funnel for a US logistics fleet.</p>
+                <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--02 reveal" data-bg="#245c40">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">02</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--02 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">02</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">02</span>
-                <img src="${V6_ASSETS.work.instantLeadTap}" alt="Instant Lead Tap outbound engine: Instantly outbound, reply webhook, n8n routing, GoHighLevel pipeline and purchase stop" width="800" height="450">
+                <img src="/v6/assets/work-instant-lead-tap.svg" alt="Instant Lead Tap outbound engine: Instantly outbound, reply webhook, n8n routing, GoHighLevel pipeline and purchase stop" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; INSTANTLY &middot; N8N &middot; WEBHOOKS</span>
-                <h3 class="reel__name">Instant Lead Tap Outbound &amp; GHL Engine</h3>
-                <p>Cold outreach to GHL, live reply routing, and purchase-stop follow-up.</p>
-                <a class="vault-card__link reel__go" href="#contact">VIEW PROJECT</a>
+                <h3>Instant Lead Tap Outbound &amp; GHL Engine</h3>
+                <p>End-to-end cold outreach to GHL pipeline automation, live reply routing, warm follow-up sequences, and purchase-stop logic for The Office Manager.</p>
+                <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--03 reveal" data-bg="#1a4634">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">03</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--03 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">03</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">03</span>
-                <img src="${V6_ASSETS.work.virtualSalesDream}" alt="Virtual Sales Dream member portal and GoHighLevel funnel system" width="800" height="450">
+                <img src="/v6/assets/work-virtual-sales-dream.svg" alt="Virtual Sales Dream member portal and GoHighLevel funnel system" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; MEMBERSHIP &middot; STRIPE &middot; AUTOMATIONS</span>
-                <h3 class="reel__name">Virtual Sales Dream Member Portal &amp; Funnels</h3>
-                <p>Member portal, coaching membership, and automated onboarding funnels.</p>
-                <a class="vault-card__link reel__go" href="#contact">VIEW PROJECT</a>
+                <h3>Virtual Sales Dream Member Portal &amp; Funnels</h3>
+                <p>Full client portal, coaching membership, automated onboarding, and high-converting funnel system built for Samantha Venegas.</p>
+                <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--04 reveal" data-bg="#2a6848">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">04</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--04 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">04</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">04</span>
-                <img src="${V6_ASSETS.work.teemaiRebuild}" alt="TeemAI enterprise HTML to GoHighLevel funnel rebuild" width="800" height="450">
+                <img src="/v6/assets/work-teemai-rebuild.svg" alt="TeemAI enterprise HTML to GoHighLevel funnel rebuild" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; CUSTOM CSS/JS &middot; FUNNELS</span>
-                <h3 class="reel__name">TeemAI Enterprise HTML-to-GHL Rebuild</h3>
-                <p>Pixel-accurate HTML funnel migration and CRM automation for TeemAI.</p>
-                <a class="vault-card__link reel__go" href="#contact">VIEW PROJECT</a>
+                <h3>TeemAI Enterprise HTML-to-GHL Rebuild</h3>
+                <p>232-hour pixel-accurate custom HTML funnel migration and CRM automation architecture for Greg Pitre&rsquo;s TeemAI.</p>
+                <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--05 reveal" data-bg="#163d2e">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">05</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--05 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">05</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">05</span>
-                <img src="${V6_ASSETS.work.stealthSeminar}" alt="StealthSeminar to GoHighLevel live webhook API bridge" width="800" height="450">
+                <img src="/v6/assets/work-stealthseminar-api.svg" alt="StealthSeminar to GoHighLevel live webhook API bridge" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">NODE.JS &middot; LARAVEL &middot; WEBHOOKS &middot; GHL API</span>
-                <h3 class="reel__name">StealthSeminar to GHL Live Webhook API</h3>
-                <p>Live webinar attendance sync into GoHighLevel pipelines and follow-ups.</p>
-                <a class="vault-card__link reel__go" href="#contact">VIEW PROJECT</a>
+                <h3>StealthSeminar to GHL Live Webhook API</h3>
+                <p>Custom real-time webinar attendance sync into GoHighLevel pipelines and segmented follow-ups, delivered in under 24 hours.</p>
+                <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--06 reveal" data-bg="#21543c">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">06</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--06 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">06</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">06</span>
-                <img src="${V6_ASSETS.work.executiveSmash}" alt="Executive Smash Repairs AI Voice and GoHighLevel CRM pipeline" width="800" height="450">
+                <img src="/v6/assets/work-executive-smash.jpg" alt="Executive Smash Repairs AI Voice and GoHighLevel CRM pipeline" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">ELEVENLABS VOICE AI &middot; TWILIO &middot; GOHIGHLEVEL</span>
-                <h3 class="reel__name">Executive Smash Repairs AI Voice &amp; CRM</h3>
-                <p>24/7 AI reception, quote intake, and CRM booking for smash repairs.</p>
-                <a class="vault-card__link reel__go" href="${V6_CASE_STUDIES.executiveSmash}">VIEW PROJECT</a>
+                <h3>Executive Smash Repairs AI Voice &amp; CRM</h3>
+                <p>24/7 AI phone reception, repair quote intake, call transcription, and automated CRM booking for an Australian smash repair leader.</p>
+                <a class="vault-card__link" href="/work/executive-smash-repairs-workflow-automation">Read case study &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card reel__item vault-card--07 reveal" data-bg="#1b4a36">
-              <span class="vault-card__ghost reel__ghost" aria-hidden="true">07</span>
-              <div class="vault-card__media reel__shot">
+            <article class="vault-card vault-card--07 reveal">
+              <span class="vault-card__ghost" aria-hidden="true">07</span>
+              <div class="vault-card__media">
                 <span class="vault-card__num">07</span>
-                <img src="${V6_ASSETS.work.americanLife}" alt="American Life Insurance CRM architecture: agency snapshot, multi-subaccount provisioning, lead routing, automated follow-up" width="800" height="450">
+                <img src="/v6/assets/work-american-life.svg" alt="American Life Insurance CRM architecture: agency snapshot, multi-subaccount provisioning, lead routing, automated follow-up" width="800" height="450">
               </div>
-              <div class="vault-card__body reel__info">
+              <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; AGENCY SNAPSHOTS &middot; AUTOMATIONS</span>
-                <h3 class="reel__name">American Life Insurance Multi-Subaccount Setup</h3>
-                <p>Multi-agent CRM, lead routing, and automated insurance follow-up.</p>
-                <a class="vault-card__link reel__go" href="${V6_CASE_STUDIES.americanLife}">VIEW PROJECT</a>
+                <h3>American Life Insurance Multi-Subaccount Setup</h3>
+                <p>Scalable multi-agent CRM architecture, lead routing, and automated follow-up workflows across insurance teams.</p>
+                <a class="vault-card__link" href="/work/american-life-insurance-lead-appointment-automation">Read case study &rarr;</a>
               </div>
             </article>
 
           </div>
-          <div class="vault__hud reel__hud" aria-label="Projects scroll progress">
+          <div class="vault__hud" aria-label="Projects scroll progress">
             <span class="micro-label micro-label--accent" id="vault-counter">01 / 07</span>
-            <div class="vault__hud-bar reel__bar"><span id="vault-bar-fill"></span></div>
+            <div class="vault__hud-bar"><span id="vault-bar-fill" style="width: 14.3%"></span></div>
             <span class="vault__hud-title" id="vault-active-name">ELE Logistics Funnel</span>
           </div>
         </div>
       </div>
 
       <div class="wrap">
-        <div class="walk-strip walk-strip--editorial reveal">
-          <a class="walk-card" href="https://cap.so/s/pm12m2pc9fwnxmw" target="_blank" rel="noopener noreferrer">
-            <img src="${V6_ASSETS.work.instantLeadTap}" alt="">
-            <strong>CRM Setup Walkthrough</strong>
+        <div class="walk-strip reveal">
+          <a class="walk-pill" href="https://cap.so/s/pm12m2pc9fwnxmw" target="_blank" rel="noopener noreferrer">
+            <span class="walk-pill__play">&#9654;</span>
+            <div>
+              <strong>CRM Setup Walkthrough</strong>
+              <span>Pipelines, follow-ups &amp; calendars</span>
+            </div>
           </a>
-          <a class="walk-card" href="https://cap.so/s/4wrbjgegz639jyp" target="_blank" rel="noopener noreferrer">
-            <img src="${V6_ASSETS.work.executiveSmash}" alt="">
-            <strong>Voice AI Booking Demo</strong>
+          <a class="walk-pill" href="https://cap.so/s/4wrbjgegz639jyp" target="_blank" rel="noopener noreferrer">
+            <span class="walk-pill__play">&#9654;</span>
+            <div>
+              <strong>Voice AI Booking Demo</strong>
+              <span>Live qualification &amp; CRM update</span>
+            </div>
           </a>
-          <a class="walk-card" href="https://cap.so/s/zqvt3pgejwhdqfb" target="_blank" rel="noopener noreferrer">
-            <img src="${V6_ASSETS.work.stealthSeminar}" alt="">
-            <strong>n8n Custom Integrations</strong>
+          <a class="walk-pill" href="https://cap.so/s/zqvt3pgejwhdqfb" target="_blank" rel="noopener noreferrer">
+            <span class="walk-pill__play">&#9654;</span>
+            <div>
+              <strong>n8n Custom Integrations</strong>
+              <span>Connecting GHL beyond native tools</span>
+            </div>
           </a>
         </div>
       </div>
@@ -653,13 +630,9 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     <section class="social-showcase" id="gallery" data-nav-theme="light">
 
       <!-- True 3D Rotating Cylinder Belt -->
-      <div class="turb turb--belt" data-turb aria-label="Clients and platforms showcase">
-        <div class="turb__stage">
-          <div class="turb__scene" id="belt-3d-ring">
-            <div class="turb__ring turb__ring--a"><span class="turb__w">GOHIGHLEVEL  ELEVENLABS  N8N  TWILIO  VAPI  UPWORK</span></div>
-            <div class="turb__ring turb__ring--b"><span class="turb__w">The Office Manager  American Life  Executive Smash  Aptoro</span></div>
-          </div>
-          <div class="turb__veil" aria-hidden="true"></div>
+      <div class="belt-3d-wrap" aria-label="Clients and platforms showcase">
+        <div class="belt-3d-stage">
+          <div class="belt-3d-ring" id="belt-3d-ring"></div>
         </div>
       </div>
 
@@ -678,14 +651,12 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
 
       <!-- Curved 3D Perspective Photo Fan (mirrors Gui's social gallery) -->
       <div class="fan-wrap reveal">
-        <div class="fan-deck arc" id="fan-deck" data-arc style="--fan-f: 0.25; --f: 0.25; --phi: 0deg;">
-          <div class="arc__scene">
-            <figure class="fan-card arc__card" style="--i: -2;"><div class="arc__pic"><img src="${V6_ASSETS.fan[0]}" alt="Md Abdullah outdoors portrait 1"></div></figure>
-            <figure class="fan-card arc__card" style="--i: -1;"><div class="arc__pic"><img src="${V6_ASSETS.fan[1]}" alt="Md Abdullah outdoors portrait 2"></div></figure>
-            <figure class="fan-card arc__card is-center" style="--i: 0;"><div class="arc__pic"><img src="${V6_ASSETS.fan[2]}" alt="Md Abdullah mountain sunrise portrait"></div></figure>
-            <figure class="fan-card arc__card" style="--i: 1;"><div class="arc__pic"><img src="${V6_ASSETS.fan[3]}" alt="Md Abdullah smiling portrait"></div></figure>
-            <figure class="fan-card arc__card" style="--i: 2;"><div class="arc__pic"><img src="${V6_ASSETS.fan[4]}" alt="Md Abdullah full outdoor portrait"></div></figure>
-          </div>
+        <div class="fan-deck" id="fan-deck" style="--fan-f: 0.25;">
+          <figure class="fan-card fan-card--1" style="--i: -2;"><img src="/v6/assets/fan-1.jpg" alt="Md Abdullah outdoors portrait 1"></figure>
+          <figure class="fan-card fan-card--2" style="--i: -1;"><img src="/v6/assets/fan-2.jpg" alt="Md Abdullah outdoors portrait 2"></figure>
+          <figure class="fan-card fan-card--3 is-center" style="--i: 0;"><img src="/v6/assets/fan-3.jpg" alt="Md Abdullah mountain sunrise portrait"></figure>
+          <figure class="fan-card fan-card--4" style="--i: 1;"><img src="/v6/assets/fan-4.jpg" alt="Md Abdullah smiling portrait"></figure>
+          <figure class="fan-card fan-card--5" style="--i: 2;"><img src="/v6/assets/fan-5.jpg" alt="Md Abdullah full outdoor portrait"></figure>
         </div>
       </div>
     </section>
@@ -697,22 +668,37 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <!-- Left Dark Forest Panel -->
           <aside class="survey-left">
             <div class="survey-left__top">
+              <div class="survey-step-badge" id="survey-step-badge">STEP 01 OF 04</div>
               <div class="survey-progress-track">
                 <div class="survey-progress-fill" id="survey-progress-fill" style="width: 25%"></div>
               </div>
               <h2 class="survey-left__title">
-                <span>LET'S</span>
-                <em>TALK.</em>
+                <span>LET&rsquo;S</span>
+                <em>BUILD.</em>
               </h2>
-              <p class="survey-left__sub">Tell me what you want to build.</p>
+              <p class="survey-left__sub">Skip the boring wall of text. Tap your options in 20 seconds and share minimal contact info at the end.</p>
+
+              <!-- Live Summary Receipt -->
+              <div class="survey-receipt" id="survey-receipt">
+                <span class="micro-label micro-label--accent">YOUR PROJECT BRIEF</span>
+                <ul class="receipt-list" id="receipt-list">
+                  <li data-slot="need"><span>Need:</span> <strong class="is-empty">Pick on Step 1</strong></li>
+                  <li data-slot="stage"><span>Setup:</span> <strong class="is-empty">Pick on Step 2</strong></li>
+                  <li data-slot="timeline"><span>Timeline:</span> <strong class="is-empty">Pick on Step 3</strong></li>
+                </ul>
+              </div>
             </div>
 
             <div class="survey-left__bottom">
+              <div class="rate-pills">
+                <span>$15/hr Direct</span>
+                <span>$17.25/hr Upwork</span>
+              </div>
               <div class="personal-note">
-                <img src="${V6_ASSETS.avatar}" alt="Md Abdullah" width="44" height="44">
+                <img src="/v6/assets/avatar.jpg" alt="Md Abdullah" width="44" height="44">
                 <div>
                   <strong>Md Abdullah</strong>
-                  <span>GoHighLevel and Voice AI specialist</span>
+                  <span>Replies come from me personally, not a bot.</span>
                 </div>
               </div>
               <a class="direct-call-link" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">
@@ -730,22 +716,27 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
                 <h3 class="survey-q-title">Pick what we are building together</h3>
                 <div class="option-grid">
                   <button class="opt-card" type="button" data-field="need" data-value="GoHighLevel CRM & Pipelines">
+                    <span class="opt-icon">&#9881;</span>
                     <strong>GoHighLevel CRM &amp; Pipelines</strong>
                     <small>Stages, follow-up, calendars &amp; snapshots</small>
                   </button>
                   <button class="opt-card" type="button" data-field="need" data-value="AI Voice Receptionist">
+                    <span class="opt-icon">&#9742;</span>
                     <strong>AI Voice Receptionist</strong>
                     <small>24/7 inbound/outbound AI phone assistant</small>
                   </button>
                   <button class="opt-card" type="button" data-field="need" data-value="n8n & Workflow Automation">
+                    <span class="opt-icon">&#8644;</span>
                     <strong>n8n &amp; Workflow Automation</strong>
                     <small>Custom APIs, webhooks &amp; cross-app sync</small>
                   </button>
                   <button class="opt-card" type="button" data-field="need" data-value="Funnel or Website Fix">
+                    <span class="opt-icon">&#9998;</span>
                     <strong>Funnel or Website Fix</strong>
                     <small>Landing pages, forms &amp; conversion polish</small>
                   </button>
                   <button class="opt-card opt-card--wide" type="button" data-field="need" data-value="Full System Build">
+                    <span class="opt-icon">&#10022;</span>
                     <strong>Full System Build (CRM + Voice AI + Automation)</strong>
                     <small>Complete lead-to-booking machine built end to end</small>
                   </button>
@@ -758,18 +749,22 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
                 <h3 class="survey-q-title">Where is your setup right now?</h3>
                 <div class="option-grid">
                   <button class="opt-card" type="button" data-field="stage" data-value="Starting from scratch">
+                    <span class="opt-icon">&#10023;</span>
                     <strong>Starting from scratch</strong>
                     <small>Clean slate, ready to build it right the first time</small>
                   </button>
                   <button class="opt-card" type="button" data-field="stage" data-value="Existing setup is messy">
+                    <span class="opt-icon">&#9874;</span>
                     <strong>Existing setup is messy</strong>
                     <small>Workflows misfiring, leads slipping through cracks</small>
                   </button>
                   <button class="opt-card" type="button" data-field="stage" data-value="Scaling client sub-accounts">
+                    <span class="opt-icon">&#9650;</span>
                     <strong>Scaling client sub-accounts</strong>
                     <small>Agency needing repeatable snapshots &amp; AI rollouts</small>
                   </button>
                   <button class="opt-card" type="button" data-field="stage" data-value="Urgent fix needed">
+                    <span class="opt-icon">&#9889;</span>
                     <strong>Urgent fix needed</strong>
                     <small>Something live needs fast troubleshooting</small>
                   </button>
@@ -782,18 +777,22 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
                 <h3 class="survey-q-title">How fast and how do you prefer to work?</h3>
                 <div class="option-grid">
                   <button class="opt-card" type="button" data-field="timeline" data-value="Urgent this week">
+                    <span class="opt-icon">&#9201;</span>
                     <strong>Urgent this week</strong>
                     <small>Need kickoff and momentum right away</small>
                   </button>
                   <button class="opt-card" type="button" data-field="timeline" data-value="Launching this month">
+                    <span class="opt-icon">&#128197;</span>
                     <strong>Launching this month</strong>
                     <small>Steady build, test, and smooth handover</small>
                   </button>
                   <button class="opt-card" type="button" data-field="timeline" data-value="Hourly ($15/hr Direct or $17.25/hr Upwork)">
+                    <span class="opt-icon">&#9733;</span>
                     <strong>Hourly ($15/hr Direct or $17.25/hr Upwork)</strong>
                     <small>Flexible ongoing support &amp; builds</small>
                   </button>
                   <button class="opt-card" type="button" data-field="timeline" data-value="Fixed project scope">
+                    <span class="opt-icon">&#10003;</span>
                     <strong>Fixed project scope</strong>
                     <small>Clear deliverables and flat milestone price</small>
                   </button>
@@ -833,7 +832,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
                 <div class="selected-chips" id="done-chips"></div>
                 <pre class="done-summary" id="done-summary"></pre>
                 <div class="done-actions">
-                  <a class="btn-solid" id="done-mailto" href="mailto:abdullah.dev.it@gmail.com" data-label="SEND VIA EMAIL"><span data-label="SEND VIA EMAIL">SEND VIA EMAIL</span></a>
+                  <a class="btn-solid" id="done-mailto" href="mailto:abdullah.dev.it@gmail.com">SEND VIA EMAIL</a>
                   <button class="btn-ghost-ink" type="button" id="done-copy">COPY BRIEF</button>
                   <a class="btn-ghost-ink" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">BOOK A 15-MIN CALL</a>
                   <button class="btn-back" type="button" id="survey-reset">START ANOTHER BRIEF</button>
@@ -846,8 +845,8 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               <div class="survey-nav" id="survey-nav">
                 <button class="btn-back" type="button" id="survey-back" hidden>&larr; Back</button>
                 <div class="survey-nav__right">
-                  <button class="btn-solid" type="button" id="survey-next" data-label="NEXT STEP &rarr;"><span data-label="NEXT STEP &rarr;">NEXT STEP &rarr;</span></button>
-                  <button class="btn-solid" type="submit" id="survey-submit" hidden data-label="SEND PROJECT BRIEF &rarr;"><span data-label="SEND PROJECT BRIEF &rarr;">SEND PROJECT BRIEF &rarr;</span></button>
+                  <button class="btn-solid" type="button" id="survey-next">NEXT STEP &rarr;</button>
+                  <button class="btn-solid" type="submit" id="survey-submit" hidden>SEND PROJECT BRIEF &rarr;</button>
                 </div>
               </div>
             </form>
@@ -857,15 +856,13 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     </section>
   </main>
 
-  <div class="foot__rise" id="foot-rise" aria-hidden="true"><i></i><b></b></div>
-
-  <!-- 9. EDITORIAL DARK FOOTER -->
-  <footer class="foot" data-nav-theme="dark" data-view>
+  <!-- 9. EDITORIAL DARK FOOTER (mirrors guiferreira.com/en/ footer + spinning circular stamp!) -->
+  <footer class="foot" data-nav-theme="dark">
     <div class="wrap foot__inner">
       <div class="foot__top">
         <div class="foot__hero">
           <div class="foot__sig">
-            <img src="${V6_ASSETS.mark}" alt="" width="34" height="34">
+            <img src="/v6/assets/ma-mark.svg" alt="" width="34" height="34">
             <span>Md <em>Abdullah</em></span>
           </div>
           <h2 class="foot__title">
@@ -873,8 +870,8 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
             <span class="foot__serif">THAT NEVER SLEEP.</span>
           </h2>
           <div class="foot__ctas">
-            <a class="btn-solid" href="#contact" data-label="START PROJECT SURVEY"><span data-label="START PROJECT SURVEY">START PROJECT SURVEY</span></a>
-            <a class="btn-outline btn-outline--dark" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer" data-label="BOOK FREE 15-MIN CALL"><span data-label="BOOK FREE 15-MIN CALL">BOOK FREE 15-MIN CALL</span></a>
+            <a class="btn-solid" href="#contact">START PROJECT SURVEY</a>
+            <a class="btn-outline btn-outline--dark" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">BOOK FREE 15-MIN CALL</a>
           </div>
         </div>
 
@@ -893,8 +890,8 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           </svg>
           <span class="spin-stamp__core" aria-hidden="true">&#8599;</span>
           </a>
-          <figure class="foot__portrait foot__bust">
-            <img src="${V6_ASSETS.aboutEditorial}" alt="Md Abdullah portrait" width="400" height="600">
+          <figure class="foot__portrait">
+            <img src="/v6/assets/avatar.jpg" alt="Md Abdullah portrait" width="400" height="400">
           </figure>
         </div>
       </div>
