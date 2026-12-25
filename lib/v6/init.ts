@@ -18,181 +18,153 @@ export function initV6Home(): () => void {
     cleanups.push(() => target.removeEventListener(type, listener, options));
   };
 
-
   const CAP_EMBED_URL = "https://cap.so/embed/mqtf291b8cnr3ma?autoplay=1";
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+  const clamp01 = (v: number) => clamp(v, 0, 1);
+  const range = (v: number, a: number, b: number) => clamp01((v - a) / Math.max(0.0001, b - a));
+  const setVar = (el: HTMLElement | null, name: string, value: string | number) => {
+    if (!el) return;
+    el.style.setProperty(name, typeof value === "number" ? value.toFixed(4) : value);
+  };
 
-  /* 0. LENIS SMOOTH SCROLL (matches guiferreira.com/en/ inertia) */
   let lenis: Lenis | null = null;
   let rafId = 0;
-  let originalScrollTo: typeof window.scrollTo | null = null;
   if (!prefersReducedMotion) {
     try {
       lenis = new Lenis({
-        duration: 1.15,
-        easing: (t: number) => Math.min(1, 1.001 + Math.pow(2, -10 * t) * -1),
-        smoothWheel: true
+        anchors: true,
+        lerp: 0.09,
+        smoothWheel: true,
       });
     } catch {
       lenis = null;
     }
   }
 
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    on(anchor, "click", (e) => {
-      const href = anchor.getAttribute("href");
-      if (!href || href === "#") return;
-      const target = document.querySelector(href);
-      if (!target) return;
-      if (lenis) {
-        e.preventDefault();
-        lenis.scrollTo(target as HTMLElement, { offset: 0 });
-      }
-    });
+  document.querySelectorAll<HTMLElement>(".btn-solid, .btn-outline").forEach((btn) => {
+    if (btn.querySelector(".btn-label")) return;
+    const label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (!label) return;
+    const wrap = document.createElement("span");
+    wrap.className = "btn-label";
+    wrap.setAttribute("data-label", label);
+    wrap.innerHTML = btn.innerHTML;
+    btn.innerHTML = "";
+    btn.appendChild(wrap);
   });
 
-  /* 1. ADAPTIVE HEADER THEME (Dark / Light + Dark Footer bottom probe) */
   const nav = document.getElementById("site-nav");
-  const themedSections = Array.from(document.querySelectorAll("[data-nav-theme]"));
-  const footerEl = document.querySelector("footer[data-nav-theme]");
+  const themedSections = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-theme]"));
+  const footerEl = document.querySelector<HTMLElement>("footer[data-nav-theme]");
 
   function updateNavTheme() {
     if (!nav || !themedSections.length) return;
     const probeY = 44;
     let activeTheme = themedSections[0].getAttribute("data-nav-theme") || "dark";
-
     for (const sec of themedSections) {
       const r = sec.getBoundingClientRect();
-      if (r.top <= probeY) {
-        activeTheme = sec.getAttribute("data-nav-theme") || "dark";
-      }
+      if (r.top <= probeY) activeTheme = sec.getAttribute("data-nav-theme") || "dark";
     }
-
+    const fly = document.getElementById("reviews");
+    if (fly?.classList.contains("is-light")) {
+      const fr = fly.getBoundingClientRect();
+      if (fr.top <= probeY && fr.bottom > probeY) activeTheme = "light";
+    }
     if (footerEl) {
       const fr = footerEl.getBoundingClientRect();
-      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight + -40;
+      const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
       if (fr.top <= probeY || (nearBottom && fr.top < window.innerHeight * 0.55)) {
         activeTheme = footerEl.getAttribute("data-nav-theme") || "dark";
       }
     }
-
     nav.setAttribute("data-theme", activeTheme);
   }
 
-  /* 2. MOBILE NAVIGATION */
-  const burger = document.querySelector(".nav__burger");
+  const burger = document.querySelector<HTMLElement>(".nav__burger");
   const drawer = document.getElementById("mobile-drawer");
+  let lastFocus: HTMLElement | null = null;
+
+  function setDrawer(open: boolean) {
+    if (!burger || !drawer) return;
+    burger.setAttribute("aria-expanded", String(open));
+    burger.classList.toggle("is-open", open);
+    drawer.classList.toggle("is-open", open);
+    if (open) {
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : burger;
+      drawer.hidden = false;
+      document.body.style.overflow = "hidden";
+      lenis?.stop();
+    } else {
+      drawer.hidden = true;
+      document.body.style.overflow = "";
+      lenis?.start();
+      lastFocus?.focus();
+    }
+  }
+
   if (burger && drawer) {
     on(burger, "click", () => {
-      const open = burger.getAttribute("aria-expanded") === "true";
-      burger.setAttribute("aria-expanded", String(!open));
-      drawer.hidden = open;
+      setDrawer(burger.getAttribute("aria-expanded") !== "true");
     });
     drawer.querySelectorAll("a").forEach((a) => {
-      on(a, "click", () => {
-        burger.setAttribute("aria-expanded", "false");
-        drawer.hidden = true;
-      });
+      on(a, "click", () => setDrawer(false));
     });
   }
 
-  /* 3. HERO INTERACTIVE LENS */
-  const heroStage = document.querySelector(".hero__stage");
+  const heroStage = document.querySelector<HTMLElement>(".hero__stage");
   const heroLens = document.getElementById("hero-lens");
-  if (heroStage && heroLens) {
+  const spot = { x: 62, y: 42, r: 0, tx: 62, ty: 42, tr: 0, active: false, amount: 0 };
+  if (heroStage && heroLens && !prefersReducedMotion && window.matchMedia("(hover: hover)").matches) {
     on(heroStage, "pointermove", (event) => {
       const e = event as PointerEvent;
-      const r = heroStage.getBoundingClientRect();
-      const mx = ((e.clientX + -r.left) / r.width) * 100;
-      const my = ((e.clientY + -r.top) / r.height) * 100;
-      heroLens.style.setProperty("--mx", mx.toFixed(1) + "%");
-      heroLens.style.setProperty("--my", my.toFixed(1) + "%");
+      const box = heroStage.getBoundingClientRect();
+      spot.tx = ((e.clientX - box.left) / Math.max(1, box.width)) * 100;
+      spot.ty = ((e.clientY - box.top) / Math.max(1, box.height)) * 100;
+      spot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.19;
+      spot.active = true;
+    });
+    on(heroStage, "pointerleave", () => {
+      spot.active = false;
     });
   }
 
-  /* 4. SCROLL REVEALS */
+  let revObs: IntersectionObserver | null = null;
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
-    const revObs = new IntersectionObserver(
+    revObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-in");
-            revObs.unobserve(entry.target);
+            revObs?.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.08 }
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
     );
-    revealEls.forEach((el) => revObs.observe(el));
+    revealEls.forEach((el) => revObs?.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("is-in"));
   }
 
-  /* 5. TESTIMONIALS "FLY" STAGE (Pinned & Scroll-Scrubbed) */
-  const REVIEWS = [
-    {
-      company: "The Office Manager",
-      quote: "MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation.",
-      name: "CHRIS CANTELL",
-      role: "THE OFFICE MANAGER · UPWORK",
-      initials: "CC"
-    },
-    {
-      company: "American Life Insurance",
-      quote: "I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding.",
-      name: "SAMANTHA VENEGAS",
-      role: "AMERICAN LIFE INSURANCE · UPWORK",
-      initials: "SV"
-    },
-    {
-      company: "Storybook Experience",
-      quote: "Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish.",
-      name: "GREG PITRE",
-      role: "STORYBOOK EXPERIENCE · UPWORK",
-      initials: "GP"
-    },
-    {
-      company: "Aptoro",
-      quote: "Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner.",
-      name: "ARDY",
-      role: "APTORO · DIRECT CLIENT",
-      initials: "AR"
-    },
-    {
-      company: "GoHighLevel Deliverability",
-      quote: "Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again.",
-      name: "UPWORK CLIENT",
-      role: "MAILGUN SETUP FOR GOHIGHLEVEL · UPWORK",
-      initials: "UC"
-    }
-  ];
-
-  let reviewIdx = 0;
   const flySection = document.getElementById("reviews");
+  const flyQuotes = Array.from(document.querySelectorAll<HTMLElement>(".fly__q"));
   const orbitCards = Array.from(document.querySelectorAll<HTMLElement>(".fly .orbit-card"));
   const ORBIT_VECTORS = [
     { ax: -36, ay: -28, rot: -7, phase: 0.0 },
     { ax: -33, ay: 27, rot: 6, phase: 0.25 },
     { ax: 36, ay: -26, rot: 8, phase: 0.5 },
-    { ax: 34, ay: 28, rot: -6, phase: 0.75 }
+    { ax: 34, ay: 28, rot: -6, phase: 0.75 },
   ];
-
-  const rStage = document.getElementById("review-stage");
   const rCounter = document.getElementById("review-counter");
-  const rFill = document.getElementById("review-bar-fill");
-  const rCompany = document.getElementById("review-company");
-  const rQuote = document.getElementById("review-quote");
-  const rName = document.getElementById("review-name");
-  const rRole = document.getElementById("review-role");
-  const rInitials = document.getElementById("review-initials");
   const rDotsWrap = document.getElementById("review-dots");
+  let reviewIdx = 0;
 
   function renderReviewDots() {
     if (!rDotsWrap) return;
     rDotsWrap.innerHTML = "";
-    REVIEWS.forEach((_, idx) => {
+    flyQuotes.forEach((_, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fly__dot" + (idx === reviewIdx ? " is-active" : "");
@@ -202,55 +174,48 @@ export function initV6Home(): () => void {
     });
   }
 
-  function applyReviewContent(idx: number, updateBar: boolean) {
-    const item = REVIEWS[idx];
-    if (!item) return;
+  function applyReviewContent(idx: number) {
+    if (!flyQuotes[idx]) return;
     reviewIdx = idx;
-    if (rCounter) rCounter.textContent = "TESTIMONIALS \u00b7 0" + (idx + 1) + " / 0" + REVIEWS.length;
-    if (updateBar && rFill) rFill.style.width = ((idx + 1) / REVIEWS.length) * 100 + "%";
-    if (rCompany) rCompany.textContent = item.company;
-    if (rQuote) rQuote.textContent = "\u201c" + item.quote + "\u201d";
-    if (rName) rName.textContent = item.name;
-    if (rRole) rRole.textContent = item.role;
-    if (rInitials) rInitials.textContent = item.initials;
+    if (rCounter) rCounter.textContent = "TESTIMONIALS \u00b7 0" + (idx + 1) + " / 0" + flyQuotes.length;
+    flyQuotes.forEach((q, i) => {
+      q.classList.toggle("is-on", i === idx);
+      q.classList.toggle("is-out", i < idx);
+    });
+    const rFill = document.getElementById("review-bar-fill");
+    if (rFill && window.innerWidth < 761) {
+      rFill.style.width = ((idx + 1) / Math.max(1, flyQuotes.length)) * 100 + "%";
+    }
     renderReviewDots();
   }
 
   function jumpToReview(nextIdx: number) {
-    const targetIdx = (nextIdx + REVIEWS.length) % REVIEWS.length;
-    if (flySection && window.innerWidth >= 960 && !prefersReducedMotion) {
+    const targetIdx = (nextIdx + flyQuotes.length) % flyQuotes.length;
+    if (flySection && window.innerWidth >= 761 && !prefersReducedMotion) {
       const secTop = flySection.getBoundingClientRect().top + window.scrollY;
-      const travel = Math.max(1, flySection.offsetHeight + -window.innerHeight);
-      const frac = (targetIdx + 0.35) / REVIEWS.length;
-      const destY = Math.round(secTop + travel * frac);
-      applyReviewContent(targetIdx, false);
-      if (lenis) {
-        lenis.scrollTo(destY);
-      } else {
-        window.scrollTo({ top: destY, behavior: "smooth" });
-      }
+      const travel = Math.max(1, flySection.offsetHeight - window.innerHeight);
+      const destY = Math.round(secTop + travel * ((targetIdx + 0.35) / flyQuotes.length));
+      applyReviewContent(targetIdx);
+      if (lenis) lenis.scrollTo(destY);
+      else window.scrollTo({ top: destY, behavior: "smooth" });
     } else {
-      if (rStage) rStage.classList.add("is-switching");
-      setTimeout(() => {
-        applyReviewContent(targetIdx, true);
-        if (rStage) rStage.classList.remove("is-switching");
-      }, 150);
+      applyReviewContent(targetIdx);
     }
   }
 
-  on(document.getElementById("review-prev"), "click", () => jumpToReview(reviewIdx + -1));
+  on(document.getElementById("review-prev"), "click", () => jumpToReview(reviewIdx - 1));
   on(document.getElementById("review-next"), "click", () => jumpToReview(reviewIdx + 1));
   renderReviewDots();
 
-  /* 6. UNIFIED SCROLL CHOREOGRAPHY ENGINE (Blueprint Grade, Hero+Portal, Manifesto, Fly, Vault Reel, Photo Fan) */
   const gradeEl = document.getElementById("blueprint-grade");
   const heroSec = document.getElementById("topo");
-  const manifestoHead = document.querySelector("[data-scroll-lit]");
-  const manifestoWords = manifestoHead ? Array.from(manifestoHead.querySelectorAll(".lit-word")) : [];
+  const manifestoHead = document.querySelector<HTMLElement>("#manifesto [data-scroll-lit]");
+  const aboutLead = document.querySelector<HTMLElement>(".about__lead");
+  const aboutSection = document.getElementById("about");
   const vaultReel = document.getElementById("vault-reel");
   const vaultTrack = document.getElementById("vault-track");
+  const vaultCards = Array.from(document.querySelectorAll<HTMLElement>(".vault-card"));
   const vaultCounter = document.getElementById("vault-counter");
-  const vaultBarFill = document.getElementById("vault-bar-fill");
   const vaultActiveName = document.getElementById("vault-active-name");
   const VAULT_TITLES = [
     "ELE Logistics Funnel",
@@ -259,145 +224,493 @@ export function initV6Home(): () => void {
     "TeemAI GHL Rebuild",
     "StealthSeminar Live API",
     "Executive Smash Repairs",
-    "American Life Insurance"
+    "American Life Insurance",
   ];
-  const fanWrap = document.querySelector(".fan-wrap");
+  const fanWrap = document.querySelector<HTMLElement>(".fan-wrap");
   const fanDeck = document.getElementById("fan-deck");
+  const fanCards = Array.from(document.querySelectorAll<HTMLElement>(".fan-card"));
+  const beltWrap = document.querySelector<HTMLElement>(".belt-3d-wrap");
+  const beltRing = document.getElementById("belt-3d-ring");
+  const beltStage = document.querySelector<HTMLElement>(".belt-3d-stage");
+  const footRise = document.getElementById("foot-rise");
+  const countNodes = Array.from(document.querySelectorAll<HTMLElement>("#about [data-count]"));
+  const aboutStats = Array.from(document.querySelectorAll<HTMLElement>("#about .ed-stat"));
 
-  function syncScrollStages() {
+  function lightWords(root: HTMLElement | null, progress: number, from: number, to: number) {
+    if (!root) return;
+    const words = Array.from(root.querySelectorAll(".lit-word"));
+    if (!words.length) return;
+    const lit = Math.round(range(progress, from, to) * words.length);
+    words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+  }
+
+  let lastScrollY = -1;
+  let prevScrollY = window.scrollY;
+  let vaultTravel = 0;
+  let vaultSkew = 0;
+  let vaultPrevX = 0;
+  let vaultActive = -1;
+  const reelMq = window.matchMedia("(min-width: 761px)");
+
+  function sizeVaultReel() {
+    if (!vaultReel || !vaultTrack) return;
+    const pinned = !prefersReducedMotion && reelMq.matches;
+    vaultReel.classList.toggle("is-pinned", pinned);
+    if (!pinned) {
+      vaultReel.style.height = "";
+      vaultTravel = 0;
+      return;
+    }
+    vaultTravel = Math.max(0, vaultTrack.scrollWidth - window.innerWidth);
+    vaultReel.style.height = window.innerHeight + vaultTravel * 0.65 + "px";
+  }
+
+  sizeVaultReel();
+  on(window, "resize", sizeVaultReel);
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => sizeVaultReel()).catch(() => {});
+  }
+
+  let fanPhi = 0;
+  let fanVel = 0;
+  let fanDrag = false;
+  let fanLastX = 0;
+  let fanSway = 0;
+  let fanTargetSway = 0;
+  if (fanDeck && !prefersReducedMotion) {
+    fanDeck.classList.add("is-live");
+    fanDeck.style.setProperty("--sway", "0");
+    on(fanDeck, "pointerdown", (event) => {
+      const e = event as PointerEvent;
+      fanDrag = true;
+      fanLastX = e.clientX;
+      fanDeck.classList.add("is-drag");
+    });
+    on(window, "pointermove", (event) => {
+      const e = event as PointerEvent;
+      const box = fanDeck.getBoundingClientRect();
+      const over = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+      fanTargetSway = over ? ((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 11 : 0;
+      if (over) {
+        fanCards.forEach((card) => {
+          const pr = card.getBoundingClientRect();
+          card.style.setProperty("--px", clamp(((e.clientX - pr.left) / Math.max(1, pr.width) - 0.5) * 2, -1, 1).toFixed(3));
+          card.style.setProperty("--py", clamp(((e.clientY - pr.top) / Math.max(1, pr.height) - 0.5) * 2, -1, 1).toFixed(3));
+        });
+      }
+      if (!fanDrag) return;
+      const dx = e.clientX - fanLastX;
+      fanLastX = e.clientX;
+      fanVel = dx * 0.12;
+      fanPhi += dx * 0.12;
+    });
+    on(window, "pointerup", () => {
+      fanDrag = false;
+      fanDeck.classList.remove("is-drag");
+    });
+  }
+
+  let beltRot = 0;
+  let beltVel = 0;
+  let beltDrag = false;
+  let beltLastX = 0;
+  let beltTx = 0;
+  let beltTz = 0;
+  let beltTargetTx = 0;
+  let beltTargetTz = 0;
+  let beltPrevT = 0;
+  let beltStep = 36;
+  const beltItems: HTMLElement[] = [];
+  if (beltRing) {
+    const BELT_ITEMS = [
+      { top: "GOHIGHLEVEL", sub: "CRM & Snapshots" },
+      { top: "ELEVENLABS", sub: "Voice AI" },
+      { top: "THE OFFICE MANAGER", sub: "9-Step Onboarding" },
+      { top: "N8N WORKFLOWS", sub: "Custom APIs" },
+      { top: "AMERICAN LIFE", sub: "2,000+ Enrollments" },
+      { top: "TWILIO & VAPI", sub: "24/7 Receptionist" },
+      { top: "EXECUTIVE SMASH", sub: "Repair Pipeline" },
+      { top: "UPWORK TOP RATED", sub: "100% Job Success" },
+      { top: "STORYBOOK EXP", sub: "GHL Rebuild" },
+      { top: "APTORO", sub: "Direct Partner" },
+    ];
+    beltRing.innerHTML = "";
+    beltStep = 360 / BELT_ITEMS.length;
+    BELT_ITEMS.forEach((item) => {
+      const div = document.createElement("div");
+      div.className = "belt-item";
+      div.innerHTML = '<span class="belt-item__top">' + item.top + '</span><span class="belt-item__sub">' + item.sub + "</span>";
+      beltRing.appendChild(div);
+      beltItems.push(div);
+    });
+    layoutBelt();
+  }
+
+  function layoutBelt() {
+    if (!beltItems.length) return;
+    const vw = window.innerWidth || 1440;
+    const radius = vw < 821
+      ? Math.round(clamp(1500 * (1 - 260 / Math.max(220, vw - 84)), 150, 280))
+      : 430;
+    beltItems.forEach((div, idx) => {
+      div.style.transform = "rotateY(" + (idx * beltStep).toFixed(2) + "deg) translateZ(" + radius + "px)";
+    });
+  }
+
+  function beltLabelState(item: HTMLElement, vw: number) {
+    const top = item.querySelector<HTMLElement>(".belt-item__top");
+    const sub = item.querySelector<HTMLElement>(".belt-item__sub");
+    const node = top?.firstChild;
+    const label = top?.textContent || "";
+    let mirrored = false;
+    let span = 0;
+    if (node && label.length) {
+      const range = document.createRange();
+      range.setStart(node, 0);
+      range.setEnd(node, 1);
+      const first = range.getBoundingClientRect();
+      range.setStart(node, label.length - 1);
+      range.setEnd(node, label.length);
+      const last = range.getBoundingClientRect();
+      mirrored = first.left > last.left + 0.5;
+      span = Math.abs(last.right - first.left);
+    }
+    const box = item.getBoundingClientRect();
+    const subBox = sub?.getBoundingClientRect();
+    const pad = vw < 821 ? 14 : 10;
+    const clipped =
+      box.left < pad ||
+      box.right > vw - pad ||
+      (!!subBox && (subBox.left < pad - 2 || subBox.right > vw - (pad - 2)));
+    const readable = span >= Math.max(vw < 821 ? 84 : 96, label.length * (vw < 821 ? 6.4 : 7.1));
+    return { mirrored, span, clipped, readable, box };
+  }
+  if (beltRing && !prefersReducedMotion) {
+    beltRing.classList.add("is-live");
+    on(beltWrap, "pointerdown", (event) => {
+      const e = event as PointerEvent;
+      beltDrag = true;
+      beltLastX = e.clientX;
+    });
+    on(window, "pointermove", (event) => {
+      const e = event as PointerEvent;
+      if (beltWrap) {
+        const box = beltWrap.getBoundingClientRect();
+        beltTargetTx = clamp(((e.clientY - box.top) / Math.max(1, box.height) - 0.5) * -4, -4, 4);
+        beltTargetTz = clamp(((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 6, -6, 6);
+      }
+      if (!beltDrag) return;
+      const dx = e.clientX - beltLastX;
+      beltLastX = e.clientX;
+      beltVel = dx * 0.18;
+      beltRot += dx * 0.18;
+    });
+    on(window, "pointerup", () => {
+      beltDrag = false;
+    });
+  }
+
+  const counted = new WeakSet<HTMLElement>();
+  let countObs: IntersectionObserver | null = null;
+  if ("IntersectionObserver" in window && countNodes.length) {
+    countObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const node = entry.target as HTMLElement;
+          if (counted.has(node)) return;
+          counted.add(node);
+          const target = Number(node.dataset.count || node.textContent || 0);
+          const finalText = node.dataset.count || node.textContent || "";
+          if (!Number.isFinite(target) || target <= 0 || prefersReducedMotion) {
+            node.textContent = finalText;
+            return;
+          }
+          const start = target >= 10 ? Math.max(1, Math.round(target * 0.62)) : Math.max(1, Number((target * 0.62).toFixed(1)));
+          const started = performance.now();
+          const tick = (now: number) => {
+            const p = clamp01((now - started) / 900);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const value = start + (target - start) * eased;
+            node.textContent = target % 1 === 0 ? String(Math.round(value)) : value.toFixed(1);
+            if (p < 1) requestAnimationFrame(tick);
+            else node.textContent = finalText;
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.35 },
+    );
+    countNodes.forEach((node) => countObs?.observe(node));
+  }
+
+  function syncScrollStages(t = 0) {
     const sy = window.scrollY;
     const vh = window.innerHeight || 900;
     const vw = window.innerWidth || 1440;
-    const maxDocScroll = Math.max(1, document.documentElement.scrollHeight + -vh);
-
+    const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     updateNavTheme();
 
-    // A. Fixed Blueprint Grid drift & tilt
-    if (gradeEl) {
-      const gs = clamp(sy / maxDocScroll, 0, 1);
-      const gy = ((sy % 240) / 240) * -28;
-      gradeEl.style.setProperty("--gs", gs.toFixed(4));
-      gradeEl.style.setProperty("--gy", gy.toFixed(2));
+    if (gradeEl && sy !== lastScrollY) {
+      lastScrollY = sy;
+      setVar(gradeEl, "--gs", clamp01(sy / maxDocScroll));
+      setVar(gradeEl, "--gy", (-(sy * 0.06 % 300)).toFixed(2));
     }
+    if (gradeEl) setVar(gradeEl, "--gb", Math.sin(t / 1400));
 
-    // B. Pinned Hero + Scroll-Driven Orbital Portal
     if (heroSec) {
       const r = heroSec.getBoundingClientRect();
-      let p = 0;
-      if (vw >= 960) {
-        const travel = Math.max(1, r.height + -vh);
-        p = clamp(-r.top / travel, 0, 1);
-      } else {
-        p = clamp((vh * 0.8 + -r.top) / Math.max(1, r.height), 0, 1);
+      if (!(r.bottom < -vh || r.top > vh * 2)) {
+        let p = 0;
+        if (vw >= 761) p = clamp01(-r.top / Math.max(1, r.height - vh));
+        const a = vw >= 761 ? clamp01((p - 0.02) / 0.38) : 0;
+        const b = vw >= 761 ? clamp01((p - 0.62) / 0.36) : 0;
+        setVar(heroSec, "--p", p);
+        setVar(heroSec, "--a", a);
+        setVar(heroSec, "--b", b);
+        heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
+        if (!spot.active) {
+          spot.tx = 62 + Math.sin(t / 1900) * 8;
+          spot.ty = 42 + Math.cos(t / 2600) * 6;
+        }
+        spot.x += (spot.tx - spot.x) * 0.1;
+        spot.y += (spot.ty - spot.y) * 0.1;
+        const restR = Math.min(vw, vh) * 0.19;
+        const targetR = (spot.active ? spot.tr || restR : restR) * Math.max(0, 1 - a * 2.5);
+        spot.r += (targetR - spot.r) * 0.08;
+        spot.amount += ((spot.active ? 1 : 0) - spot.amount) * 0.08;
+        const breath = 1 + Math.sin(t / 420) * 0.04;
+        if (heroLens) {
+          heroLens.style.setProperty("--mx", spot.x.toFixed(2) + "%");
+          heroLens.style.setProperty("--my", spot.y.toFixed(2) + "%");
+          heroLens.style.setProperty("--r", (spot.r * breath).toFixed(1) + "px");
+          heroLens.style.setProperty("--spot", spot.amount.toFixed(3));
+        }
       }
-      const a = clamp(p / 0.42, 0, 1);
-      const b = clamp((p + -0.16) / 0.52, 0, 1);
-      heroSec.style.setProperty("--p", p.toFixed(4));
-      heroSec.style.setProperty("--a", a.toFixed(4));
-      heroSec.style.setProperty("--b", b.toFixed(4));
-      heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
     }
 
-    // C. Manifesto scroll-lit words
-    if (manifestoHead && manifestoWords.length) {
+    if (manifestoHead) {
       const r = manifestoHead.getBoundingClientRect();
-      const progress = clamp((vh * 0.85 + -r.top) / (vh * 0.55), 0, 1);
-      const litCount = Math.ceil(progress * manifestoWords.length);
-      manifestoWords.forEach((w, i) => w.classList.toggle("is-lit", i < Math.max(2, litCount)));
+      lightWords(manifestoHead, (vh - r.top) / (vh + r.height), 0.12, 0.4);
+    }
+    if (aboutLead) {
+      const r = aboutLead.getBoundingClientRect();
+      const progress = (vh - r.top) / (vh + r.height);
+      aboutLead.classList.toggle("is-lighting", progress > 0.02 && progress < 0.98);
+      lightWords(aboutLead, progress, 0.12, 0.55);
+    }
+    if (aboutSection) {
+      const r = aboutSection.getBoundingClientRect();
+      if (!(r.bottom < -vh || r.top > vh * 2)) {
+        const progress = clamp01((vh - r.top) / (vh + r.height));
+        aboutStats.forEach((stat, i) => {
+          stat.style.setProperty("--stat-p", clamp01((progress - 0.18 - i * 0.06) / 0.28).toFixed(3));
+        });
+      }
     }
 
-    // D. Pinned Testimonials Fly Stage
-    if (flySection && vw >= 960) {
+    if (flySection && vw >= 761) {
       const r = flySection.getBoundingClientRect();
-      const travel = Math.max(1, r.height + -vh);
-      const flyP = clamp(-r.top / travel, 0, 1);
-      flySection.style.setProperty("--fly-p", flyP.toFixed(4));
-
-      if (rFill) {
-        rFill.style.width = (20 + flyP * 80).toFixed(1) + "%";
+      if (!(r.bottom < -vh || r.top > vh * 2)) {
+        const s = clamp01(-r.top / Math.max(1, r.height - vh));
+        setVar(flySection, "--fly-p", Math.max(0.2, s));
+        setVar(flySection, "--m1", range(s, 0.26, 0.36));
+        setVar(flySection, "--m2", range(s, 0.4, 0.85));
+        const light = s > 0.31;
+        flySection.classList.toggle("is-light", light);
+        flySection.setAttribute("data-nav-theme", light ? "light" : "dark");
+        const quoteBox = flySection.querySelector<HTMLElement>(".fly__q.is-on")?.getBoundingClientRect();
+        orbitCards.forEach((card, i) => {
+          const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
+          const wave = Math.sin(s * Math.PI * 2 + cfg.phase * Math.PI * 2);
+          const depth = 0.5 + 0.5 * wave;
+          const radial = 0.72 + depth * 0.28;
+          let ox = cfg.ax * radial;
+          const oy = cfg.ay * radial + wave * 3;
+          const ok = Math.max(0.72, 0.8 + depth * 0.28);
+          const oo = 0.4 + depth * 0.34;
+          const or = cfg.rot + wave * 4;
+          if (quoteBox) {
+            const halfW = (card.offsetWidth * ok) / 2;
+            const halfH = (card.offsetHeight * ok) / 2;
+            const gap = 28;
+            const cx = vw / 2 + (ox / 100) * vw;
+            const cy = vh / 2 + (oy / 100) * vh;
+            const overlaps =
+              cx + halfW > quoteBox.left - gap &&
+              cx - halfW < quoteBox.right + gap &&
+              cy + halfH > quoteBox.top - gap &&
+              cy - halfH < quoteBox.bottom + gap;
+            if (overlaps) {
+              const dir = ox <= 0 ? -1 : 1;
+              const targetCx = dir < 0 ? quoteBox.left - gap - halfW : quoteBox.right + gap + halfW;
+              const pushed = ((targetCx - vw / 2) / vw) * 100;
+              const maxOut = ((vw / 2 - halfW * 0.28) / vw) * 100;
+              ox = dir < 0 ? Math.max(-maxOut, Math.min(ox, pushed)) : Math.min(maxOut, Math.max(ox, pushed));
+            }
+          }
+          card.style.setProperty("--ox", ox.toFixed(2));
+          card.style.setProperty("--oy", oy.toFixed(2));
+          card.style.setProperty("--ok", ok.toFixed(3));
+          card.style.setProperty("--oo", clamp(oo, 0.22, 0.78).toFixed(3));
+          card.style.setProperty("--or", or.toFixed(2));
+        });
+        const targetIdx = Math.min(flyQuotes.length - 1, Math.floor(s * flyQuotes.length));
+        if (targetIdx !== reviewIdx) applyReviewContent(targetIdx);
       }
-
-      const targetIdx = Math.min(REVIEWS.length + -1, Math.floor(flyP * REVIEWS.length));
-      if (targetIdx !== reviewIdx) {
-        applyReviewContent(targetIdx, false);
-      }
-
-      orbitCards.forEach((card, i) => {
-        const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
-        const wave = Math.sin((flyP * Math.PI * 2) + cfg.phase * Math.PI * 2);
-        const radial = 0.68 + 0.36 * ((flyP + cfg.phase) % 1);
-        const ox = cfg.ax * radial;
-        const oy = cfg.ay * radial + wave * 4;
-        const ok = 0.72 + 0.42 * radial;
-        const oo = 0.24 + 0.46 * (1 + -Math.abs(radial + -0.88));
-        const or = cfg.rot + wave * 5;
-        card.style.setProperty("--ox", ox.toFixed(2));
-        card.style.setProperty("--oy", oy.toFixed(2));
-        card.style.setProperty("--ok", ok.toFixed(3));
-        card.style.setProperty("--oo", clamp(oo, 0.18, 0.78).toFixed(3));
-        card.style.setProperty("--or", or.toFixed(2));
-      });
     }
 
-    // E. Pinned Horizontal Projects Vault Reel
-    if (vaultReel && vaultTrack && vw >= 960) {
+    if (vaultReel && vaultTrack && vaultTravel > 0) {
       const r = vaultReel.getBoundingClientRect();
-      const travel = Math.max(1, r.height + -vh);
-      const reelP = clamp(-r.top / travel, 0, 1);
-      const maxX = Math.max(0, vaultTrack.scrollWidth + -vw + 80);
-      const tx = -reelP * maxX;
-
-      vaultReel.style.setProperty("--reel-p", reelP.toFixed(4));
-      vaultTrack.style.setProperty("--reel-x", tx.toFixed(1) + "px");
-
-      const activeIdx = Math.min(VAULT_TITLES.length + -1, Math.floor(reelP * VAULT_TITLES.length));
-      if (vaultCounter) vaultCounter.textContent = "0" + (activeIdx + 1) + " / 0" + VAULT_TITLES.length;
-      const basePct = 100 / VAULT_TITLES.length;
-      if (vaultBarFill) vaultBarFill.style.width = (basePct + reelP * (100 + -basePct)).toFixed(1) + "%";
-      if (vaultActiveName) vaultActiveName.textContent = VAULT_TITLES[activeIdx];
+      if (!(r.bottom < -vh || r.top > vh * 2)) {
+        const reelP = clamp01(-r.top / Math.max(1, r.height - vh));
+        const x = -reelP * vaultTravel;
+        vaultSkew += ((x - vaultPrevX) * 0.08 - vaultSkew) * 0.16;
+        if (Math.abs(x - vaultPrevX) < 0.15) vaultSkew *= 0.82;
+        vaultPrevX = x;
+        setVar(vaultReel, "--reel-p", reelP);
+        setVar(vaultReel, "--rp", Math.max(0.143, reelP));
+        setVar(vaultReel, "--reel-x", x.toFixed(1) + "px");
+        setVar(vaultReel, "--sk", clamp(vaultSkew, -7, 7).toFixed(3));
+        const mid = vw / 2;
+        const centers = vaultCards.map((card) => {
+          const cr = card.getBoundingClientRect();
+          return cr.left + cr.width / 2;
+        });
+        let best = 0;
+        let bestDist = Infinity;
+        centers.forEach((cx, i) => {
+          const dist = Math.abs(cx - mid);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = i;
+          }
+        });
+        const focus = centers[best] ?? mid;
+        vaultCards.forEach((card, i) => {
+          const ix = (centers[i] - focus) / (vw * 0.55);
+          const ax = Math.min(1, Math.abs(ix));
+          setVar(card, "--ix", ix);
+          setVar(card, "--ax", ax);
+        });
+        if (best !== vaultActive) {
+          vaultActive = best;
+          const tint = vaultCards[best]?.dataset.bg;
+          if (tint) vaultReel.style.setProperty("--tint", tint);
+          if (vaultCounter) vaultCounter.textContent = "0" + (best + 1) + " / 0" + VAULT_TITLES.length;
+          if (vaultActiveName) vaultActiveName.textContent = VAULT_TITLES[best] || "";
+        }
+      }
     }
 
-    // F. Curved 3D Photo Fan (transform-origin: 50% 240%)
-    if (fanWrap && fanDeck) {
+    if (fanDeck && fanWrap) {
       const r = fanWrap.getBoundingClientRect();
-      const progress = clamp((vh + -r.top) / (vh + r.height * 0.6), 0, 1);
-      const fanF = 0.15 + progress * 0.95;
-      fanDeck.style.setProperty("--fan-f", fanF.toFixed(3));
+      if (!(r.bottom < -vh || r.top > vh * 2)) {
+        const progress = clamp01((vh - r.top) / (vh + r.height * 0.6));
+        const f = 0.15 + progress * 0.95;
+        fanSway += (fanTargetSway - fanSway) * 0.08;
+        if (!fanDrag) {
+          fanPhi += fanVel;
+          fanVel *= 0.92;
+          fanPhi += (0 - fanPhi) * 0.04;
+        }
+        const phi = (0.5 - progress) * 70 + fanSway + fanPhi;
+        setVar(fanDeck, "--fan-f", f);
+        fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
+        fanDeck.style.setProperty("--sway", fanSway.toFixed(2));
+        const navBox = nav?.getBoundingClientRect();
+        fanCards.forEach((card, i) => {
+          const angle = Number(card.style.getPropertyValue("--i") || i - 2) * 9.5 * f + phi * 0.08;
+          const k = clamp01(1 - Math.abs(angle) / 42);
+          setVar(card, "--k", k);
+          card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 6).toFixed(2) + "px");
+          const box = card.getBoundingClientRect();
+          const hitsNav = !!navBox && box.top < navBox.bottom + 8 && box.bottom > navBox.top;
+          card.style.visibility = hitsNav ? "hidden" : "";
+        });
+      }
+    }
+
+    if (beltRing && !prefersReducedMotion) {
+      const dt = beltPrevT ? Math.min(0.05, (t - beltPrevT) / 1000) : 0.016;
+      beltPrevT = t;
+      if (!beltDrag) {
+        beltRot += 9 * dt + (sy - prevScrollY) * 0.07;
+        beltRot += beltVel;
+        beltVel *= 0.94;
+        beltRot = ((beltRot % 360) + 360) % 360;
+      }
+      beltRot = ((beltRot % 360) + 360) % 360;
+      beltTx += (beltTargetTx - beltTx) * 0.08;
+      beltTz += (beltTargetTz - beltTz) * 0.08;
+      beltRing.style.transform = "rotateY(" + beltRot.toFixed(2) + "deg)";
+      if (beltWrap) {
+        const wrapBox = beltWrap.getBoundingClientRect();
+        const navBox = nav?.getBoundingClientRect();
+        const faceMin = vw < 821 ? 0.9 : 0.74;
+        let shown = 0;
+        const states = beltItems.map((item, idx) => {
+          const yaw = ((((beltRot + idx * beltStep) % 360) + 360) % 360) * (Math.PI / 180);
+          const facing = Math.cos(yaw);
+          return { facing, ...beltLabelState(item, vw) };
+        });
+        beltItems.forEach((item, idx) => {
+          const state = states[idx];
+          const hitsNav = !!navBox && state.box.top < navBox.bottom + 6 && state.box.bottom > navBox.top && state.box.left < navBox.right && state.box.right > navBox.left;
+          const outside = state.box.bottom < wrapBox.top + 4 || state.box.top > wrapBox.bottom - 4;
+          const hide = state.facing < faceMin || state.clipped || state.mirrored || !state.readable || hitsNav || outside;
+          item.style.opacity = hide ? "0" : "";
+          item.style.visibility = hide ? "hidden" : "";
+          if (!hide) shown += 1;
+        });
+        if (!shown) {
+          let best = -1;
+          let bestScore = -1;
+          states.forEach((state, idx) => {
+            if (state.mirrored || state.clipped || !state.readable || state.facing < 0.42) return;
+            const hitsNav = !!navBox && state.box.top < navBox.bottom + 6 && state.box.bottom > navBox.top;
+            if (hitsNav) return;
+            const score = state.facing * 2 + state.span / 200;
+            if (score > bestScore) {
+              bestScore = score;
+              best = idx;
+            }
+          });
+          if (best >= 0) {
+            beltItems[best].style.opacity = "";
+            beltItems[best].style.visibility = "";
+          }
+        }
+      }
+      if (beltStage) {
+        beltStage.style.setProperty("--tx", clamp(beltTx, -4, 4).toFixed(2) + "deg");
+        beltStage.style.setProperty("--tz", clamp(beltTz, -6, 6).toFixed(2) + "deg");
+      }
+    }
+    prevScrollY = sy;
+
+    if (footRise) {
+      const r = footRise.getBoundingClientRect();
+      setVar(footRise, "--v", clamp01((vh - r.top) / (vh + r.height)));
     }
   }
 
-  on(window, "scroll", syncScrollStages, { passive: true });
-  on(window, "resize", syncScrollStages);
-  syncScrollStages();
+  if (!lenis) {
+    on(window, "scroll", () => syncScrollStages(performance.now()), { passive: true });
+  }
+  on(window, "resize", () => {
+    sizeVaultReel();
+    layoutBelt();
+    syncScrollStages(performance.now());
+  });
+  syncScrollStages(performance.now());
 
   if (lenis) {
-    let fromLenis = false;
-    originalScrollTo = window.scrollTo.bind(window);
-    const origScrollTo = originalScrollTo;
-    window.scrollTo = ((a: number | ScrollToOptions, b?: number) => {
-      if (fromLenis) {
-        if (typeof a === "number") origScrollTo(a, b ?? 0);
-        else origScrollTo(a);
-        return;
-      }
-      const targetY = typeof a === "object" && a !== null
-        ? (typeof a.top === "number" ? a.top : window.scrollY)
-        : (typeof b === "number" ? b : window.scrollY);
-      fromLenis = true;
-      if (typeof a === "number") origScrollTo(a, b ?? 0);
-      else origScrollTo(a);
-      lenis?.scrollTo(targetY, { immediate: true, force: true });
-      fromLenis = false;
-      syncScrollStages();
-    }) as typeof window.scrollTo;
-
-    function raf(time: number) {
-      fromLenis = true;
+    const raf = (time: number) => {
       lenis?.raf(time);
-      fromLenis = false;
-      syncScrollStages();
+      syncScrollStages(time);
       rafId = requestAnimationFrame(raf);
-    }
+    };
     rafId = requestAnimationFrame(raf);
   }
 
@@ -620,31 +933,6 @@ export function initV6Home(): () => void {
 
   loadDemo(DEMOS[0], false);
 
-  /* 8. TRUE 3D ROTATING CYLINDER BELT */
-  const beltRing = document.getElementById("belt-3d-ring");
-  if (beltRing) {
-    const BELT_ITEMS = [
-      { top: "GOHIGHLEVEL", sub: "CRM & Snapshots" },
-      { top: "ELEVENLABS", sub: "Voice AI" },
-      { top: "THE OFFICE MANAGER", sub: "9-Step Onboarding" },
-      { top: "N8N WORKFLOWS", sub: "Custom APIs" },
-      { top: "AMERICAN LIFE", sub: "2,000+ Enrollments" },
-      { top: "TWILIO & VAPI", sub: "24/7 Receptionist" },
-      { top: "EXECUTIVE SMASH", sub: "Repair Pipeline" },
-      { top: "UPWORK TOP RATED", sub: "100% Job Success" },
-      { top: "STORYBOOK EXP", sub: "GHL Rebuild" },
-      { top: "APTORO", sub: "Direct Partner" }
-    ];
-    const radius = 430;
-    const stepAngle = 360 / BELT_ITEMS.length;
-    BELT_ITEMS.forEach((item, idx) => {
-      const div = document.createElement("div");
-      div.className = "belt-item";
-      div.style.transform = "rotateY(" + idx * stepAngle + "deg) translateZ(" + radius + "px)";
-      div.innerHTML = '<span class="belt-item__top">' + item.top + '</span><span class="belt-item__sub">' + item.sub + "</span>";
-      beltRing.appendChild(div);
-    });
-  }
 
   /* 9. INTERACTIVE 4-STEP SURVEY CONTACT FORM (Strict Validation + Honest Ready-to-Send Handoff) */
   const surveyForm = document.getElementById("project-survey-form") as HTMLFormElement | null;
@@ -856,34 +1144,45 @@ export function initV6Home(): () => void {
 
   showStep(1);
 
+
   /* 10. CAP.SO INTRO VIDEO MODAL */
   const vModal = document.getElementById("video-modal");
   const vIframe = document.getElementById("video-modal-iframe") as HTMLIFrameElement | null;
-  document.querySelectorAll("[data-open-video]").forEach((btn) => {
-    on(btn, "click", () => {
-      if (!vModal || !vIframe) return;
-      vIframe.src = CAP_EMBED_URL;
-      vModal.hidden = false;
-      document.body.style.overflow = "hidden";
-    });
-  });
+  function openVideo() {
+    if (!vModal || !vIframe) return;
+    lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    vIframe.src = CAP_EMBED_URL;
+    vModal.hidden = false;
+    requestAnimationFrame(() => vModal.classList.add("is-open"));
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+  }
   function closeVideo() {
     if (!vModal || !vIframe) return;
-    vModal.hidden = true;
+    vModal.classList.remove("is-open");
+    window.setTimeout(() => {
+      if (!vModal.classList.contains("is-open")) vModal.hidden = true;
+    }, 450);
     vIframe.src = "";
     document.body.style.overflow = "";
+    lenis?.start();
+    lastFocus?.focus();
   }
+  document.querySelectorAll("[data-open-video]").forEach((btn) => on(btn, "click", openVideo));
   document.querySelectorAll("[data-close-video]").forEach((el) => on(el, "click", closeVideo));
   on(window, "keydown", (event) => {
     const e = event as KeyboardEvent;
-    if (e.key === "Escape" && vModal && !vModal.hidden) closeVideo();
+    if (e.key !== "Escape") return;
+    if (vModal && !vModal.hidden) closeVideo();
+    if (drawer && !drawer.hidden) setDrawer(false);
   });
 
   return () => {
     cleanups.forEach((fn) => fn());
+    revObs?.disconnect();
+    countObs?.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     if (lenis) lenis.destroy();
-    if (originalScrollTo) window.scrollTo = originalScrollTo;
     document.body.style.overflow = "";
   };
 }

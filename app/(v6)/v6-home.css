@@ -51,6 +51,7 @@
 }
 
 html:has(.v6-home) {
+  scroll-behavior: auto;
   --forest: #06100c;
   --forest-2: #0b1a14;
   --forest-3: #10231a;
@@ -82,6 +83,7 @@ html:has(.v6-home) body {
 .v6-home {
   min-height: 100vh;
   font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-feature-settings: normal;
 }
 
 /* ==========================================================================
@@ -2105,6 +2107,7 @@ html:has(.v6-home) body {
   font-family: "Fraunces", Georgia, serif;
   font-weight: 300;
   font-stretch: 100%;
+  font-optical-sizing: auto;
   letter-spacing: -0.03em;
 }
 

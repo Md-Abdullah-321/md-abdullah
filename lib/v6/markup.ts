@@ -3,12 +3,14 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
 
   <!-- FIXED ARCHITECTURAL BLUEPRINT OVERLAY (mix-blend-mode: difference + crosshairs) -->
   <svg class="grade" id="blueprint-grade" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <g class="grade__drift">
+    <g class="grade__fixed">
       <line class="grade__l" style="--i:0" pathLength="1" x1="180" y1="0" x2="180" y2="900"/>
       <line class="grade__l" style="--i:1" pathLength="1" x1="480" y1="0" x2="480" y2="900"/>
       <line class="grade__l" style="--i:2" pathLength="1" x1="720" y1="0" x2="720" y2="900"/>
       <line class="grade__l" style="--i:3" pathLength="1" x1="960" y1="0" x2="960" y2="900"/>
       <line class="grade__l" style="--i:4" pathLength="1" x1="1260" y1="0" x2="1260" y2="900"/>
+    </g>
+    <g class="grade__drift">
       <line class="grade__l" style="--i:5" pathLength="1" x1="0" y1="225" x2="1440" y2="225"/>
       <line class="grade__l" style="--i:6" pathLength="1" x1="0" y1="450" x2="1440" y2="450"/>
       <line class="grade__l" style="--i:7" pathLength="1" x1="0" y1="675" x2="1440" y2="675"/>
@@ -23,7 +25,13 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <path class="grade__m" d="M1254 450 H1266 M1260 444 V456"/>
       <path class="grade__m" d="M474 675 H486 M480 669 V681"/>
       <path class="grade__m" d="M954 675 H966 M960 669 V681"/>
+      <circle class="grade__circle" cx="390" cy="450" r="118"/>
+      <circle class="grade__circle" cx="1050" cy="450" r="86"/>
     </g>
+    <g class="grade__grow">
+      <circle cx="390" cy="450" r="168"/>
+    </g>
+    <circle class="grade__arc" cx="870" cy="450" r="210" pathLength="1"/>
   </svg>
 
 
@@ -75,19 +83,19 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
 
         <div class="wrap hero__content">
           <div class="hero__left">
-            <p class="hero__kicker">Md Abdullah</p>
-            <h1 class="hero__title">
+            <p class="hero__kicker" style="--i:0">Md Abdullah</p>
+            <h1 class="hero__title" style="--i:1">
               <span class="hero__sans">AI AUTOMATION &amp; GHL</span>
               <span class="hero__sans">SYSTEMS ARCHITECT</span>
               <span class="hero__serif">FOR MODERN TEAMS</span>
             </h1>
 
-            <div class="hero__rule-row">
+            <div class="hero__rule-row" style="--i:2">
               <span class="accent-rule"></span>
               <span class="micro-label">54+ PROJECTS COMPLETED &middot; US, UK &amp; AU BUSINESSES</span>
             </div>
 
-            <div class="hero__logos" aria-label="Core platforms">
+            <div class="hero__logos" style="--i:3" aria-label="Core platforms">
               <span class="hero-mark" aria-label="GoHighLevel">
                 <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="currentColor">
                   <path d="M3 14.5L7.5 8l3.5 5 4.5-7L19 14.5h-2.6l-1.5-2.9-2.7 4.4-2.8-4.1-2.2 2.6H3z"/>
@@ -128,7 +136,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
             </div>
           </div>
 
-          <div class="hero__badges">
+          <div class="hero__badges" style="--i:4">
             <div class="laurel-badge">
               <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
                 <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
@@ -246,7 +254,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     </section>
 
     <!-- 3. ABOUT ME (Warm archival paper, clean pick-2 portrait, 4 editorial top-ruled stats) -->
-    <section class="about" id="about" data-nav-theme="light">
+    <section class="about" id="about" data-nav-theme="light" data-view>
       <div class="wrap about__grid">
         <div class="about__photo-col reveal">
           <div class="about__photo-frame">
@@ -260,16 +268,16 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
             <span class="micro-label micro-label--ink">ABOUT ME</span>
           </div>
 
-          <h2 class="about__lead-serif">
-            I&rsquo;m Md Abdullah, <em>a GoHighLevel and AI Voice specialist</em> building systems that book leads while you sleep.
+          <h2 class="about__lead-serif about__lead" data-scroll-lit>
+            <span class="lit-word">I'm</span> <span class="lit-word">Md</span> <span class="lit-word">Abdullah,</span> <em><span class="lit-word">a</span> <span class="lit-word">GoHighLevel</span> <span class="lit-word">and</span> <span class="lit-word">AI</span> <span class="lit-word">Voice</span> <span class="lit-word">specialist</span></em> <span class="lit-word">building</span> <span class="lit-word">systems</span> <span class="lit-word">that</span> <span class="lit-word">book</span> <span class="lit-word">leads</span> <span class="lit-word">while</span> <span class="lit-word">you</span> <span class="lit-word">sleep.</span>
           </h2>
 
           <p class="about__bold">
-            For 3+ years, I&rsquo;ve helped agencies and service businesses turn messy pipelines into reliable, automated machines.
+            For 3+ years, I've helped agencies and service businesses turn messy pipelines into reliable, automated machines.
           </p>
 
           <p class="about__body">
-            I&rsquo;ve delivered 54 completed projects across US, UK, and Australian businesses, from AI phone receptionists that qualify and book callers to end-to-end GoHighLevel CRM pipelines and custom n8n integrations. Every system is tested with live calls and handed over cleanly so your team can rely on it from day one.
+            I've delivered 54 completed projects across US, UK, and Australian businesses, from AI phone receptionists that qualify and book callers to end-to-end GoHighLevel CRM pipelines and custom n8n integrations. Every system is tested with live calls and handed over cleanly so your team can rely on it from day one.
           </p>
 
           <div class="about__video-row">
@@ -282,22 +290,22 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           <div class="editorial-stats">
             <div class="ed-stat">
               <span class="ed-stat__top">UPWORK</span>
-              <strong class="ed-stat__num">100<span class="ed-stat__accent">%</span></strong>
+              <strong class="ed-stat__num"><span data-count="100">100</span><span class="ed-stat__accent">%</span></strong>
               <span class="ed-stat__label">JOB SUCCESS</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">20 REVIEWS</span>
-              <strong class="ed-stat__num">4.9</strong>
+              <strong class="ed-stat__num"><span data-count="4.9">4.9</span></strong>
               <span class="ed-stat__label">CLIENT RATING</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">DELIVERED</span>
-              <strong class="ed-stat__num">54</strong>
+              <strong class="ed-stat__num"><span data-count="54">54</span></strong>
               <span class="ed-stat__label">PROJECTS BUILT</span>
             </div>
             <div class="ed-stat">
               <span class="ed-stat__top">EXPERIENCE</span>
-              <strong class="ed-stat__num">3<span class="ed-stat__accent">+</span></strong>
+              <strong class="ed-stat__num"><span data-count="3">3</span><span class="ed-stat__accent">+</span></strong>
               <span class="ed-stat__label">YEARS IN GHL &amp; AI</span>
             </div>
           </div>
@@ -306,7 +314,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     </section>
 
     <!-- 4. TESTIMONIALS "FLY" STAGE (Dark forest, centered serif quote, orbiting snapshots, 01/05 switcher) -->
-    <section class="fly" id="reviews" data-nav-theme="dark" style="--fly-p: 0;">
+    <section class="fly" id="reviews" data-nav-theme="dark" style="--fly-p: 0.2;">
       <div class="fly__stick">
       <!-- Orbiting floating candid / work cards -->
       <div class="fly__orbit-cards" aria-hidden="true">
@@ -319,19 +327,65 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <div class="wrap fly__inner">
         <div class="fly__counter">
           <span class="micro-label" id="review-counter">TESTIMONIALS &middot; 01 / 05</span>
-          <div class="fly__bar"><span id="review-bar-fill" style="width: 20%"></span></div>
+          <div class="fly__bar"><span id="review-bar-fill"></span></div>
         </div>
 
         <div class="fly__stage" id="review-stage" aria-live="polite">
-          <div class="fly__company" id="review-company">The Office Manager</div>
-          <blockquote class="fly__quote" id="review-quote">
-            &ldquo;MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation.&rdquo;
-          </blockquote>
-          <div class="fly__author">
-            <strong id="review-name">CHRIS CANTELL</strong>
-            <span id="review-role">THE OFFICE MANAGER &middot; UPWORK</span>
-          </div>
-          <div class="fly__avatar-badge" id="review-initials">CC</div>
+          <article class="fly__q is-on" data-review="0">
+            <div class="fly__company" id="review-company">The Office Manager</div>
+            <blockquote class="fly__quote" id="review-quote">
+              "MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation."
+            </blockquote>
+            <div class="fly__author">
+              <strong id="review-name">CHRIS CANTELL</strong>
+              <span id="review-role">THE OFFICE MANAGER &middot; UPWORK</span>
+            </div>
+            <div class="fly__avatar-badge" id="review-initials">CC</div>
+          </article>
+          <article class="fly__q" data-review="1">
+            <div class="fly__company">American Life Insurance</div>
+            <blockquote class="fly__quote">
+              "I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding."
+            </blockquote>
+            <div class="fly__author">
+              <strong>SAMANTHA VENEGAS</strong>
+              <span>AMERICAN LIFE INSURANCE &middot; UPWORK</span>
+            </div>
+            <div class="fly__avatar-badge">SV</div>
+          </article>
+          <article class="fly__q" data-review="2">
+            <div class="fly__company">Storybook Experience</div>
+            <blockquote class="fly__quote">
+              "Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish."
+            </blockquote>
+            <div class="fly__author">
+              <strong>GREG PITRE</strong>
+              <span>STORYBOOK EXPERIENCE &middot; UPWORK</span>
+            </div>
+            <div class="fly__avatar-badge">GP</div>
+          </article>
+          <article class="fly__q" data-review="3">
+            <div class="fly__company">Aptoro</div>
+            <blockquote class="fly__quote">
+              "Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner."
+            </blockquote>
+            <div class="fly__author">
+              <strong>ARDY</strong>
+              <span>APTORO &middot; DIRECT CLIENT</span>
+            </div>
+            <div class="fly__avatar-badge">AR</div>
+          </article>
+          <article class="fly__q" data-review="4">
+            <div class="fly__company">GoHighLevel Deliverability</div>
+            <blockquote class="fly__quote">
+              "Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again."
+            </blockquote>
+            <div class="fly__author">
+              <strong>UPWORK CLIENT</strong>
+              <span>MAILGUN SETUP FOR GOHIGHLEVEL &middot; UPWORK</span>
+            </div>
+            <div class="fly__avatar-badge">UC</div>
+          </article>
         </div>
 
         <div class="fly__controls">
@@ -492,7 +546,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
         <div class="vault-reel__stick">
           <div class="vault__track" id="vault-track">
 
-            <article class="vault-card vault-card--01 reveal">
+            <article class="vault-card vault-card--01 reveal" data-bg="#0d241c">
               <span class="vault-card__ghost" aria-hidden="true">01</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">01</span>
@@ -506,7 +560,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </div>
             </article>
 
-            <article class="vault-card vault-card--02 reveal">
+            <article class="vault-card vault-card--02 reveal" data-bg="#10261d">
               <span class="vault-card__ghost" aria-hidden="true">02</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">02</span>
@@ -520,7 +574,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </div>
             </article>
 
-            <article class="vault-card vault-card--03 reveal">
+            <article class="vault-card vault-card--03 reveal" data-bg="#0c2219">
               <span class="vault-card__ghost" aria-hidden="true">03</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">03</span>
@@ -534,7 +588,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </div>
             </article>
 
-            <article class="vault-card vault-card--04 reveal">
+            <article class="vault-card vault-card--04 reveal" data-bg="#12281f">
               <span class="vault-card__ghost" aria-hidden="true">04</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">04</span>
@@ -543,12 +597,12 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               <div class="vault-card__body">
                 <span class="micro-label micro-label--accent">GOHIGHLEVEL &middot; CUSTOM CSS/JS &middot; FUNNELS</span>
                 <h3>TeemAI Enterprise HTML-to-GHL Rebuild</h3>
-                <p>232-hour pixel-accurate custom HTML funnel migration and CRM automation architecture for Greg Pitre&rsquo;s TeemAI.</p>
+                <p>232-hour pixel-accurate custom HTML funnel migration and CRM automation architecture for Greg Pitre's TeemAI.</p>
                 <a class="vault-card__link" href="#contact">Request similar build &rarr;</a>
               </div>
             </article>
 
-            <article class="vault-card vault-card--05 reveal">
+            <article class="vault-card vault-card--05 reveal" data-bg="#0e251c">
               <span class="vault-card__ghost" aria-hidden="true">05</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">05</span>
@@ -562,7 +616,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </div>
             </article>
 
-            <article class="vault-card vault-card--06 reveal">
+            <article class="vault-card vault-card--06 reveal" data-bg="#13291f">
               <span class="vault-card__ghost" aria-hidden="true">06</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">06</span>
@@ -576,7 +630,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               </div>
             </article>
 
-            <article class="vault-card vault-card--07 reveal">
+            <article class="vault-card vault-card--07 reveal" data-bg="#0b2118">
               <span class="vault-card__ghost" aria-hidden="true">07</span>
               <div class="vault-card__media">
                 <span class="vault-card__num">07</span>
@@ -593,7 +647,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
           </div>
           <div class="vault__hud" aria-label="Projects scroll progress">
             <span class="micro-label micro-label--accent" id="vault-counter">01 / 07</span>
-            <div class="vault__hud-bar"><span id="vault-bar-fill" style="width: 14.3%"></span></div>
+            <div class="vault__hud-bar"><span id="vault-bar-fill"></span></div>
             <span class="vault__hud-title" id="vault-active-name">ELE Logistics Funnel</span>
           </div>
         </div>
@@ -634,6 +688,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
         <div class="belt-3d-stage">
           <div class="belt-3d-ring" id="belt-3d-ring"></div>
         </div>
+        <div class="belt-3d-veil" aria-hidden="true"></div>
       </div>
 
       <div class="wrap social__head reveal">
@@ -650,8 +705,8 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       </div>
 
       <!-- Curved 3D Perspective Photo Fan (mirrors Gui's social gallery) -->
-      <div class="fan-wrap reveal">
-        <div class="fan-deck" id="fan-deck" style="--fan-f: 0.25;">
+      <div class="fan-wrap reveal" data-arc>
+        <div class="fan-deck" id="fan-deck" data-arc style="--fan-f: 0.25; --phi: 0deg;">
           <figure class="fan-card fan-card--1" style="--i: -2;"><img src="/v6/assets/fan-1.jpg" alt="Md Abdullah outdoors portrait 1"></figure>
           <figure class="fan-card fan-card--2" style="--i: -1;"><img src="/v6/assets/fan-2.jpg" alt="Md Abdullah outdoors portrait 2"></figure>
           <figure class="fan-card fan-card--3 is-center" style="--i: 0;"><img src="/v6/assets/fan-3.jpg" alt="Md Abdullah mountain sunrise portrait"></figure>
@@ -673,7 +728,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
                 <div class="survey-progress-fill" id="survey-progress-fill" style="width: 25%"></div>
               </div>
               <h2 class="survey-left__title">
-                <span>LET&rsquo;S</span>
+                <span>LET'S</span>
                 <em>BUILD.</em>
               </h2>
               <p class="survey-left__sub">Skip the boring wall of text. Tap your options in 20 seconds and share minimal contact info at the end.</p>
@@ -855,6 +910,8 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       </div>
     </section>
   </main>
+
+  <div class="foot__rise" id="foot-rise" aria-hidden="true"><i></i><b></b></div>
 
   <!-- 9. EDITORIAL DARK FOOTER (mirrors guiferreira.com/en/ footer + spinning circular stamp!) -->
   <footer class="foot" data-nav-theme="dark">
