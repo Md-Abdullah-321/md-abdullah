@@ -7,6 +7,7 @@ import Lenis from "lenis";
  */
 export function initV6Home(): () => void {
   const cleanups: Array<() => void> = [];
+  let destroyed = false;
   const on = (
     target: Window | Document | Element | null | undefined,
     type: string,
@@ -93,10 +94,14 @@ export function initV6Home(): () => void {
     if (open) {
       lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : burger;
       drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add("is-open"));
       document.body.style.overflow = "hidden";
       lenis?.stop();
     } else {
-      drawer.hidden = true;
+      drawer.classList.remove("is-open");
+      window.setTimeout(() => {
+        if (!drawer.classList.contains("is-open")) drawer.hidden = true;
+      }, 350);
       document.body.style.overflow = "";
       lenis?.start();
       lastFocus?.focus();
@@ -162,13 +167,13 @@ export function initV6Home(): () => void {
   let reviewIdx = 0;
 
   function renderReviewDots() {
-    if (!rDotsWrap) return;
-    rDotsWrap.innerHTML = "";
+    if (!rDotsWrap || rDotsWrap.childElementCount) return;
     flyQuotes.forEach((_, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fly__dot" + (idx === reviewIdx ? " is-active" : "");
       btn.setAttribute("aria-label", "Show testimonial " + (idx + 1));
+      if (idx === reviewIdx) btn.setAttribute("aria-current", "true");
       on(btn, "click", () => jumpToReview(idx));
       rDotsWrap.appendChild(btn);
     });
@@ -186,7 +191,12 @@ export function initV6Home(): () => void {
     if (rFill && window.innerWidth < 761) {
       rFill.style.width = ((idx + 1) / Math.max(1, flyQuotes.length)) * 100 + "%";
     }
-    renderReviewDots();
+    rDotsWrap?.querySelectorAll<HTMLElement>(".fly__dot").forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle("is-active", active);
+      if (active) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
   }
 
   function jumpToReview(nextIdx: number) {
@@ -250,6 +260,9 @@ export function initV6Home(): () => void {
   let vaultSkew = 0;
   let vaultPrevX = 0;
   let vaultActive = -1;
+  let vaultCardW = 0;
+  let vaultGap = 0;
+  let vaultPad = 0;
   const reelMq = window.matchMedia("(min-width: 761px)");
 
   function sizeVaultReel() {
@@ -261,14 +274,19 @@ export function initV6Home(): () => void {
       vaultTravel = 0;
       return;
     }
-    vaultTravel = Math.max(0, vaultTrack.scrollWidth - window.innerWidth);
+    const vwNow = window.innerWidth;
+    vaultCardW = Math.min(540, vwNow * 0.46);
+    vaultGap = clamp(vwNow * 0.06, 48, 96);
+    vaultPad = vwNow * 0.12;
+    vaultTravel = Math.max(0, vaultTrack.scrollWidth - vwNow);
     vaultReel.style.height = window.innerHeight + vaultTravel * 0.65 + "px";
   }
 
   sizeVaultReel();
-  on(window, "resize", sizeVaultReel);
   if (document.fonts?.ready) {
-    document.fonts.ready.then(() => sizeVaultReel()).catch(() => {});
+    document.fonts.ready.then(() => {
+      if (!destroyed) sizeVaultReel();
+    }).catch(() => {});
   }
 
   let fanPhi = 0;
@@ -304,10 +322,12 @@ export function initV6Home(): () => void {
       fanVel = dx * 0.12;
       fanPhi += dx * 0.12;
     });
-    on(window, "pointerup", () => {
+    const endFanDrag = () => {
       fanDrag = false;
       fanDeck.classList.remove("is-drag");
-    });
+    };
+    on(window, "pointerup", endFanDrag);
+    on(window, "pointercancel", endFanDrag);
   }
 
   let beltRot = 0;
@@ -320,6 +340,7 @@ export function initV6Home(): () => void {
   let beltTargetTz = 0;
   let beltPrevT = 0;
   let beltStep = 36;
+  let beltRadius = 430;
   const beltItems: HTMLElement[] = [];
   if (beltRing) {
     const BELT_ITEMS = [
@@ -349,48 +370,21 @@ export function initV6Home(): () => void {
   function layoutBelt() {
     if (!beltItems.length) return;
     const vw = window.innerWidth || 1440;
-    const radius = vw < 821
+    beltRadius = vw < 821
       ? Math.round(clamp(1500 * (1 - 260 / Math.max(220, vw - 84)), 150, 280))
       : 430;
     beltItems.forEach((div, idx) => {
-      div.style.transform = "rotateY(" + (idx * beltStep).toFixed(2) + "deg) translateZ(" + radius + "px)";
+      div.style.transform = "rotateY(" + (idx * beltStep).toFixed(2) + "deg) translateZ(" + beltRadius + "px)";
     });
   }
 
-  function beltLabelState(item: HTMLElement, vw: number) {
-    const top = item.querySelector<HTMLElement>(".belt-item__top");
-    const sub = item.querySelector<HTMLElement>(".belt-item__sub");
-    const node = top?.firstChild;
-    const label = top?.textContent || "";
-    let mirrored = false;
-    let span = 0;
-    if (node && label.length) {
-      const range = document.createRange();
-      range.setStart(node, 0);
-      range.setEnd(node, 1);
-      const first = range.getBoundingClientRect();
-      range.setStart(node, label.length - 1);
-      range.setEnd(node, label.length);
-      const last = range.getBoundingClientRect();
-      mirrored = first.left > last.left + 0.5;
-      span = Math.abs(last.right - first.left);
-    }
-    const box = item.getBoundingClientRect();
-    const subBox = sub?.getBoundingClientRect();
-    const pad = vw < 821 ? 14 : 10;
-    const clipped =
-      box.left < pad ||
-      box.right > vw - pad ||
-      (!!subBox && (subBox.left < pad - 2 || subBox.right > vw - (pad - 2)));
-    const readable = span >= Math.max(vw < 821 ? 84 : 96, label.length * (vw < 821 ? 6.4 : 7.1));
-    return { mirrored, span, clipped, readable, box };
-  }
   if (beltRing && !prefersReducedMotion) {
     beltRing.classList.add("is-live");
     on(beltWrap, "pointerdown", (event) => {
       const e = event as PointerEvent;
       beltDrag = true;
       beltLastX = e.clientX;
+      beltWrap?.classList.add("is-drag");
     });
     on(window, "pointermove", (event) => {
       const e = event as PointerEvent;
@@ -405,43 +399,73 @@ export function initV6Home(): () => void {
       beltVel = dx * 0.18;
       beltRot += dx * 0.18;
     });
-    on(window, "pointerup", () => {
+    const endBeltDrag = () => {
       beltDrag = false;
+      beltWrap?.classList.remove("is-drag");
+    };
+    on(window, "pointerup", endBeltDrag);
+    on(window, "pointercancel", endBeltDrag);
+  }
+
+  const countFinals = countNodes.map((node) => node.dataset.count || node.textContent || "");
+  function formatCount(target: number, value: number, finalText: string) {
+    if (target % 1 !== 0) return value.toFixed(1);
+    if (finalText === String(Math.round(target))) return String(Math.round(value));
+    return String(Math.round(value));
+  }
+  function applyAboutCounts(progress: number) {
+    countNodes.forEach((node, i) => {
+      const finalText = countFinals[i] || node.dataset.count || "";
+      const target = Number(finalText);
+      if (!Number.isFinite(target) || target <= 0 || prefersReducedMotion) {
+        node.textContent = finalText;
+        return;
+      }
+      if (progress <= 0.22 || progress >= 0.46) {
+        node.textContent = finalText;
+        return;
+      }
+      const t = range(progress, 0.22, 0.46);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const start = target >= 10 ? Math.max(1, Math.round(target * 0.62)) : Math.max(0.1, Number((target * 0.62).toFixed(1)));
+      const value = start + (target - start) * eased;
+      node.textContent = formatCount(target, value, finalText);
     });
   }
 
-  const counted = new WeakSet<HTMLElement>();
-  let countObs: IntersectionObserver | null = null;
-  if ("IntersectionObserver" in window && countNodes.length) {
-    countObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const node = entry.target as HTMLElement;
-          if (counted.has(node)) return;
-          counted.add(node);
-          const target = Number(node.dataset.count || node.textContent || 0);
-          const finalText = node.dataset.count || node.textContent || "";
-          if (!Number.isFinite(target) || target <= 0 || prefersReducedMotion) {
-            node.textContent = finalText;
-            return;
-          }
-          const start = target >= 10 ? Math.max(1, Math.round(target * 0.62)) : Math.max(1, Number((target * 0.62).toFixed(1)));
-          const started = performance.now();
-          const tick = (now: number) => {
-            const p = clamp01((now - started) / 900);
-            const eased = 1 - Math.pow(1 - p, 3);
-            const value = start + (target - start) * eased;
-            node.textContent = target % 1 === 0 ? String(Math.round(value)) : value.toFixed(1);
-            if (p < 1) requestAnimationFrame(tick);
-            else node.textContent = finalText;
-          };
-          requestAnimationFrame(tick);
-        });
-      },
-      { threshold: 0.35 },
-    );
-    countNodes.forEach((node) => countObs?.observe(node));
+  function stageExit(r: DOMRect, vh: number) {
+    if (r.top > vh * 2) return "below" as const;
+    if (r.bottom < -vh) return "above" as const;
+    return "in" as const;
+  }
+
+  function applyHeroStage(p: number, a: number, b: number) {
+    if (!heroSec) return;
+    setVar(heroSec, "--p", p);
+    setVar(heroSec, "--a", a);
+    setVar(heroSec, "--b", b);
+    heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
+  }
+
+  function applyFlyStage(s: number) {
+    if (!flySection) return;
+    setVar(flySection, "--fly-p", s);
+    setVar(flySection, "--m1", range(s, 0.26, 0.36));
+    setVar(flySection, "--m2", range(s, 0.4, 0.85));
+    const light = s > 0.31;
+    flySection.classList.toggle("is-light", light);
+    flySection.setAttribute("data-nav-theme", light ? "light" : "dark");
+  }
+
+  function applyVaultStage(reelP: number) {
+    if (!vaultReel) return;
+    const x = -reelP * vaultTravel;
+    setVar(vaultReel, "--reel-p", reelP);
+    setVar(vaultReel, "--rp", Math.max(0.143, reelP));
+    setVar(vaultReel, "--reel-x", x.toFixed(1) + "px");
+    setVar(vaultReel, "--sk", 0);
+    vaultSkew = 0;
+    vaultPrevX = x;
   }
 
   function syncScrollStages(t = 0) {
@@ -449,26 +473,42 @@ export function initV6Home(): () => void {
     const vh = window.innerHeight || 900;
     const vw = window.innerWidth || 1440;
     const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-    updateNavTheme();
+
+    const heroRect = heroSec?.getBoundingClientRect();
+    const manifestoRect = manifestoHead?.getBoundingClientRect();
+    const aboutLeadRect = aboutLead?.getBoundingClientRect();
+    const aboutRect = aboutSection?.getBoundingClientRect();
+    const flyRect = flySection?.getBoundingClientRect();
+    const vaultRect = vaultReel?.getBoundingClientRect();
+    const fanRect = fanWrap?.getBoundingClientRect();
+    const beltRect = beltWrap?.getBoundingClientRect();
+    const footRect = footRise?.getBoundingClientRect();
+    const quoteBox = flySection?.querySelector<HTMLElement>(".fly__q.is-on")?.getBoundingClientRect();
+    const footerBox = footerEl?.getBoundingClientRect();
+
+    if (nav) nav.classList.toggle("is-scrolled", sy > 24);
 
     if (gradeEl && sy !== lastScrollY) {
       lastScrollY = sy;
       setVar(gradeEl, "--gs", clamp01(sy / maxDocScroll));
-      setVar(gradeEl, "--gy", (-(sy * 0.06 % 300)).toFixed(2));
+      setVar(gradeEl, "--gy", (-(sy * 0.06 % 225)).toFixed(2));
     }
-    if (gradeEl) setVar(gradeEl, "--gb", Math.sin(t / 1400));
+    if (gradeEl) {
+      setVar(gradeEl, "--gb", Math.sin(t / 1400));
+      const hideArc = !!footerBox && footerBox.top < vh * 0.92;
+      gradeEl.classList.toggle("is-foot", hideArc);
+    }
 
-    if (heroSec) {
-      const r = heroSec.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
+    if (heroSec && heroRect) {
+      const exit = stageExit(heroRect, vh);
+      if (exit === "below") applyHeroStage(0, 0, 0);
+      else if (exit === "above") applyHeroStage(1, vw >= 761 ? 1 : 0, vw >= 761 ? 1 : 0);
+      else {
         let p = 0;
-        if (vw >= 761) p = clamp01(-r.top / Math.max(1, r.height - vh));
+        if (vw >= 761) p = clamp01(-heroRect.top / Math.max(1, heroRect.height - vh));
         const a = vw >= 761 ? clamp01((p - 0.02) / 0.38) : 0;
-        const b = vw >= 761 ? clamp01((p - 0.62) / 0.36) : 0;
-        setVar(heroSec, "--p", p);
-        setVar(heroSec, "--a", a);
-        setVar(heroSec, "--b", b);
-        heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
+        const b = vw >= 761 ? clamp01((p - 0.42) / 0.56) : 0;
+        applyHeroStage(p, a, b);
         if (!spot.active) {
           spot.tx = 62 + Math.sin(t / 1900) * 8;
           spot.ty = 42 + Math.cos(t / 2600) * 6;
@@ -489,83 +529,89 @@ export function initV6Home(): () => void {
       }
     }
 
-    if (manifestoHead) {
-      const r = manifestoHead.getBoundingClientRect();
-      lightWords(manifestoHead, (vh - r.top) / (vh + r.height), 0.12, 0.4);
+    if (manifestoHead && manifestoRect) {
+      lightWords(manifestoHead, (vh - manifestoRect.top) / (vh + manifestoRect.height), 0.12, 0.4);
     }
-    if (aboutLead) {
-      const r = aboutLead.getBoundingClientRect();
-      const progress = (vh - r.top) / (vh + r.height);
+    if (aboutLead && aboutLeadRect) {
+      const progress = (vh - aboutLeadRect.top) / (vh + aboutLeadRect.height);
       aboutLead.classList.toggle("is-lighting", progress > 0.02 && progress < 0.98);
       lightWords(aboutLead, progress, 0.12, 0.55);
     }
-    if (aboutSection) {
-      const r = aboutSection.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const progress = clamp01((vh - r.top) / (vh + r.height));
+    if (aboutSection && aboutRect) {
+      const exit = stageExit(aboutRect, vh);
+      if (exit === "in") {
+        const progress = clamp01((vh - aboutRect.top) / (vh + aboutRect.height));
         aboutStats.forEach((stat, i) => {
           stat.style.setProperty("--stat-p", clamp01((progress - 0.18 - i * 0.06) / 0.28).toFixed(3));
         });
+        applyAboutCounts(progress);
+      } else {
+        aboutStats.forEach((stat) => {
+          stat.style.setProperty("--stat-p", exit === "above" ? "1" : "0");
+        });
+        applyAboutCounts(exit === "above" ? 1 : 0);
       }
     }
 
-    if (flySection && vw >= 761) {
-      const r = flySection.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const s = clamp01(-r.top / Math.max(1, r.height - vh));
-        setVar(flySection, "--fly-p", Math.max(0.2, s));
-        setVar(flySection, "--m1", range(s, 0.26, 0.36));
-        setVar(flySection, "--m2", range(s, 0.4, 0.85));
-        const light = s > 0.31;
-        flySection.classList.toggle("is-light", light);
-        flySection.setAttribute("data-nav-theme", light ? "light" : "dark");
-        const quoteBox = flySection.querySelector<HTMLElement>(".fly__q.is-on")?.getBoundingClientRect();
-        orbitCards.forEach((card, i) => {
-          const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
-          const wave = Math.sin(s * Math.PI * 2 + cfg.phase * Math.PI * 2);
-          const depth = 0.5 + 0.5 * wave;
-          const radial = 0.72 + depth * 0.28;
-          let ox = cfg.ax * radial;
-          const oy = cfg.ay * radial + wave * 3;
-          const ok = Math.max(0.72, 0.8 + depth * 0.28);
-          const oo = 0.4 + depth * 0.34;
-          const or = cfg.rot + wave * 4;
-          if (quoteBox) {
-            const halfW = (card.offsetWidth * ok) / 2;
-            const halfH = (card.offsetHeight * ok) / 2;
-            const gap = 28;
-            const cx = vw / 2 + (ox / 100) * vw;
-            const cy = vh / 2 + (oy / 100) * vh;
-            const overlaps =
-              cx + halfW > quoteBox.left - gap &&
-              cx - halfW < quoteBox.right + gap &&
-              cy + halfH > quoteBox.top - gap &&
-              cy - halfH < quoteBox.bottom + gap;
-            if (overlaps) {
-              const dir = ox <= 0 ? -1 : 1;
-              const targetCx = dir < 0 ? quoteBox.left - gap - halfW : quoteBox.right + gap + halfW;
-              const pushed = ((targetCx - vw / 2) / vw) * 100;
-              const maxOut = ((vw / 2 - halfW * 0.28) / vw) * 100;
-              ox = dir < 0 ? Math.max(-maxOut, Math.min(ox, pushed)) : Math.min(maxOut, Math.max(ox, pushed));
+    if (flySection && flyRect && vw >= 761) {
+      const exit = stageExit(flyRect, vh);
+      if (exit === "below") applyFlyStage(0);
+      else if (exit === "above") applyFlyStage(1);
+      else {
+        const s = clamp01(-flyRect.top / Math.max(1, flyRect.height - vh));
+        applyFlyStage(s);
+        if (vw > 1080) {
+          const n = orbitCards.length;
+          orbitCards.forEach((card, i) => {
+            const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
+            const p_i = clamp(1800 + s * (2600 + (n - 1) * 800) - i * 800, 0, 4700);
+            const rawK = 1200 / Math.max(1, 5200 - p_i);
+            const ok = clamp(rawK, 0.72, 1.12);
+            const depth = p_i / 4700;
+            const radial = 0.78 + depth * 0.22;
+            let ox = cfg.ax * radial;
+            const oy = cfg.ay * radial;
+            const oo = 0.42 + depth * 0.32;
+            const or = cfg.rot + (depth - 0.5) * 8;
+            if (quoteBox) {
+              const halfW = (card.offsetWidth * ok) / 2;
+              const halfH = (card.offsetHeight * ok) / 2;
+              const gap = 28;
+              const cx = vw / 2 + (ox / 100) * vw;
+              const cy = vh / 2 + (oy / 100) * vh;
+              const overlaps =
+                cx + halfW > quoteBox.left - gap &&
+                cx - halfW < quoteBox.right + gap &&
+                cy + halfH > quoteBox.top - gap &&
+                cy - halfH < quoteBox.bottom + gap;
+              if (overlaps) {
+                const dir = ox <= 0 ? -1 : 1;
+                const targetCx = dir < 0 ? quoteBox.left - gap - halfW : quoteBox.right + gap + halfW;
+                const pushed = ((targetCx - vw / 2) / vw) * 100;
+                const maxOut = ((vw / 2 - halfW * 0.28) / vw) * 100;
+                ox = dir < 0 ? Math.max(-maxOut, Math.min(ox, pushed)) : Math.min(maxOut, Math.max(ox, pushed));
+              }
             }
-          }
-          card.style.setProperty("--ox", ox.toFixed(2));
-          card.style.setProperty("--oy", oy.toFixed(2));
-          card.style.setProperty("--ok", ok.toFixed(3));
-          card.style.setProperty("--oo", clamp(oo, 0.22, 0.78).toFixed(3));
-          card.style.setProperty("--or", or.toFixed(2));
-        });
+            card.style.setProperty("--ox", ox.toFixed(2));
+            card.style.setProperty("--oy", oy.toFixed(2));
+            card.style.setProperty("--ok", ok.toFixed(3));
+            card.style.setProperty("--oo", clamp(oo, 0.22, 0.78).toFixed(3));
+            card.style.setProperty("--or", or.toFixed(2));
+          });
+        }
         const targetIdx = Math.min(flyQuotes.length - 1, Math.floor(s * flyQuotes.length));
         if (targetIdx !== reviewIdx) applyReviewContent(targetIdx);
       }
     }
 
-    if (vaultReel && vaultTrack && vaultTravel > 0) {
-      const r = vaultReel.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const reelP = clamp01(-r.top / Math.max(1, r.height - vh));
+    if (vaultReel && vaultTrack && vaultRect && vaultTravel > 0) {
+      const exit = stageExit(vaultRect, vh);
+      if (exit === "below") applyVaultStage(0);
+      else if (exit === "above") applyVaultStage(1);
+      else {
+        const reelP = clamp01(-vaultRect.top / Math.max(1, vaultRect.height - vh));
         const x = -reelP * vaultTravel;
-        vaultSkew += ((x - vaultPrevX) * 0.08 - vaultSkew) * 0.16;
+        vaultSkew += ((x - vaultPrevX) * 0.1 - vaultSkew) * 0.14;
         if (Math.abs(x - vaultPrevX) < 0.15) vaultSkew *= 0.82;
         vaultPrevX = x;
         setVar(vaultReel, "--reel-p", reelP);
@@ -573,10 +619,7 @@ export function initV6Home(): () => void {
         setVar(vaultReel, "--reel-x", x.toFixed(1) + "px");
         setVar(vaultReel, "--sk", clamp(vaultSkew, -7, 7).toFixed(3));
         const mid = vw / 2;
-        const centers = vaultCards.map((card) => {
-          const cr = card.getBoundingClientRect();
-          return cr.left + cr.width / 2;
-        });
+        const centers = vaultCards.map((_, i) => vaultPad + i * (vaultCardW + vaultGap) + vaultCardW / 2 + x);
         let best = 0;
         let bestDist = Infinity;
         centers.forEach((cx, i) => {
@@ -588,7 +631,7 @@ export function initV6Home(): () => void {
         });
         const focus = centers[best] ?? mid;
         vaultCards.forEach((card, i) => {
-          const ix = (centers[i] - focus) / (vw * 0.55);
+          const ix = (centers[i] - focus) / vw;
           const ax = Math.min(1, Math.abs(ix));
           setVar(card, "--ix", ix);
           setVar(card, "--ax", ax);
@@ -603,96 +646,110 @@ export function initV6Home(): () => void {
       }
     }
 
-    if (fanDeck && fanWrap) {
-      const r = fanWrap.getBoundingClientRect();
-      if (!(r.bottom < -vh || r.top > vh * 2)) {
-        const progress = clamp01((vh - r.top) / (vh + r.height * 0.6));
-        const f = 0.15 + progress * 0.95;
-        fanSway += (fanTargetSway - fanSway) * 0.08;
-        if (!fanDrag) {
-          fanPhi += fanVel;
-          fanVel *= 0.92;
-          fanPhi += (0 - fanPhi) * 0.04;
-        }
-        const phi = (0.5 - progress) * 70 + fanSway + fanPhi;
-        setVar(fanDeck, "--fan-f", f);
-        fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
-        fanDeck.style.setProperty("--sway", fanSway.toFixed(2));
-        const navBox = nav?.getBoundingClientRect();
-        fanCards.forEach((card, i) => {
-          const angle = Number(card.style.getPropertyValue("--i") || i - 2) * 9.5 * f + phi * 0.08;
-          const k = clamp01(1 - Math.abs(angle) / 42);
-          setVar(card, "--k", k);
-          card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 6).toFixed(2) + "px");
-          const box = card.getBoundingClientRect();
-          const hitsNav = !!navBox && box.top < navBox.bottom + 8 && box.bottom > navBox.top;
-          card.style.visibility = hitsNav ? "hidden" : "";
-        });
+    if (fanDeck && fanWrap && fanRect && stageExit(fanRect, vh) === "in") {
+      const progress = clamp01((vh - fanRect.top) / (vh + fanRect.height * 0.6));
+      const f = 0.15 + progress * 0.95;
+      fanSway += (fanTargetSway - fanSway) * 0.08;
+      if (!fanDrag) {
+        fanPhi += fanVel;
+        fanVel *= 0.92;
+        fanPhi += (0 - fanPhi) * 0.04;
       }
+      const sweep = vw < 821 ? 16 : 70;
+      const phi = (0.5 - progress) * sweep + fanSway + fanPhi;
+      setVar(fanDeck, "--fan-f", f);
+      fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
+      fanDeck.style.setProperty("--sway", fanSway.toFixed(2));
+      fanCards.forEach((card, i) => {
+        const idx = Number(card.style.getPropertyValue("--i") || i - 2);
+        const angle = idx * 17 * f + phi;
+        const facing = Math.cos((angle * Math.PI) / 180);
+        const k = clamp01(facing);
+        setVar(card, "--k", k);
+        card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 6).toFixed(2) + "px");
+        card.style.zIndex = String(Math.round(8 + k * 16));
+        card.style.visibility = "";
+      });
     }
 
-    if (beltRing && !prefersReducedMotion) {
-      const dt = beltPrevT ? Math.min(0.05, (t - beltPrevT) / 1000) : 0.016;
-      beltPrevT = t;
-      if (!beltDrag) {
-        beltRot += 9 * dt + (sy - prevScrollY) * 0.07;
-        beltRot += beltVel;
-        beltVel *= 0.94;
+    if (beltRing && beltRect && !prefersReducedMotion) {
+      const beltExit = stageExit(beltRect, vh);
+      if (beltExit === "in") {
+        const dt = beltPrevT ? Math.min(0.05, (t - beltPrevT) / 1000) : 0.016;
+        beltPrevT = t;
+        if (!beltDrag) {
+          beltRot += 9 * dt + (sy - prevScrollY) * 0.07;
+          beltRot += beltVel;
+          beltVel *= 0.94;
+          beltRot = ((beltRot % 360) + 360) % 360;
+        }
         beltRot = ((beltRot % 360) + 360) % 360;
-      }
-      beltRot = ((beltRot % 360) + 360) % 360;
-      beltTx += (beltTargetTx - beltTx) * 0.08;
-      beltTz += (beltTargetTz - beltTz) * 0.08;
-      beltRing.style.transform = "rotateY(" + beltRot.toFixed(2) + "deg)";
-      if (beltWrap) {
-        const wrapBox = beltWrap.getBoundingClientRect();
-        const navBox = nav?.getBoundingClientRect();
-        const faceMin = vw < 821 ? 0.9 : 0.74;
-        let shown = 0;
+        beltTx += (beltTargetTx - beltTx) * 0.08;
+        beltTz += (beltTargetTz - beltTz) * 0.08;
+        beltRing.style.transform = "rotateY(" + beltRot.toFixed(2) + "deg)";
+        const scale = vw < 821 ? 0.78 : 1;
+        const faceMin = vw < 821 ? 0.55 : 0.62;
         const states = beltItems.map((item, idx) => {
-          const yaw = ((((beltRot + idx * beltStep) % 360) + 360) % 360) * (Math.PI / 180);
+          const yawDeg = ((beltRot + idx * beltStep) % 360 + 360) % 360;
+          const yaw = yawDeg * (Math.PI / 180);
           const facing = Math.cos(yaw);
-          return { facing, ...beltLabelState(item, vw) };
+          const x = Math.sin(yaw) * beltRadius * scale;
+          const halfW = 130 * Math.max(0.35, facing) * scale;
+          return { facing, x, halfW, mirrored: facing < 0 };
         });
-        beltItems.forEach((item, idx) => {
-          const state = states[idx];
-          const hitsNav = !!navBox && state.box.top < navBox.bottom + 6 && state.box.bottom > navBox.top && state.box.left < navBox.right && state.box.right > navBox.left;
-          const outside = state.box.bottom < wrapBox.top + 4 || state.box.top > wrapBox.bottom - 4;
-          const hide = state.facing < faceMin || state.clipped || state.mirrored || !state.readable || hitsNav || outside;
-          item.style.opacity = hide ? "0" : "";
-          item.style.visibility = hide ? "hidden" : "";
-          if (!hide) shown += 1;
-        });
-        if (!shown) {
+        const visible = new Set<number>();
+        if (vw < 821) {
           let best = -1;
-          let bestScore = -1;
+          let bestFacing = faceMin;
           states.forEach((state, idx) => {
-            if (state.mirrored || state.clipped || !state.readable || state.facing < 0.42) return;
-            const hitsNav = !!navBox && state.box.top < navBox.bottom + 6 && state.box.bottom > navBox.top;
-            if (hitsNav) return;
-            const score = state.facing * 2 + state.span / 200;
-            if (score > bestScore) {
-              bestScore = score;
+            if (!state.mirrored && state.facing > bestFacing) {
+              bestFacing = state.facing;
               best = idx;
             }
           });
-          if (best >= 0) {
-            beltItems[best].style.opacity = "";
-            beltItems[best].style.visibility = "";
+          if (best >= 0) visible.add(best);
+        } else {
+          const ranked = states
+            .map((state, idx) => ({ ...state, idx }))
+            .filter((state) => !state.mirrored && state.facing >= faceMin)
+            .sort((a, b) => b.facing - a.facing);
+          ranked.forEach((state) => {
+            const overlaps = [...visible].some((shownIdx) => {
+              const other = states[shownIdx];
+              return Math.abs(state.x - other.x) < state.halfW + other.halfW + 18;
+            });
+            if (!overlaps) visible.add(state.idx);
+          });
+          if (!visible.size) {
+            let best = -1;
+            let bestFacing = 0.42;
+            states.forEach((state, idx) => {
+              if (!state.mirrored && state.facing > bestFacing) {
+                bestFacing = state.facing;
+                best = idx;
+              }
+            });
+            if (best >= 0) visible.add(best);
           }
         }
-      }
-      if (beltStage) {
-        beltStage.style.setProperty("--tx", clamp(beltTx, -4, 4).toFixed(2) + "deg");
-        beltStage.style.setProperty("--tz", clamp(beltTz, -6, 6).toFixed(2) + "deg");
+        beltItems.forEach((item, idx) => {
+          const show = visible.has(idx);
+          item.style.opacity = show ? "" : "0";
+          item.style.visibility = "";
+        });
+        if (beltStage) {
+          beltStage.style.setProperty("--tx", clamp(beltTx, -4, 4).toFixed(2) + "deg");
+          beltStage.style.setProperty("--tz", clamp(beltTz, -6, 6).toFixed(2) + "deg");
+        }
       }
     }
     prevScrollY = sy;
 
-    if (footRise) {
-      const r = footRise.getBoundingClientRect();
-      setVar(footRise, "--v", clamp01((vh - r.top) / (vh + r.height)));
+    if (footRise && footRect) {
+      setVar(footRise, "--v", clamp01((vh - footRect.top) / (vh + footRect.height)));
     }
+
+    updateNavTheme();
   }
 
   if (!lenis) {
@@ -1178,9 +1235,9 @@ export function initV6Home(): () => void {
   });
 
   return () => {
+    destroyed = true;
     cleanups.forEach((fn) => fn());
     revObs?.disconnect();
-    countObs?.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     if (lenis) lenis.destroy();
     document.body.style.overflow = "";

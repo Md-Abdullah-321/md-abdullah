@@ -2,7 +2,7 @@
 export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- FIXED ARCHITECTURAL BLUEPRINT OVERLAY (mix-blend-mode: difference + crosshairs) -->
-  <svg class="grade" id="blueprint-grade" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <svg class="grade" id="blueprint-grade" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="grade__fixed">
       <line class="grade__l" style="--i:0" pathLength="1" x1="180" y1="0" x2="180" y2="900"/>
       <line class="grade__l" style="--i:1" pathLength="1" x1="480" y1="0" x2="480" y2="900"/>
@@ -14,6 +14,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <line class="grade__l" style="--i:5" pathLength="1" x1="0" y1="225" x2="1440" y2="225"/>
       <line class="grade__l" style="--i:6" pathLength="1" x1="0" y1="450" x2="1440" y2="450"/>
       <line class="grade__l" style="--i:7" pathLength="1" x1="0" y1="675" x2="1440" y2="675"/>
+      <line class="grade__l" style="--i:8" pathLength="1" x1="0" y1="900" x2="1440" y2="900"/>
     </g>
     <g class="grade__tilt">
       <path class="grade__m" d="M174 225 H186 M180 219 V231"/>
@@ -92,7 +93,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
 
             <div class="hero__rule-row" style="--i:2">
               <span class="accent-rule"></span>
-              <span class="micro-label">54+ PROJECTS COMPLETED &middot; US, UK &amp; AU BUSINESSES</span>
+              <span class="micro-label">54+ PROJECTS COMPLETED<br class="hero__rule-br"> <span class="hero__rule-rest">&middot; US, UK &amp; AU BUSINESSES</span></span>
             </div>
 
             <div class="hero__logos" style="--i:3" aria-label="Core platforms">
@@ -314,7 +315,7 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
     </section>
 
     <!-- 4. TESTIMONIALS "FLY" STAGE (Dark forest, centered serif quote, orbiting snapshots, 01/05 switcher) -->
-    <section class="fly" id="reviews" data-nav-theme="dark" style="--fly-p: 0.2;">
+    <section class="fly" id="reviews" data-nav-theme="dark" style="--fly-p: 0;">
       <div class="fly__stick">
       <!-- Orbiting floating candid / work cards -->
       <div class="fly__orbit-cards" aria-hidden="true">
