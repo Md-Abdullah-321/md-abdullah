@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#081510"/>
+  <g opacity="0.14" stroke="#3ddc84" stroke-width="1">
+    <line x1="200" y1="0" x2="200" y2="450"/><line x1="400" y1="0" x2="400" y2="450"/><line x1="600" y1="0" x2="600" y2="450"/>
+    <line x1="0" y1="150" x2="800" y2="150"/><line x1="0" y1="300" x2="800" y2="300"/>
+  </g>
+  <rect x="532" y="38" width="224" height="28" rx="14" fill="#10291f" stroke="#3ddc84" stroke-opacity="0.45"/>
+  <text x="644" y="56" text-anchor="middle" fill="#3ddc84" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.6">DELIVERED UNDER 24 HRS</text>
+  <text x="44" y="108" fill="#f5f4ee" font-family="system-ui,sans-serif" font-size="26" font-weight="800">StealthSeminar to GHL Webhook API</text>
+  <g transform="translate(44,154)">
+    <rect width="210" height="122" rx="14" fill="#0f231b" stroke="#3ddc84" stroke-opacity="0.4"/>
+    <text x="20" y="34" fill="#3ddc84" font-family="system-ui,sans-serif" font-size="11" font-weight="700">WEBINAR EVENTS</text>
+    <text x="20" y="64" fill="#f5f4ee" font-family="system-ui,sans-serif" font-size="17" font-weight="800">StealthSeminar</text>
+    <text x="20" y="92" fill="#b7d2c4" font-family="system-ui,sans-serif" font-size="12">Registered, Attended, Left Early</text>
+    <path d="M218 61 H250" stroke="#3ddc84" stroke-width="2.5"/>
+    <rect x="256" width="210" height="122" rx="14" fill="#143326" stroke="#3ddc84"/>
+    <text x="276" y="34" fill="#3ddc84" font-family="system-ui,sans-serif" font-size="11" font-weight="700">CUSTOM API BRIDGE</text>
+    <text x="276" y="64" fill="#f5f4ee" font-family="system-ui,sans-serif" font-size="17" font-weight="800">Node.js / Laravel</text>
+    <text x="276" y="92" fill="#b7d2c4" font-family="system-ui,sans-serif" font-size="12">Real-Time Webhook Parser</text>
+    <path d="M474 61 H506" stroke="#3ddc84" stroke-width="2.5"/>
+    <rect x="512" width="200" height="122" rx="14" fill="#0f231b" stroke="#3ddc84" stroke-opacity="0.4"/>
+    <text x="532" y="34" fill="#3ddc84" font-family="system-ui,sans-serif" font-size="11" font-weight="700">CRM FOLLOW-UP</text>
+    <text x="532" y="64" fill="#f5f4ee" font-family="system-ui,sans-serif" font-size="17" font-weight="800">GoHighLevel</text>
+    <text x="532" y="92" fill="#b7d2c4" font-family="system-ui,sans-serif" font-size="12">Segmented Pipelines &amp; SMS</text>
+  </g>
+  <rect x="44" y="312" width="712" height="86" rx="14" fill="#0c1d16" stroke="#f5f4ee" stroke-opacity="0.12"/>
+  <text x="72" y="352" fill="#3ddc84" font-family="monospace" font-size="15">POST /webhooks/stealthseminar  -&gt;  200 OK  -&gt;  GHL Contact Tagged &amp; Routed</text>
+  <text x="72" y="378" fill="#b7d2c4" font-family="system-ui,sans-serif" font-size="12">ZERO MISSED ATTENDEES · INSTANT BEHAVIOR-BASED FOLLOW-UP</text>
+</svg>
