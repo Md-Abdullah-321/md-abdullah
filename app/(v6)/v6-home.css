@@ -1150,9 +1150,7 @@ html:has(.v6-home) body {
 .v6-home .t-turn.is-active .t-word.is-current {
   color: #3ddc84;
   opacity: 1;
-  background: rgba(61, 220, 132, 0.16);
-  border-radius: 4px;
-  box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.08);
+  background: transparent;
 }
 
 /* 3 Numbered Capability Rows */
