@@ -195,12 +195,6 @@ export function initV6Home(): () => void {
     "Executive Smash Repairs",
     "American Life Insurance",
   ];
-  const fanWrap = document.querySelector<HTMLElement>(".fan-wrap");
-  const fanDeck = document.getElementById("fan-deck");
-  const fanCards = Array.from(document.querySelectorAll<HTMLElement>(".fan-card"));
-  const beltWrap = document.querySelector<HTMLElement>(".belt-3d-wrap");
-  const beltRing = document.getElementById("belt-3d-ring");
-  const beltStage = document.querySelector<HTMLElement>(".belt-3d-stage");
   const footRise = document.getElementById("foot-rise");
   const countNodes = Array.from(document.querySelectorAll<HTMLElement>("#about [data-count]"));
   const aboutStats = Array.from(document.querySelectorAll<HTMLElement>("#about .ed-stat"));
@@ -214,7 +208,6 @@ export function initV6Home(): () => void {
   }
 
   let lastScrollY = -1;
-  let prevScrollY = window.scrollY;
   let vaultTravel = 0;
   let vaultSkew = 0;
   let vaultPrevX = 0;
@@ -246,124 +239,6 @@ export function initV6Home(): () => void {
     document.fonts.ready.then(() => {
       if (!destroyed) sizeVaultReel();
     }).catch(() => {});
-  }
-
-  let fanPhi = 0;
-  let fanVel = 0;
-  let fanDrag = false;
-  let fanLastX = 0;
-  let fanSway = 0;
-  let fanTargetSway = 0;
-  if (fanDeck && !prefersReducedMotion) {
-    fanDeck.classList.add("is-live");
-    fanDeck.style.setProperty("--sway", "0");
-    on(fanDeck, "pointerdown", (event) => {
-      const e = event as PointerEvent;
-      fanDrag = true;
-      fanLastX = e.clientX;
-      fanDeck.classList.add("is-drag");
-    });
-    on(window, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      const box = fanDeck.getBoundingClientRect();
-      const over = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-      fanTargetSway = over ? ((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 11 : 0;
-      if (over) {
-        fanCards.forEach((card) => {
-          const pr = card.getBoundingClientRect();
-          card.style.setProperty("--px", clamp(((e.clientX - pr.left) / Math.max(1, pr.width) - 0.5) * 2, -1, 1).toFixed(3));
-          card.style.setProperty("--py", clamp(((e.clientY - pr.top) / Math.max(1, pr.height) - 0.5) * 2, -1, 1).toFixed(3));
-        });
-      }
-      if (!fanDrag) return;
-      const dx = e.clientX - fanLastX;
-      fanLastX = e.clientX;
-      fanVel = dx * 0.12;
-      fanPhi += dx * 0.12;
-    });
-    const endFanDrag = () => {
-      fanDrag = false;
-      fanDeck.classList.remove("is-drag");
-    };
-    on(window, "pointerup", endFanDrag);
-    on(window, "pointercancel", endFanDrag);
-  }
-
-  let beltRot = 0;
-  let beltVel = 0;
-  let beltDrag = false;
-  let beltLastX = 0;
-  let beltTx = 0;
-  let beltTz = 0;
-  let beltTargetTx = 0;
-  let beltTargetTz = 0;
-  let beltPrevT = 0;
-  let beltStep = 36;
-  let beltRadius = 430;
-  const beltItems: HTMLElement[] = [];
-  if (beltRing) {
-    const BELT_ITEMS = [
-      { top: "GOHIGHLEVEL", sub: "CRM & Snapshots" },
-      { top: "ELEVENLABS", sub: "Voice AI" },
-      { top: "THE OFFICE MANAGER", sub: "9-Step Onboarding" },
-      { top: "N8N WORKFLOWS", sub: "Custom APIs" },
-      { top: "AMERICAN LIFE", sub: "2,000+ Enrollments" },
-      { top: "TWILIO & VAPI", sub: "24/7 Receptionist" },
-      { top: "EXECUTIVE SMASH", sub: "Repair Pipeline" },
-      { top: "UPWORK TOP RATED", sub: "100% Job Success" },
-      { top: "STORYBOOK EXP", sub: "GHL Rebuild" },
-      { top: "APTORO", sub: "Direct Partner" },
-    ];
-    beltRing.innerHTML = "";
-    beltStep = 360 / BELT_ITEMS.length;
-    BELT_ITEMS.forEach((item) => {
-      const div = document.createElement("div");
-      div.className = "belt-item";
-      div.innerHTML = '<span class="belt-item__top">' + item.top + '</span><span class="belt-item__sub">' + item.sub + "</span>";
-      beltRing.appendChild(div);
-      beltItems.push(div);
-    });
-    layoutBelt();
-  }
-
-  function layoutBelt() {
-    if (!beltItems.length) return;
-    const vw = window.innerWidth || 1440;
-    beltRadius = vw < 821
-      ? Math.round(clamp(1500 * (1 - 260 / Math.max(220, vw - 84)), 150, 280))
-      : 430;
-    beltItems.forEach((div, idx) => {
-      div.style.transform = "rotateY(" + (idx * beltStep).toFixed(2) + "deg) translateZ(" + beltRadius + "px)";
-    });
-  }
-
-  if (beltRing && !prefersReducedMotion) {
-    beltRing.classList.add("is-live");
-    on(beltWrap, "pointerdown", (event) => {
-      const e = event as PointerEvent;
-      beltDrag = true;
-      beltLastX = e.clientX;
-      beltWrap?.classList.add("is-drag");
-    });
-    on(window, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      if (beltWrap) {
-        const box = beltWrap.getBoundingClientRect();
-        beltTargetTx = clamp(((e.clientY - box.top) / Math.max(1, box.height) - 0.5) * -4, -4, 4);
-        beltTargetTz = clamp(((e.clientX - box.left) / Math.max(1, box.width) - 0.5) * 6, -6, 6);
-      }
-      if (!beltDrag) return;
-      const dx = e.clientX - beltLastX;
-      beltLastX = e.clientX;
-      beltVel = dx * 0.18;
-      beltRot += dx * 0.18;
-    });
-    const endBeltDrag = () => {
-      beltDrag = false;
-      beltWrap?.classList.remove("is-drag");
-    };
-    on(window, "pointerup", endBeltDrag);
-    on(window, "pointercancel", endBeltDrag);
   }
 
   const countFinals = countNodes.map((node) => node.dataset.count || node.textContent || "");
@@ -465,8 +340,6 @@ export function initV6Home(): () => void {
     const aboutRect = aboutSection?.getBoundingClientRect();
     const flyRect = flySection?.getBoundingClientRect();
     const vaultRect = vaultReel?.getBoundingClientRect();
-    const fanRect = fanWrap?.getBoundingClientRect();
-    const beltRect = beltWrap?.getBoundingClientRect();
     const footRect = footRise?.getBoundingClientRect();
     const footerBox = footerEl?.getBoundingClientRect();
 
@@ -587,108 +460,6 @@ export function initV6Home(): () => void {
       }
     }
 
-    if (fanDeck && fanWrap && fanRect && stageExit(fanRect, vh) === "in") {
-      const progress = clamp01((vh - fanRect.top) / (vh + fanRect.height * 0.6));
-      const f = 0.15 + progress * 0.95;
-      fanSway += (fanTargetSway - fanSway) * 0.08;
-      if (!fanDrag) {
-        fanPhi += fanVel;
-        fanVel *= 0.92;
-        fanPhi += (0 - fanPhi) * 0.04;
-      }
-      const sweep = vw < 821 ? 16 : 70;
-      const phi = (0.5 - progress) * sweep + fanSway + fanPhi;
-      setVar(fanDeck, "--fan-f", f);
-      fanDeck.style.setProperty("--phi", phi.toFixed(2) + "deg");
-      fanDeck.style.setProperty("--fan-drag", (fanPhi * 0.45).toFixed(2) + "px");
-      fanDeck.style.setProperty("--sway", fanSway.toFixed(2));
-      fanCards.forEach((card, i) => {
-        const idx = Number(card.style.getPropertyValue("--i") || i - 2);
-        const angle = idx * 17 * f + phi;
-        const facing = Math.cos((angle * Math.PI) / 180);
-        const k = clamp01(facing);
-        setVar(card, "--k", k);
-        setVar(card, "--ax", Math.min(1, Math.abs(idx) / 2));
-        card.style.setProperty("--bob", (Math.sin(t / 700 + i) * 6).toFixed(2) + "px");
-        card.style.setProperty("--z", String(Math.min(20, Math.round(8 + k * 12))));
-        card.style.zIndex = "";
-        card.style.visibility = "";
-      });
-    }
-
-    if (beltRing && beltRect && !prefersReducedMotion) {
-      const beltExit = stageExit(beltRect, vh);
-      if (beltExit === "in") {
-        const dt = beltPrevT ? Math.min(0.05, (t - beltPrevT) / 1000) : 0.016;
-        beltPrevT = t;
-        if (!beltDrag) {
-          beltRot += 9 * dt + (sy - prevScrollY) * 0.07;
-          beltRot += beltVel;
-          beltVel *= 0.94;
-          beltRot = ((beltRot % 360) + 360) % 360;
-        }
-        beltRot = ((beltRot % 360) + 360) % 360;
-        beltTx += (beltTargetTx - beltTx) * 0.08;
-        beltTz += (beltTargetTz - beltTz) * 0.08;
-        beltRing.style.transform = "rotateY(" + beltRot.toFixed(2) + "deg)";
-        const scale = vw < 821 ? 0.78 : 1;
-        const faceMin = vw < 821 ? 0.55 : 0.62;
-        const states = beltItems.map((item, idx) => {
-          const yawDeg = ((beltRot + idx * beltStep) % 360 + 360) % 360;
-          const yaw = yawDeg * (Math.PI / 180);
-          const facing = Math.cos(yaw);
-          const x = Math.sin(yaw) * beltRadius * scale;
-          const halfW = 130 * Math.max(0.35, facing) * scale;
-          return { facing, x, halfW, mirrored: facing < 0 };
-        });
-        const visible = new Set<number>();
-        if (vw < 821) {
-          let best = -1;
-          let bestFacing = faceMin;
-          states.forEach((state, idx) => {
-            if (!state.mirrored && state.facing > bestFacing) {
-              bestFacing = state.facing;
-              best = idx;
-            }
-          });
-          if (best >= 0) visible.add(best);
-        } else {
-          const ranked = states
-            .map((state, idx) => ({ ...state, idx }))
-            .filter((state) => !state.mirrored && state.facing >= faceMin)
-            .sort((a, b) => b.facing - a.facing);
-          ranked.forEach((state) => {
-            const overlaps = [...visible].some((shownIdx) => {
-              const other = states[shownIdx];
-              return Math.abs(state.x - other.x) < state.halfW + other.halfW + 18;
-            });
-            if (!overlaps) visible.add(state.idx);
-          });
-          if (!visible.size) {
-            let best = -1;
-            let bestFacing = 0.42;
-            states.forEach((state, idx) => {
-              if (!state.mirrored && state.facing > bestFacing) {
-                bestFacing = state.facing;
-                best = idx;
-              }
-            });
-            if (best >= 0) visible.add(best);
-          }
-        }
-        beltItems.forEach((item, idx) => {
-          const show = visible.has(idx);
-          item.style.opacity = show ? "" : "0";
-          item.style.visibility = "";
-        });
-        if (beltStage) {
-          beltStage.style.setProperty("--tx", clamp(beltTx, -4, 4).toFixed(2) + "deg");
-          beltStage.style.setProperty("--tz", clamp(beltTz, -6, 6).toFixed(2) + "deg");
-        }
-      }
-    }
-    prevScrollY = sy;
-
     if (footRise && footRect) {
       setVar(footRise, "--v", clamp01((vh - footRect.top) / (vh + footRect.height)));
     }
@@ -701,7 +472,6 @@ export function initV6Home(): () => void {
   }
   on(window, "resize", () => {
     sizeVaultReel();
-    layoutBelt();
     syncScrollStages(performance.now());
   });
   syncScrollStages(performance.now());
@@ -1145,6 +915,272 @@ export function initV6Home(): () => void {
 
   showStep(1);
 
+  /* 3D text belt and photo carousel, gated to the viewport */
+  const turb = document.querySelector<HTMLElement>("[data-turb]");
+  const turbStage = turb?.querySelector<HTMLElement>(".turb__stage") ?? null;
+  const turbScene = turb?.querySelector<HTMLElement>(".turb__scene") ?? null;
+  const turbRings = turb ? Array.from(turb.querySelectorAll<HTMLElement>(".turb__ring")) : [];
+  if (turb && turbStage && turbScene && turbRings.length && !prefersReducedMotion) {
+    turbRings.forEach((ring) => {
+      ring.querySelectorAll<HTMLElement>(".turb__w").forEach((word) => {
+        const text = word.textContent ?? "";
+        word.textContent = "";
+        for (const ch of text) {
+          const span = document.createElement("span");
+          span.className = "turb__c";
+          span.textContent = ch === " " ? "\u00A0" : ch;
+          word.appendChild(span);
+        }
+      });
+    });
+
+    const measureTurb = () => {
+      if (destroyed || !turb || !turbScene) return;
+      turb.classList.remove("is-3d");
+      let radius = 0;
+      turbRings.map((ring) => {
+        const units = Array.from(ring.querySelectorAll<HTMLElement>(".turb__c, .turb__u"));
+        const mids = units.map((unit) => unit.offsetLeft + unit.offsetWidth / 2);
+        const last = units[units.length - 1];
+        if (!last) return null;
+        const margin = parseFloat(getComputedStyle(last).marginRight) || parseFloat(getComputedStyle(ring).fontSize) * 0.36;
+        const circ = last.offsetLeft + last.offsetWidth + margin;
+        const ringRadius = circ / (2 * Math.PI);
+        radius = Math.max(radius, ringRadius);
+        return { units, mids, circ, ringRadius };
+      }).forEach((ring) => {
+        if (!ring) return;
+        ring.units.forEach((unit, idx) => {
+          const mid = ring.mids[idx] ?? 0;
+          unit.style.transform = "translateX(-50%) rotateY(" + ((mid / ring.circ) * 360).toFixed(2) + "deg) translateZ(" + ring.ringRadius.toFixed(1) + "px)";
+        });
+      });
+      turbScene.style.setProperty("--r", radius.toFixed(1) + "px");
+      turb.classList.add("is-3d");
+    };
+
+    measureTurb();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => measureTurb()).catch(() => {});
+    }
+    let turbWidth = window.innerWidth;
+    on(window, "resize", () => {
+      if (window.innerWidth === turbWidth) return;
+      turbWidth = window.innerWidth;
+      measureTurb();
+    });
+
+    let turbAngle = 0;
+    let turbSpeed = 0;
+    let turbDrag = false;
+    let turbLastX = 0;
+    let turbLastStamp = 0;
+    let turbPointerX = 0;
+    let turbPointerY = 0;
+    let turbTiltX = 0;
+    let turbTiltY = 0;
+    let turbLive = false;
+    let turbPrev = 0;
+    let turbRaf = 0;
+
+    const tickTurb = (now: number) => {
+      if (destroyed || !turbLive || !turbScene) return;
+      const dt = Math.min(0.05, (now - turbPrev) / 1000 || 0);
+      turbPrev = now;
+      if (!turbDrag) {
+        turbSpeed += (9 - turbSpeed) * Math.min(1, dt * 1.6);
+        turbAngle += turbSpeed * dt;
+      }
+      turbTiltX += (turbPointerX - turbTiltX) * Math.min(1, dt * 3);
+      turbTiltY += (turbPointerY - turbTiltY) * Math.min(1, dt * 3);
+      turbScene.style.setProperty("--tx", (-turbTiltY * 7).toFixed(2) + "deg");
+      turbScene.style.setProperty("--tz", (turbTiltX * 3).toFixed(2) + "deg");
+      const spun = turbAngle + window.scrollY * 0.07;
+      turbRings.forEach((ring, idx) => {
+        const dir = Number(ring.dataset.dir) || 1;
+        ring.style.transform = "rotateY(" + (dir * spun * (1 + idx * 0.12) + idx * 47).toFixed(2) + "deg)";
+      });
+      turbRaf = requestAnimationFrame(tickTurb);
+    };
+
+    const turbObs = new IntersectionObserver(([entry]) => {
+      const wasLive = turbLive;
+      turbLive = !!entry?.isIntersecting;
+      if (turbLive && !wasLive) {
+        turbPrev = performance.now();
+        turbRaf = requestAnimationFrame(tickTurb);
+      }
+    });
+    turbObs.observe(turbStage);
+    cleanups.push(() => {
+      turbLive = false;
+      turbObs.disconnect();
+      if (turbRaf) cancelAnimationFrame(turbRaf);
+    });
+
+    on(turbStage, "pointerdown", (event) => {
+      const e = event as PointerEvent;
+      if (e.button !== 0) return;
+      turbDrag = true;
+      turbLastX = e.clientX;
+      turbLastStamp = e.timeStamp;
+      turbSpeed = 0;
+      turb.classList.add("is-drag");
+      turbStage.setPointerCapture(e.pointerId);
+    });
+    on(turbStage, "pointermove", (event) => {
+      const e = event as PointerEvent;
+      if (e.pointerType === "mouse") {
+        const box = turbStage.getBoundingClientRect();
+        turbPointerX = (e.clientX - box.left) / Math.max(1, box.width) * 2 - 1;
+        turbPointerY = (e.clientY - box.top) / Math.max(1, box.height) * 2 - 1;
+      }
+      if (!turbDrag) return;
+      const dx = e.clientX - turbLastX;
+      const dt = Math.max(1, e.timeStamp - turbLastStamp) / 1000;
+      const step = dx * 0.16;
+      turbAngle += step;
+      turbSpeed = clamp(turbSpeed * 0.5 + (step / dt) * 0.5, -400, 400);
+      turbLastX = e.clientX;
+      turbLastStamp = e.timeStamp;
+    });
+    const endTurbDrag = () => {
+      turbDrag = false;
+      turb.classList.remove("is-drag");
+    };
+    on(turbStage, "pointerup", endTurbDrag);
+    on(turbStage, "pointercancel", endTurbDrag);
+    on(turbStage, "pointerleave", () => {
+      turbPointerX = 0;
+      turbPointerY = 0;
+    });
+  }
+
+  const arc = document.querySelector<HTMLElement>("[data-arc]");
+  const arcCards = arc ? Array.from(arc.querySelectorAll<HTMLElement>(".arc__card")) : [];
+  if (arc && arcCards.length && !prefersReducedMotion) {
+    const arcSection = arc.closest("section") ?? arc;
+    const smooth = (v: number) => v * v * (3 - 2 * v);
+    const mid = (arcCards.length - 1) / 2;
+    let arcStep = parseFloat(getComputedStyle(arc).getPropertyValue("--step")) || 17;
+    let arcPointerX = 0;
+    let arcPointerY = 0;
+    let arcTiltX = 0;
+    let arcTiltY = 0;
+    let arcDragPhi = 0;
+    let arcDragVel = 0;
+    let arcDrag = false;
+    let arcMoved = false;
+    let arcLastX = 0;
+    let arcLastStamp = 0;
+    let arcLive = false;
+    let arcPrev = 0;
+    let arcRaf = 0;
+    let arcHover: HTMLElement | null = null;
+
+    on(window, "resize", () => {
+      arcStep = parseFloat(getComputedStyle(arc).getPropertyValue("--step")) || 17;
+    });
+
+    const tickArc = (now: number) => {
+      if (destroyed || !arcLive) return;
+      const dt = Math.min(0.05, (now - arcPrev) / 1000 || 0);
+      arcPrev = now;
+      const rect = arcSection.getBoundingClientRect();
+      const progress = clamp01((window.innerHeight - rect.top) / (window.innerHeight + rect.height));
+      const fan = smooth(clamp01(progress * 2.4));
+      arcTiltX += (arcPointerX - arcTiltX) * Math.min(1, dt * 4);
+      arcTiltY += (arcPointerY - arcTiltY) * Math.min(1, dt * 4);
+      if (!arcDrag) {
+        arcDragPhi += arcDragVel * dt;
+        arcDragVel *= Math.pow(0.04, dt);
+        arcDragPhi += (0 - arcDragPhi) * Math.min(1, dt * 0.5);
+      }
+      const phi = (0.5 - progress) * 70 + arcTiltX * 11 + arcDragPhi;
+      arc.style.setProperty("--f", fan.toFixed(4));
+      arc.style.setProperty("--phi", phi.toFixed(2) + "deg");
+      arc.style.setProperty("--tilt", (-arcTiltY * 5).toFixed(2) + "deg");
+      arcCards.forEach((card, idx) => {
+        const angle = (idx - mid) * arcStep * fan + phi;
+        card.style.setProperty("--k", clamp01(1 - Math.abs(angle) / (arcStep * 1.7)).toFixed(3));
+        card.style.setProperty("--bob", (Math.sin(now / 1500 + idx * 1.3) * 7).toFixed(1) + "px");
+      });
+      arcRaf = requestAnimationFrame(tickArc);
+    };
+
+    const arcObs = new IntersectionObserver(([entry]) => {
+      const wasLive = arcLive;
+      arcLive = !!entry?.isIntersecting;
+      if (arcLive && !wasLive) {
+        arcPrev = performance.now();
+        arcRaf = requestAnimationFrame(tickArc);
+      }
+    });
+    arcObs.observe(arcSection);
+    cleanups.push(() => {
+      arcLive = false;
+      arcObs.disconnect();
+      if (arcRaf) cancelAnimationFrame(arcRaf);
+    });
+
+    const clearArcHover = () => {
+      if (!arcHover) return;
+      arcHover.style.setProperty("--px", "0");
+      arcHover.style.setProperty("--py", "0");
+      arcHover = null;
+    };
+    on(arc, "pointerdown", (event) => {
+      const e = event as PointerEvent;
+      if (e.button !== 0) return;
+      arcDrag = true;
+      arcMoved = false;
+      arcLastX = e.clientX;
+      arcLastStamp = e.timeStamp;
+      arcDragVel = 0;
+    });
+    on(arc, "pointermove", (event) => {
+      const e = event as PointerEvent;
+      if (e.pointerType === "mouse") {
+        const box = arc.getBoundingClientRect();
+        arcPointerX = (e.clientX - box.left) / Math.max(1, box.width) * 2 - 1;
+        arcPointerY = (e.clientY - box.top) / Math.max(1, box.height) * 2 - 1;
+        const card = (e.target as Element | null)?.closest?.(".arc__card");
+        const hover = card instanceof HTMLElement ? card : null;
+        if (hover !== arcHover) clearArcHover();
+        if (hover) {
+          const cardBox = hover.getBoundingClientRect();
+          hover.style.setProperty("--px", ((e.clientX - cardBox.left) / Math.max(1, cardBox.width) * 2 - 1).toFixed(3));
+          hover.style.setProperty("--py", ((e.clientY - cardBox.top) / Math.max(1, cardBox.height) * 2 - 1).toFixed(3));
+          arcHover = hover;
+        }
+      }
+      if (!arcDrag) return;
+      const dx = e.clientX - arcLastX;
+      if (!arcMoved && Math.abs(dx) < 4) return;
+      if (!arcMoved) {
+        arcMoved = true;
+        arc.classList.add("is-drag");
+        arc.setPointerCapture(e.pointerId);
+      }
+      const dt = Math.max(1, e.timeStamp - arcLastStamp) / 1000;
+      const step = dx * 0.11;
+      arcDragPhi += step;
+      arcDragVel = clamp(arcDragVel * 0.5 + (step / dt) * 0.5, -260, 260);
+      arcLastX = e.clientX;
+      arcLastStamp = e.timeStamp;
+    });
+    const endArcDrag = () => {
+      arcDrag = false;
+      arc.classList.remove("is-drag");
+    };
+    on(arc, "pointerup", endArcDrag);
+    on(arc, "pointercancel", endArcDrag);
+    on(arc, "pointerleave", () => {
+      arcPointerX = 0;
+      arcPointerY = 0;
+      clearArcHover();
+    });
+  }
 
   /* 10. CAP.SO INTRO VIDEO MODAL */
   const vModal = document.getElementById("video-modal");

@@ -684,40 +684,107 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       </div>
     </section>
 
-    <!-- 7. 3D ROTATING CLIENT & STACK CYLINDER BELT + 3D CURVED GALLERY FAN (Warm paper, signature guiferreira.com/en/ delight!) -->
-    <section class="social-showcase" id="gallery" data-nav-theme="light">
-
-      <!-- True 3D Rotating Cylinder Belt -->
-      <div class="belt-3d-wrap" aria-label="Clients and platforms showcase">
-        <div class="belt-3d-stage">
-          <div class="belt-3d-ring" id="belt-3d-ring"></div>
+    <!-- 7. 3D ROTATING TEXT BELT -->
+    <section class="turb turb--belt" id="gallery" data-turb data-nav-theme="light" style="--rings: 2;" aria-label="Clients, platforms, and project work">
+      <ul class="sr-only">
+        <li>GoHighLevel</li>
+        <li>ElevenLabs</li>
+        <li>n8n</li>
+        <li>Twilio</li>
+        <li>Vapi</li>
+        <li>Upwork</li>
+        <li>The Office Manager</li>
+        <li>American Life Insurance</li>
+        <li>Storybook Experience</li>
+        <li>Aptoro</li>
+        <li>Executive Smash</li>
+        <li>ELE Logistics</li>
+        <li>Instant Lead Tap</li>
+        <li>Virtual Sales Dream</li>
+        <li>TeemAI</li>
+        <li>StealthSeminar</li>
+      </ul>
+      <div class="turb__stage" aria-hidden="true">
+        <div class="turb__scene">
+          <span class="turb__veil"></span>
+          <p class="turb__ring turb__ring--a" data-dir="1">
+            <span class="turb__w">GoHighLevel</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">ElevenLabs</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">n8n</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Twilio</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Vapi</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Upwork</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">LinkedIn</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">YouTube</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Fiverr</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">GoHighLevel</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">ElevenLabs</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">n8n</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Twilio</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Vapi</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Upwork</span><span class="turb__u turb__star">&#10022;</span>
+          </p>
+          <p class="turb__ring turb__ring--b" data-dir="-1">
+            <span class="turb__w">The Office Manager</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">American Life</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Storybook Experience</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Aptoro</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Executive Smash</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">ELE Logistics</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Instant Lead Tap</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Virtual Sales Dream</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">TeemAI</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">StealthSeminar</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">The Office Manager</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">American Life</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Aptoro</span><span class="turb__u turb__star">&#10022;</span>
+            <span class="turb__w">Executive Smash</span><span class="turb__u turb__star">&#10022;</span>
+          </p>
         </div>
-        <div class="belt-3d-veil" aria-hidden="true"></div>
       </div>
+    </section>
 
-      <div class="wrap social__head reveal">
-        <h2 class="social__title">
-          <span class="social__sans">FOLLOW ME &amp;</span>
-          <span class="social__serif">EXPLORE MY WORK</span>
-        </h2>
-        <div class="social__links">
-          <a href="https://www.upwork.com/freelancers/~01af865d8b1f985f2a" target="_blank" rel="noopener noreferrer">Upwork</a>
-          <a href="https://www.linkedin.com/in/dev-md-abdullah/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="https://www.youtube.com/@automationwithabdullah" target="_blank" rel="noopener noreferrer">YouTube</a>
-          <a href="https://www.fiverr.com/s/d0De5Nz" target="_blank" rel="noopener noreferrer">Fiverr</a>
-        </div>
+    <!-- 8. FOLLOW ME AND 3D PHOTO CAROUSEL -->
+    <section class="social" id="social" data-nav-theme="light">
+      <h2 class="h-stack h-stack--center reveal">
+        <b>Follow me on</b>
+        <i><span class="h-stack__rule" aria-hidden="true"></span>Social media<span class="h-stack__rule" aria-hidden="true"></span></i>
+      </h2>
+      <ul class="social__links reveal">
+        <li><a href="https://www.upwork.com/freelancers/~01af865d8b1f985f2a" target="_blank" rel="noopener noreferrer">Upwork</a></li>
+        <li><a href="https://www.linkedin.com/in/dev-md-abdullah/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://www.youtube.com/@automationwithabdullah" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        <li><a href="https://www.fiverr.com/s/d0De5Nz" target="_blank" rel="noopener noreferrer">Fiverr</a></li>
+      </ul>
+      <div class="arc" data-arc>
+        <ul class="arc__scene">
+          <li class="arc__card" style="--i: -3;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/about-portrait.jpg" alt="Md Abdullah seated outdoors in a brown jacket" width="900" height="1125"></div>
+          </li>
+          <li class="arc__card" style="--i: -2;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/fan-1.jpg" alt="Md Abdullah outdoors in sunglasses and a brown jacket" width="520" height="720"></div>
+          </li>
+          <li class="arc__card" style="--i: -1;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/fan-2.jpg" alt="Md Abdullah looking aside in sunglasses and a brown jacket" width="520" height="720"></div>
+          </li>
+          <li class="arc__card" style="--i: 0;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/fan-3.jpg" alt="Md Abdullah seated on a bench above the clouds" width="560" height="780"></div>
+          </li>
+          <li class="arc__card" style="--i: 1;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/fan-4.jpg" alt="Md Abdullah smiling outdoors under a blue sky" width="520" height="720"></div>
+          </li>
+          <li class="arc__card" style="--i: 2;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/fan-5.jpg" alt="Md Abdullah seated on a swing by the water" width="520" height="720"></div>
+          </li>
+          <li class="arc__card" style="--i: 3;">
+            <div class="arc__pic"><img class="pic" src="/v6/assets/about-editorial.jpg" alt="Md Abdullah close portrait under a clear blue sky" width="1000" height="1250"></div>
+          </li>
+        </ul>
       </div>
-
-      <!-- Curved 3D Perspective Photo Fan (mirrors Gui's social gallery) -->
-      <div class="fan-wrap reveal" data-arc>
-        <div class="fan-deck" id="fan-deck" data-arc style="--fan-f: 0.25; --phi: 0deg;">
-          <figure class="fan-card fan-card--1" style="--i: -2;"><img src="/v6/assets/fan-1.jpg" alt="Md Abdullah outdoors portrait 1"></figure>
-          <figure class="fan-card fan-card--2" style="--i: -1;"><img src="/v6/assets/fan-2.jpg" alt="Md Abdullah outdoors portrait 2"></figure>
-          <figure class="fan-card fan-card--3 is-center" style="--i: 0;"><img src="/v6/assets/fan-3.jpg" alt="Md Abdullah mountain sunrise portrait"></figure>
-          <figure class="fan-card fan-card--4" style="--i: 1;"><img src="/v6/assets/fan-4.jpg" alt="Md Abdullah smiling portrait"></figure>
-          <figure class="fan-card fan-card--5" style="--i: 2;"><img src="/v6/assets/fan-5.jpg" alt="Md Abdullah full outdoor portrait"></figure>
-        </div>
-      </div>
+      <p class="social__cta-wrap reveal">
+        <a class="btn-solid social__btn" href="#contact">START PROJECT SURVEY</a>
+        <a class="btn-outline btn-outline--dark social__btn" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">BOOK FREE 15-MIN CALL</a>
+      </p>
     </section>
 
     <!-- 8. INTERACTIVE 4-STEP SURVEY CONTACT SECTION (Gui's dark/cream split card + Abdullah's tap-to-pick survey!) -->
