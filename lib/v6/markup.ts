@@ -55,19 +55,39 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       <div class="nav__right">
         <a class="nav__handle" href="https://www.upwork.com/freelancers/~01af865d8b1f985f2a" target="_blank" rel="noopener noreferrer">@mdabdullah</a>
         <a class="btn-solid btn-solid--sm" href="#contact">CONTACT</a>
-        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu">
+        <button class="nav__burger" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
           <span></span><span></span>
         </button>
       </div>
     </div>
 
-    <nav class="mobile-drawer" id="mobile-drawer" hidden aria-label="Mobile navigation">
+    <nav class="mobile-drawer" id="mobile-drawer" hidden aria-hidden="true" aria-label="Mobile navigation">
       <a href="#about">ABOUT</a>
       <a href="#reviews">REVIEWS</a>
       <a href="#voice-demos">VOICE AI</a>
       <a href="#work">PROJECTS</a>
       <a href="#contact">PROJECT SURVEY</a>
       <a class="btn-solid" href="#contact">START PROJECT SURVEY</a>
+
+      <div class="mobile-drawer__menu">
+        <p class="mobile-drawer__label" style="--i:0">MENU</p>
+        <div class="mobile-drawer__nav">
+          <a class="mobile-drawer__link" href="#about" style="--i:1"><span>01</span><strong>ABOUT</strong></a>
+          <a class="mobile-drawer__link" href="#reviews" style="--i:2"><span>02</span><strong>REVIEWS</strong></a>
+          <a class="mobile-drawer__link" href="#voice-demos" style="--i:3"><span>03</span><strong>VOICE AI</strong></a>
+          <a class="mobile-drawer__link" href="#work" style="--i:4"><span>04</span><strong>PROJECTS</strong></a>
+          <a class="mobile-drawer__link" href="#contact" style="--i:5"><span>05</span><strong>SURVEY</strong></a>
+        </div>
+        <span class="mobile-drawer__divider" style="--i:6" aria-hidden="true"></span>
+        <div class="mobile-drawer__social" style="--i:7">
+          <a href="https://www.upwork.com/freelancers/~01af865d8b1f985f2a" target="_blank" rel="noopener noreferrer">Upwork</a>
+          <a href="https://www.linkedin.com/in/dev-md-abdullah/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://www.youtube.com/@automationwithabdullah" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="https://www.fiverr.com/s/d0De5Nz" target="_blank" rel="noopener noreferrer">Fiverr</a>
+        </div>
+        <a class="mobile-drawer__cta" style="--i:8" href="https://calendar.app.google/G5UCGXvNt8g1E7626" target="_blank" rel="noopener noreferrer">BOOK FREE 15-MIN CALL</a>
+        <a class="mobile-drawer__cta-outline" style="--i:9" href="#contact">CONTACT</a>
+      </div>
     </nav>
   </header>
 
@@ -112,6 +132,10 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
               <div class="hero__rule-row" style="--i:2">
                 <span class="accent-rule"></span>
                 <span class="micro-label">54+ PROJECTS COMPLETED<br class="hero__rule-br"> <span class="hero__rule-rest">&middot; US, UK &amp; AU BUSINESSES</span></span>
+              </div>
+
+              <div class="hero__trust">
+                <span class="hero__trust-pill">Upwork Top Rated &middot; 100% JSS &middot; 4.9/5 &middot; 3+ Yrs</span>
               </div>
 
               <div class="hero__logos" style="--i:3" aria-label="Core platforms">

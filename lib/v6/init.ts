@@ -85,25 +85,56 @@ export function initV6Home(): () => void {
   const burger = document.querySelector<HTMLElement>(".nav__burger");
   const drawer = document.getElementById("mobile-drawer");
   let lastFocus: HTMLElement | null = null;
+  let drawerCloseTimer = 0;
+  let pendingAnchor = "";
+
+  function scrollToAnchor(hash: string) {
+    const id = hash.replace(/^#/, "");
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    if (lenis) {
+      lenis.start();
+      lenis.scrollTo(target);
+    } else {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }
 
   function setDrawer(open: boolean) {
     if (!burger || !drawer) return;
+    window.clearTimeout(drawerCloseTimer);
     burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     burger.classList.toggle("is-open", open);
     if (open) {
+      pendingAnchor = "";
       lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : burger;
       drawer.hidden = false;
+      drawer.setAttribute("aria-hidden", "false");
       requestAnimationFrame(() => drawer.classList.add("is-open"));
       document.body.style.overflow = "hidden";
+      document.body.classList.add("v6-menu-open");
       lenis?.stop();
     } else {
+      drawer.setAttribute("aria-hidden", "true");
       drawer.classList.remove("is-open");
-      window.setTimeout(() => {
-        if (!drawer.classList.contains("is-open")) drawer.hidden = true;
-      }, 350);
-      document.body.style.overflow = "";
-      lenis?.start();
-      lastFocus?.focus();
+      const closeDelay = prefersReducedMotion ? 0 : 520;
+      drawerCloseTimer = window.setTimeout(() => {
+        if (drawer.classList.contains("is-open")) return;
+        drawer.hidden = true;
+        document.body.style.overflow = "";
+        document.body.classList.remove("v6-menu-open");
+        lenis?.start();
+        lastFocus?.focus({ preventScroll: true });
+        if (pendingAnchor) {
+          const hash = pendingAnchor;
+          pendingAnchor = "";
+          scrollToAnchor(hash);
+        }
+      }, closeDelay);
     }
   }
 
@@ -111,10 +142,32 @@ export function initV6Home(): () => void {
     on(burger, "click", () => {
       setDrawer(burger.getAttribute("aria-expanded") !== "true");
     });
-    drawer.querySelectorAll("a").forEach((a) => {
-      on(a, "click", () => setDrawer(false));
+    drawer.querySelectorAll<HTMLAnchorElement>("a").forEach((a) => {
+      on(a, "click", (event) => {
+        const href = a.getAttribute("href") || "";
+        if (href.startsWith("#")) {
+          event.preventDefault();
+          if (burger.getAttribute("aria-expanded") === "true") {
+            pendingAnchor = href;
+            setDrawer(false);
+          } else {
+            scrollToAnchor(href);
+          }
+        } else {
+          setDrawer(false);
+        }
+      });
     });
   }
+
+  const preventBackgroundTouch = (event: Event) => {
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    const target = event.target;
+    if (target instanceof Node && drawer.contains(target)) return;
+    const e = event as TouchEvent;
+    if (e.cancelable) e.preventDefault();
+  };
+  on(document, "touchmove", preventBackgroundTouch, { passive: false });
 
   const heroFrame = document.querySelector<HTMLElement>(".hero__frame");
   const heroHud = document.querySelector<HTMLElement>(".hero__hud");
@@ -1368,16 +1421,21 @@ export function initV6Home(): () => void {
     const e = event as KeyboardEvent;
     if (e.key !== "Escape") return;
     if (vModal && !vModal.hidden) closeVideo();
-    if (drawer && !drawer.hidden) setDrawer(false);
+    if (burger && drawer && burger.getAttribute("aria-expanded") === "true") {
+      pendingAnchor = "";
+      setDrawer(false);
+    }
   });
 
   return () => {
     destroyed = true;
+    window.clearTimeout(drawerCloseTimer);
     cleanups.forEach((fn) => fn());
     revObs?.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     stopVoiceLoop();
     if (lenis) lenis.destroy();
     document.body.style.overflow = "";
+    document.body.classList.remove("v6-menu-open");
   };
 }
