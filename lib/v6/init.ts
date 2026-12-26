@@ -116,21 +116,39 @@ export function initV6Home(): () => void {
     });
   }
 
-  const heroStage = document.querySelector<HTMLElement>(".hero__stage");
-  const heroLens = document.getElementById("hero-lens");
-  const spot = { x: 62, y: 42, r: 0, tx: 62, ty: 42, tr: 0, active: false, amount: 0 };
-  if (heroStage && heroLens && !prefersReducedMotion && window.matchMedia("(hover: hover)").matches) {
-    on(heroStage, "pointermove", (event) => {
-      const e = event as PointerEvent;
-      const box = heroStage.getBoundingClientRect();
-      spot.tx = ((e.clientX - box.left) / Math.max(1, box.width)) * 100;
-      spot.ty = ((e.clientY - box.top) / Math.max(1, box.height)) * 100;
-      spot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.19;
-      spot.active = true;
-    });
-    on(heroStage, "pointerleave", () => {
-      spot.active = false;
-    });
+  const heroFrame = document.querySelector<HTMLElement>(".hero__frame");
+  const heroHud = document.querySelector<HTMLElement>(".hero__hud");
+  const heroSpot = { x: 50, y: 55, r: 0, tx: 50, ty: 55, tr: 0, active: false };
+  let heroParked = false;
+  if (heroFrame && !prefersReducedMotion) {
+    heroSpot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.15;
+    if (window.matchMedia("(hover: hover)").matches) {
+      on(heroFrame, "pointermove", (event) => {
+        const e = event as PointerEvent;
+        const box = heroFrame.getBoundingClientRect();
+        heroSpot.tx = ((e.clientX - box.left) / Math.max(1, box.width)) * 100;
+        heroSpot.ty = ((e.clientY - box.top) / Math.max(1, box.height)) * 100;
+        heroSpot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.19;
+        heroSpot.active = true;
+      });
+      on(heroFrame, "pointerleave", () => {
+        heroSpot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.15;
+        heroSpot.active = false;
+      });
+      const heroStick = document.querySelector<HTMLElement>(".hero__stick");
+      on(heroStick, "pointermove", (event) => {
+        const e = event as PointerEvent;
+        const box = heroFrame.getBoundingClientRect();
+        heroSpot.tx = ((e.clientX - box.left) / Math.max(1, box.width)) * 100;
+        heroSpot.ty = ((e.clientY - box.top) / Math.max(1, box.height)) * 100;
+        heroSpot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.19;
+        heroSpot.active = true;
+      });
+      on(heroStick, "pointerleave", () => {
+        heroSpot.tr = Math.min(window.innerWidth, window.innerHeight) * 0.15;
+        heroSpot.active = false;
+      });
+    }
   }
 
   let revObs: IntersectionObserver | null = null;
@@ -217,7 +235,7 @@ export function initV6Home(): () => void {
   renderReviewDots();
 
   const gradeEl = document.getElementById("blueprint-grade");
-  const heroSec = document.getElementById("topo");
+  const heroSec = document.querySelector<HTMLElement>("[data-hero]") || document.getElementById("topo");
   const manifestoHead = document.querySelector<HTMLElement>("#manifesto [data-scroll-lit]");
   const aboutLead = document.querySelector<HTMLElement>(".about__lead");
   const aboutSection = document.getElementById("about");
@@ -449,7 +467,9 @@ export function initV6Home(): () => void {
     setVar(heroSec, "--p", p);
     setVar(heroSec, "--a", a);
     setVar(heroSec, "--b", b);
-    heroSec.setAttribute("data-portal-front", a > 0.72 ? "true" : "false");
+    heroSec.dataset.navTheme = "dark";
+    heroSec.setAttribute("data-nav-theme", "dark");
+    if (heroHud) heroHud.style.pointerEvents = a > 0.1 ? "none" : "";
   }
 
   function applyFlyStage(s: number) {
@@ -506,31 +526,34 @@ export function initV6Home(): () => void {
     }
 
     if (heroSec && heroRect) {
-      const exit = stageExit(heroRect, vh);
-      if (exit === "below") applyHeroStage(0, 0, 0);
-      else if (exit === "above") applyHeroStage(1, vw >= 761 ? 1 : 0, vw >= 761 ? 1 : 0);
-      else {
-        let p = 0;
-        if (vw >= 761) p = clamp01(-heroRect.top / Math.max(1, heroRect.height - vh));
-        const a = vw >= 761 ? clamp01((p - 0.02) / 0.38) : 0;
-        const b = vw >= 761 ? clamp01((p - 0.42) / 0.56) : 0;
-        applyHeroStage(p, a, b);
-        if (!spot.active) {
-          spot.tx = 62 + Math.sin(t / 1900) * 8;
-          spot.ty = 42 + Math.cos(t / 2600) * 6;
+      const desktopHero = vw >= 761 && !prefersReducedMotion;
+      if (heroRect.bottom < -vh) {
+        if (!heroParked) {
+          applyHeroStage(1, desktopHero ? 1 : 0, desktopHero ? 1 : 0);
+          heroParked = true;
         }
-        spot.x += (spot.tx - spot.x) * 0.1;
-        spot.y += (spot.ty - spot.y) * 0.1;
-        const restR = Math.min(vw, vh) * 0.19;
-        const targetR = (spot.active ? spot.tr || restR : restR) * Math.max(0, 1 - a * 2.5);
-        spot.r += (targetR - spot.r) * 0.08;
-        spot.amount += ((spot.active ? 1 : 0) - spot.amount) * 0.08;
-        const breath = 1 + Math.sin(t / 420) * 0.04;
-        if (heroLens) {
-          heroLens.style.setProperty("--mx", spot.x.toFixed(2) + "%");
-          heroLens.style.setProperty("--my", spot.y.toFixed(2) + "%");
-          heroLens.style.setProperty("--r", (spot.r * breath).toFixed(1) + "px");
-          heroLens.style.setProperty("--spot", spot.amount.toFixed(3));
+      } else {
+        heroParked = false;
+        if (sy <= 0 || heroRect.top >= 0) {
+          applyHeroStage(0, 0, 0);
+        } else {
+          const s = desktopHero ? clamp01(-heroRect.top / Math.max(1, heroRect.height - vh)) : 0;
+          const a = desktopHero ? clamp01((s - 0.02) / (0.4 - 0.02)) : 0;
+          const b = desktopHero ? clamp01((s - 0.62) / (0.98 - 0.62)) : 0;
+          applyHeroStage(s, a, b);
+        }
+        if (desktopHero) {
+          if (!heroSpot.active) {
+            heroSpot.tx = 50 + Math.sin(t / 1900) * 16;
+            heroSpot.ty = 58 + Math.cos(t / 2600) * 12;
+          }
+          heroSpot.x += (heroSpot.tx - heroSpot.x) * 0.1;
+          heroSpot.y += (heroSpot.ty - heroSpot.y) * 0.1;
+          heroSpot.r += (heroSpot.tr - heroSpot.r) * 0.08;
+          const pulse = 1 + Math.sin(t / 420) * 0.04;
+          setVar(heroSec, "--mx", heroSpot.x.toFixed(2) + "%");
+          setVar(heroSec, "--my", heroSpot.y.toFixed(2) + "%");
+          heroSec.style.setProperty("--r", (heroSpot.r * pulse).toFixed(1) + "px");
         }
       }
     }

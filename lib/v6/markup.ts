@@ -72,163 +72,150 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
   </header>
 
   <main id="main-content">
-    <!-- 1. HERO (Full-bleed dark forest editorial stage with interactive lens & proof badges) -->
-    <section class="hero" id="topo" data-nav-theme="dark" style="--p: 0; --a: 0; --b: 0;">
-      <div class="hero__pin">
-      <div class="hero__stage">
-        <div class="hero__bg-wrap" aria-hidden="true">
-          <img class="hero__bg-img" src="/v6/assets/about-portrait.jpg" alt="" width="900" height="1125">
-          <div class="hero__vignette"></div>
-          <div class="hero__lens" id="hero-lens"></div>
-        </div>
-
-        <div class="wrap hero__content">
-          <div class="hero__left">
-            <p class="hero__kicker" style="--i:0">Md Abdullah</p>
-            <h1 class="hero__title" style="--i:1">
-              <span class="hero__sans">AI AUTOMATION &amp; GHL</span>
-              <span class="hero__sans">SYSTEMS ARCHITECT</span>
-              <span class="hero__serif">FOR MODERN TEAMS</span>
-            </h1>
-
-            <div class="hero__rule-row" style="--i:2">
-              <span class="accent-rule"></span>
-              <span class="micro-label">54+ PROJECTS COMPLETED<br class="hero__rule-br"> <span class="hero__rule-rest">&middot; US, UK &amp; AU BUSINESSES</span></span>
+    <!-- 1. HERO (single-stage 320vh sticky portal, guiferreira.com/en/ choreography) -->
+    <section class="hero" id="topo" data-hero data-nav-theme="dark" style="--p: 0; --a: 0; --b: 0; --mx: 50%; --my: 55%; --r: 0px;">
+      <div class="hero__stick">
+        <div class="hero__dark" aria-hidden="true"></div>
+        <div class="hero__stage">
+          <div class="hero__rows" aria-hidden="true">
+            <p class="row row--serif">
+              <span>I build GHL &amp; AI systems that convert</span><span>I build GHL &amp; AI systems that convert</span><span>I build GHL &amp; AI systems that convert</span><span>I build GHL &amp; AI systems that convert</span><span>I build GHL &amp; AI systems that convert</span><span>I build GHL &amp; AI systems that convert</span>
+            </p>
+            <p class="row row--sans">
+              <span>54+ Projects</span><span>603 Hours</span><span>100% Job Success</span><span>3+ Years</span><span>54+ Projects</span><span>603 Hours</span><span>100% Job Success</span><span>3+ Years</span><span>54+ Projects</span><span>603 Hours</span><span>100% Job Success</span><span>3+ Years</span>
+            </p>
+          </div>
+          <div class="hero__frame">
+            <div class="hero__layer hero__layer--base">
+              <img class="pic" src="/v6/assets/about-portrait.jpg" alt="" width="900" height="1125">
             </div>
-
-            <div class="hero__logos" style="--i:3" aria-label="Core platforms">
-              <span class="hero-mark" aria-label="GoHighLevel">
-                <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="currentColor">
-                  <path d="M3 14.5L7.5 8l3.5 5 4.5-7L19 14.5h-2.6l-1.5-2.9-2.7 4.4-2.8-4.1-2.2 2.6H3z"/>
-                  <rect x="3" y="16.5" width="16" height="2" rx="1"/>
-                </svg>
-                <span>GoHighLevel</span>
-              </span>
-              <span class="hero-mark" aria-label="ElevenLabs">
-                <svg viewBox="0 0 18 20" width="15" height="17" aria-hidden="true" fill="currentColor">
-                  <rect x="3" y="3" width="3.8" height="14" rx="0.8"/>
-                  <rect x="11.2" y="3" width="3.8" height="14" rx="0.8"/>
-                </svg>
-                <span>ElevenLabs</span>
-              </span>
-              <span class="hero-mark" aria-label="n8n">
-                <svg viewBox="0 0 24 18" width="20" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="4.5" cy="9" r="2.5" fill="currentColor"/>
-                  <circle cx="12" cy="4.5" r="2.5" fill="currentColor"/>
-                  <circle cx="19.5" cy="9" r="2.5" fill="currentColor"/>
-                  <circle cx="12" cy="13.5" r="2.5" fill="currentColor"/>
-                  <path d="M6.8 7.8L9.8 5.8M14.2 5.8L17.2 7.8M6.8 10.2L9.8 12.2M14.2 12.2L17.2 10.2"/>
-                </svg>
-                <span>n8n</span>
-              </span>
-              <span class="hero-mark" aria-label="Twilio">
-                <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="none">
-                  <circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="2.1"/>
-                  <circle cx="8.3" cy="8.3" r="1.7" fill="currentColor"/>
-                  <circle cx="13.7" cy="8.3" r="1.7" fill="currentColor"/>
-                  <circle cx="8.3" cy="13.7" r="1.7" fill="currentColor"/>
-                  <circle cx="13.7" cy="13.7" r="1.7" fill="currentColor"/>
-                </svg>
-                <span>twilio</span>
-              </span>
-              <span class="hero-mark hero-mark--word" aria-label="Upwork">
-                <span>Upwork</span>
-              </span>
+            <div class="hero__layer hero__layer--alt" aria-hidden="true">
+              <img class="pic" src="/v6/assets/about-portrait.jpg" alt="" width="900" height="1125">
             </div>
           </div>
+          <div class="hero__sign" aria-hidden="true">
+            <svg viewBox="0 0 420 140" width="420" height="140" fill="none">
+              <text x="210" y="92" text-anchor="middle" fill="#3ddc84" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="500" font-size="78">Abdullah</text>
+            </svg>
+          </div>
+        </div>
+        <div class="hero__hud">
+          <div class="wrap hero__content">
+            <div class="hero__left">
+              <p class="hero__kicker" style="--i:0">Md Abdullah</p>
+              <h1 class="hero__title" style="--i:1">
+                <span class="hero__sans">AI AUTOMATION &amp; GHL</span>
+                <span class="hero__sans">SYSTEMS ARCHITECT</span>
+                <span class="hero__serif">FOR MODERN TEAMS</span>
+              </h1>
 
-          <div class="hero__badges" style="--i:4">
-            <div class="laurel-badge">
-              <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
-                <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
-                <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(-48 14 12)"/>
-                <ellipse cx="10" cy="21" rx="5" ry="2.2" transform="rotate(-35 10 21)"/>
-                <ellipse cx="8" cy="31" rx="5.2" ry="2.3" transform="rotate(-20 8 31)"/>
-                <ellipse cx="8.5" cy="41" rx="5.2" ry="2.3" transform="rotate(-6 8.5 41)"/>
-                <ellipse cx="11" cy="51" rx="5" ry="2.2" transform="rotate(12 11 51)"/>
-                <ellipse cx="15.5" cy="60" rx="4.6" ry="2.1" transform="rotate(28 15.5 60)"/>
-              </svg>
-              <div class="laurel-core">
-                <svg class="laurel-star" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7L8 1z"/></svg>
-                <strong>Upwork Top Rated<br>100% Job Success</strong>
-                <span class="laurel-sub">603 HOURS WORKED</span>
+              <div class="hero__rule-row" style="--i:2">
+                <span class="accent-rule"></span>
+                <span class="micro-label">54+ PROJECTS COMPLETED<br class="hero__rule-br"> <span class="hero__rule-rest">&middot; US, UK &amp; AU BUSINESSES</span></span>
               </div>
-              <svg class="laurel-svg laurel-svg--r" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
-                <path d="M6 69c7-7 12-18 13-31 1-14-3-26-10-34L7 5.5C13 13 16.5 24 15.8 37.5 15 49.5 10.5 59.5 4 66.5L6 69z" opacity="0.72"/>
-                <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(48 14 12)"/>
-                <ellipse cx="18" cy="21" rx="5" ry="2.2" transform="rotate(35 18 21)"/>
-                <ellipse cx="20" cy="31" rx="5.2" ry="2.3" transform="rotate(20 20 31)"/>
-                <ellipse cx="19.5" cy="41" rx="5.2" ry="2.3" transform="rotate(6 19.5 41)"/>
-                <ellipse cx="17" cy="51" rx="5" ry="2.2" transform="rotate(-12 17 51)"/>
-                <ellipse cx="12.5" cy="60" rx="4.6" ry="2.1" transform="rotate(-28 12.5 60)"/>
-              </svg>
-            </div>
-            <div class="laurel-badge">
-              <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
-                <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
-                <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(-48 14 12)"/>
-                <ellipse cx="10" cy="21" rx="5" ry="2.2" transform="rotate(-35 10 21)"/>
-                <ellipse cx="8" cy="31" rx="5.2" ry="2.3" transform="rotate(-20 8 31)"/>
-                <ellipse cx="8.5" cy="41" rx="5.2" ry="2.3" transform="rotate(-6 8.5 41)"/>
-                <ellipse cx="11" cy="51" rx="5" ry="2.2" transform="rotate(12 11 51)"/>
-                <ellipse cx="15.5" cy="60" rx="4.6" ry="2.1" transform="rotate(28 15.5 60)"/>
-              </svg>
-              <div class="laurel-core">
-                <svg class="laurel-star" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7L8 1z"/></svg>
-                <strong>4.9 / 5.0 Stars<br>20 Client Reviews</strong>
-                <span class="laurel-sub">VERIFIED CLIENTS</span>
-              </div>
-              <svg class="laurel-svg laurel-svg--r" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
-                <path d="M6 69c7-7 12-18 13-31 1-14-3-26-10-34L7 5.5C13 13 16.5 24 15.8 37.5 15 49.5 10.5 59.5 4 66.5L6 69z" opacity="0.72"/>
-                <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(48 14 12)"/>
-                <ellipse cx="18" cy="21" rx="5" ry="2.2" transform="rotate(35 18 21)"/>
-                <ellipse cx="20" cy="31" rx="5.2" ry="2.3" transform="rotate(20 20 31)"/>
-                <ellipse cx="19.5" cy="41" rx="5.2" ry="2.3" transform="rotate(6 19.5 41)"/>
-                <ellipse cx="17" cy="51" rx="5" ry="2.2" transform="rotate(-12 17 51)"/>
-                <ellipse cx="12.5" cy="60" rx="4.6" ry="2.1" transform="rotate(-28 12.5 60)"/>
-              </svg>
-            </div>
-            <div class="cert-badge">
-              <img class="cert-mark" src="/v6/assets/ma-mark.svg" alt="" width="28" height="28">
-              <div>
-                <strong>3+ Years Specialist</strong>
-                <span>GOHIGHLEVEL &amp; VOICE AI</span>
+
+              <div class="hero__logos" style="--i:3" aria-label="Core platforms">
+                <span class="hero-mark" aria-label="GoHighLevel">
+                  <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="currentColor">
+                    <path d="M3 14.5L7.5 8l3.5 5 4.5-7L19 14.5h-2.6l-1.5-2.9-2.7 4.4-2.8-4.1-2.2 2.6H3z"/>
+                    <rect x="3" y="16.5" width="16" height="2" rx="1"/>
+                  </svg>
+                  <span>GoHighLevel</span>
+                </span>
+                <span class="hero-mark" aria-label="ElevenLabs">
+                  <svg viewBox="0 0 18 20" width="15" height="17" aria-hidden="true" fill="currentColor">
+                    <rect x="3" y="3" width="3.8" height="14" rx="0.8"/>
+                    <rect x="11.2" y="3" width="3.8" height="14" rx="0.8"/>
+                  </svg>
+                  <span>ElevenLabs</span>
+                </span>
+                <span class="hero-mark" aria-label="n8n">
+                  <svg viewBox="0 0 24 18" width="20" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="4.5" cy="9" r="2.5" fill="currentColor"/>
+                    <circle cx="12" cy="4.5" r="2.5" fill="currentColor"/>
+                    <circle cx="19.5" cy="9" r="2.5" fill="currentColor"/>
+                    <circle cx="12" cy="13.5" r="2.5" fill="currentColor"/>
+                    <path d="M6.8 7.8L9.8 5.8M14.2 5.8L17.2 7.8M6.8 10.2L9.8 12.2M14.2 12.2L17.2 10.2"/>
+                  </svg>
+                  <span>n8n</span>
+                </span>
+                <span class="hero-mark" aria-label="Twilio">
+                  <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" fill="none">
+                    <circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="2.1"/>
+                    <circle cx="8.3" cy="8.3" r="1.7" fill="currentColor"/>
+                    <circle cx="13.7" cy="8.3" r="1.7" fill="currentColor"/>
+                    <circle cx="8.3" cy="13.7" r="1.7" fill="currentColor"/>
+                    <circle cx="13.7" cy="13.7" r="1.7" fill="currentColor"/>
+                  </svg>
+                  <span>twilio</span>
+                </span>
+                <span class="hero-mark hero-mark--word" aria-label="Upwork">
+                  <span>Upwork</span>
+                </span>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 1B. CIRCULAR PORTAL + DUAL KINETIC MARQUEE (signature guiferreira.com/en/ centerpiece) -->
-      <div class="portal-band" id="portal">
-        <div class="portal-marquees" aria-hidden="true">
-          <div class="marquee-row marquee-row--serif">
-            <div class="marquee-track">
-              <span>I BUILD SYSTEMS THAT NEVER MISS A LEAD &nbsp;&middot;&nbsp; </span>
-              <span>I BUILD SYSTEMS THAT NEVER MISS A LEAD &nbsp;&middot;&nbsp; </span>
-              <span>I BUILD SYSTEMS THAT NEVER MISS A LEAD &nbsp;&middot;&nbsp; </span>
-              <span>I BUILD SYSTEMS THAT NEVER MISS A LEAD &nbsp;&middot;&nbsp; </span>
+            <div class="hero__badges" style="--i:4">
+              <div class="laurel-badge">
+                <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
+                  <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
+                  <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(-48 14 12)"/>
+                  <ellipse cx="10" cy="21" rx="5" ry="2.2" transform="rotate(-35 10 21)"/>
+                  <ellipse cx="8" cy="31" rx="5.2" ry="2.3" transform="rotate(-20 8 31)"/>
+                  <ellipse cx="8.5" cy="41" rx="5.2" ry="2.3" transform="rotate(-6 8.5 41)"/>
+                  <ellipse cx="11" cy="51" rx="5" ry="2.2" transform="rotate(12 11 51)"/>
+                  <ellipse cx="15.5" cy="60" rx="4.6" ry="2.1" transform="rotate(28 15.5 60)"/>
+                </svg>
+                <div class="laurel-core">
+                  <svg class="laurel-star" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7L8 1z"/></svg>
+                  <strong>Upwork Top Rated<br>100% Job Success</strong>
+                  <span class="laurel-sub">603 HOURS WORKED</span>
+                </div>
+                <svg class="laurel-svg laurel-svg--r" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
+                  <path d="M6 69c7-7 12-18 13-31 1-14-3-26-10-34L7 5.5C13 13 16.5 24 15.8 37.5 15 49.5 10.5 59.5 4 66.5L6 69z" opacity="0.72"/>
+                  <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(48 14 12)"/>
+                  <ellipse cx="18" cy="21" rx="5" ry="2.2" transform="rotate(35 18 21)"/>
+                  <ellipse cx="20" cy="31" rx="5.2" ry="2.3" transform="rotate(20 20 31)"/>
+                  <ellipse cx="19.5" cy="41" rx="5.2" ry="2.3" transform="rotate(6 19.5 41)"/>
+                  <ellipse cx="17" cy="51" rx="5" ry="2.2" transform="rotate(-12 17 51)"/>
+                  <ellipse cx="12.5" cy="60" rx="4.6" ry="2.1" transform="rotate(-28 12.5 60)"/>
+                </svg>
+              </div>
+              <div class="laurel-badge">
+                <svg class="laurel-svg laurel-svg--l" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
+                  <path d="M22 69c-7-7-12-18-13-31C8 24 12 12 19 4l2 1.5C15 13 11.5 24 12.2 37.5 13 49.5 17.5 59.5 24 66.5L22 69z" opacity="0.72"/>
+                  <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(-48 14 12)"/>
+                  <ellipse cx="10" cy="21" rx="5" ry="2.2" transform="rotate(-35 10 21)"/>
+                  <ellipse cx="8" cy="31" rx="5.2" ry="2.3" transform="rotate(-20 8 31)"/>
+                  <ellipse cx="8.5" cy="41" rx="5.2" ry="2.3" transform="rotate(-6 8.5 41)"/>
+                  <ellipse cx="11" cy="51" rx="5" ry="2.2" transform="rotate(12 11 51)"/>
+                  <ellipse cx="15.5" cy="60" rx="4.6" ry="2.1" transform="rotate(28 15.5 60)"/>
+                </svg>
+                <div class="laurel-core">
+                  <svg class="laurel-star" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M8 1l2.1 4.4 4.9.7-3.5 3.4.8 4.8L8 12l-4.3 2.3.8-4.8L1 6.1l4.9-.7L8 1z"/></svg>
+                  <strong>4.9 / 5.0 Stars<br>20 Client Reviews</strong>
+                  <span class="laurel-sub">VERIFIED CLIENTS</span>
+                </div>
+                <svg class="laurel-svg laurel-svg--r" viewBox="0 0 28 74" width="24" height="64" aria-hidden="true" fill="currentColor">
+                  <path d="M6 69c7-7 12-18 13-31 1-14-3-26-10-34L7 5.5C13 13 16.5 24 15.8 37.5 15 49.5 10.5 59.5 4 66.5L6 69z" opacity="0.72"/>
+                  <ellipse cx="14" cy="12" rx="4.5" ry="2.1" transform="rotate(48 14 12)"/>
+                  <ellipse cx="18" cy="21" rx="5" ry="2.2" transform="rotate(35 18 21)"/>
+                  <ellipse cx="20" cy="31" rx="5.2" ry="2.3" transform="rotate(20 20 31)"/>
+                  <ellipse cx="19.5" cy="41" rx="5.2" ry="2.3" transform="rotate(6 19.5 41)"/>
+                  <ellipse cx="17" cy="51" rx="5" ry="2.2" transform="rotate(-12 17 51)"/>
+                  <ellipse cx="12.5" cy="60" rx="4.6" ry="2.1" transform="rotate(-28 12.5 60)"/>
+                </svg>
+              </div>
+              <div class="cert-badge">
+                <img class="cert-mark" src="/v6/assets/ma-mark.svg" alt="" width="28" height="28">
+                <div>
+                  <strong>3+ Years Specialist</strong>
+                  <span>GOHIGHLEVEL &amp; VOICE AI</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="marquee-row marquee-row--sans">
-            <div class="marquee-track marquee-track--reverse">
-              <span>54+ PROJECTS COMPLETED &nbsp;&middot;&nbsp; 100% JOB SUCCESS &nbsp;&middot;&nbsp; 3+ YEARS &nbsp;&middot;&nbsp; </span>
-              <span>54+ PROJECTS COMPLETED &nbsp;&middot;&nbsp; 100% JOB SUCCESS &nbsp;&middot;&nbsp; 3+ YEARS &nbsp;&middot;&nbsp; </span>
-              <span>54+ PROJECTS COMPLETED &nbsp;&middot;&nbsp; 100% JOB SUCCESS &nbsp;&middot;&nbsp; 3+ YEARS &nbsp;&middot;&nbsp; </span>
-              <span>54+ PROJECTS COMPLETED &nbsp;&middot;&nbsp; 100% JOB SUCCESS &nbsp;&middot;&nbsp; 3+ YEARS &nbsp;&middot;&nbsp; </span>
-            </div>
-          </div>
         </div>
-
-        <div class="portal-orbit">
-          <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
-          <div class="orbit-ring orbit-ring--inner" aria-hidden="true"></div>
-          <div class="portal-circle">
-            <img src="/v6/assets/portal-portrait.jpg" alt="Md Abdullah outdoors portrait" width="900" height="900">
-          </div>
-          <span class="orbit-dot" aria-hidden="true"></span>
-        </div>
-      </div>
       </div>
     </section>
 
