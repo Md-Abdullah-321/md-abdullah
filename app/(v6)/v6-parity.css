@@ -1165,6 +1165,36 @@ html:has(.v6-home) {
 .v6-home .btn-outline:focus-visible .btn-label {
   transform: translateY(-2.75rem);
 }
+.v6-home .social .btn-outline,
+.v6-home [data-nav-theme="light"] .btn-outline {
+  color: #06100c;
+  border: 1px solid rgba(6, 16, 12, 0.35);
+  background: transparent;
+}
+.v6-home .social .btn-outline .btn-label,
+.v6-home .social .btn-outline .btn-label::after,
+.v6-home [data-nav-theme="light"] .btn-outline .btn-label,
+.v6-home [data-nav-theme="light"] .btn-outline .btn-label::after {
+  color: #06100c;
+}
+.v6-home .social .btn-outline:hover,
+.v6-home .social .btn-outline:focus-visible,
+.v6-home [data-nav-theme="light"] .btn-outline:hover,
+.v6-home [data-nav-theme="light"] .btn-outline:focus-visible {
+  color: #f5f4ee;
+  border-color: #06100c;
+  background: #06100c;
+}
+.v6-home .social .btn-outline:hover .btn-label,
+.v6-home .social .btn-outline:hover .btn-label::after,
+.v6-home .social .btn-outline:focus-visible .btn-label,
+.v6-home .social .btn-outline:focus-visible .btn-label::after,
+.v6-home [data-nav-theme="light"] .btn-outline:hover .btn-label,
+.v6-home [data-nav-theme="light"] .btn-outline:hover .btn-label::after,
+.v6-home [data-nav-theme="light"] .btn-outline:focus-visible .btn-label,
+.v6-home [data-nav-theme="light"] .btn-outline:focus-visible .btn-label::after {
+  color: #f5f4ee;
+}
 .v6-home .nav__links a {
   text-decoration: underline transparent;
   text-underline-offset: 0.45em;
