@@ -170,69 +170,11 @@ export function initV6Home(): () => void {
     revealEls.forEach((el) => el.classList.add("is-in"));
   }
 
-  const flySection = document.getElementById("reviews");
+  const flySection = document.querySelector<HTMLElement>("[data-fly]") || document.getElementById("reviews");
   const flyQuotes = Array.from(document.querySelectorAll<HTMLElement>(".fly__q"));
-  const orbitCards = Array.from(document.querySelectorAll<HTMLElement>(".fly .orbit-card"));
-  const ORBIT_VECTORS = [
-    { ax: -36, ay: -28, rot: -7, phase: 0.0 },
-    { ax: -33, ay: 27, rot: 6, phase: 0.25 },
-    { ax: 36, ay: -26, rot: 8, phase: 0.5 },
-    { ax: 34, ay: 28, rot: -6, phase: 0.75 },
-  ];
-  const rCounter = document.getElementById("review-counter");
-  const rDotsWrap = document.getElementById("review-dots");
-  let reviewIdx = 0;
-
-  function renderReviewDots() {
-    if (!rDotsWrap || rDotsWrap.childElementCount) return;
-    flyQuotes.forEach((_, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fly__dot" + (idx === reviewIdx ? " is-active" : "");
-      btn.setAttribute("aria-label", "Show testimonial " + (idx + 1));
-      if (idx === reviewIdx) btn.setAttribute("aria-current", "true");
-      on(btn, "click", () => jumpToReview(idx));
-      rDotsWrap.appendChild(btn);
-    });
-  }
-
-  function applyReviewContent(idx: number) {
-    if (!flyQuotes[idx]) return;
-    reviewIdx = idx;
-    if (rCounter) rCounter.textContent = "TESTIMONIALS \u00b7 0" + (idx + 1) + " / 0" + flyQuotes.length;
-    flyQuotes.forEach((q, i) => {
-      q.classList.toggle("is-on", i === idx);
-      q.classList.toggle("is-out", i < idx);
-    });
-    const rFill = document.getElementById("review-bar-fill");
-    if (rFill && window.innerWidth < 761) {
-      rFill.style.width = ((idx + 1) / Math.max(1, flyQuotes.length)) * 100 + "%";
-    }
-    rDotsWrap?.querySelectorAll<HTMLElement>(".fly__dot").forEach((btn, i) => {
-      const active = i === idx;
-      btn.classList.toggle("is-active", active);
-      if (active) btn.setAttribute("aria-current", "true");
-      else btn.removeAttribute("aria-current");
-    });
-  }
-
-  function jumpToReview(nextIdx: number) {
-    const targetIdx = (nextIdx + flyQuotes.length) % flyQuotes.length;
-    if (flySection && window.innerWidth >= 761 && !prefersReducedMotion) {
-      const secTop = flySection.getBoundingClientRect().top + window.scrollY;
-      const travel = Math.max(1, flySection.offsetHeight - window.innerHeight);
-      const destY = Math.round(secTop + travel * ((targetIdx + 0.35) / flyQuotes.length));
-      applyReviewContent(targetIdx);
-      if (lenis) lenis.scrollTo(destY);
-      else window.scrollTo({ top: destY, behavior: "smooth" });
-    } else {
-      applyReviewContent(targetIdx);
-    }
-  }
-
-  on(document.getElementById("review-prev"), "click", () => jumpToReview(reviewIdx - 1));
-  on(document.getElementById("review-next"), "click", () => jumpToReview(reviewIdx + 1));
-  renderReviewDots();
+  const flyItems = Array.from(document.querySelectorAll<HTMLElement>(".fly__item"));
+  const flyCount = flySection?.querySelector<HTMLElement>("[data-fly-n]") ?? null;
+  let flyQuoteIdx = -1;
 
   const gradeEl = document.getElementById("blueprint-grade");
   const heroSec = document.querySelector<HTMLElement>("[data-hero]") || document.getElementById("topo");
@@ -474,12 +416,29 @@ export function initV6Home(): () => void {
 
   function applyFlyStage(s: number) {
     if (!flySection) return;
-    setVar(flySection, "--fly-p", s);
+    setVar(flySection, "--p", s);
     setVar(flySection, "--m1", range(s, 0.26, 0.36));
     setVar(flySection, "--m2", range(s, 0.4, 0.85));
     const light = s > 0.31;
     flySection.classList.toggle("is-light", light);
+    flySection.dataset.nav = light ? "light" : "dark";
     flySection.setAttribute("data-nav-theme", light ? "light" : "dark");
+    const step = 800;
+    const span = 2600 + (flyItems.length - 1) * step;
+    flyItems.forEach((item, idx) => {
+      const p = clamp(1800 + s * span - idx * step, 0, 4700);
+      item.style.setProperty("--k", (1200 / (5200 - p)).toFixed(4));
+      item.style.setProperty("--o", (clamp01(p / 2200) * clamp01((4700 - p) / 600)).toFixed(3));
+    });
+    const qIdx = Math.min(flyQuotes.length - 1, Math.floor(s * flyQuotes.length));
+    if (qIdx !== flyQuoteIdx && flyQuotes.length) {
+      flyQuoteIdx = qIdx;
+      flyQuotes.forEach((qEl, idx) => {
+        qEl.classList.toggle("is-on", idx === qIdx);
+        qEl.classList.toggle("is-out", idx < qIdx);
+      });
+      if (flyCount) flyCount.textContent = String(qIdx + 1).padStart(2, "0");
+    }
   }
 
   function applyVaultStage(reelP: number) {
@@ -509,7 +468,6 @@ export function initV6Home(): () => void {
     const fanRect = fanWrap?.getBoundingClientRect();
     const beltRect = beltWrap?.getBoundingClientRect();
     const footRect = footRise?.getBoundingClientRect();
-    const quoteBox = flySection?.querySelector<HTMLElement>(".fly__q.is-on")?.getBoundingClientRect();
     const footerBox = footerEl?.getBoundingClientRect();
 
     if (nav) nav.classList.toggle("is-scrolled", sy > 24);
@@ -582,55 +540,9 @@ export function initV6Home(): () => void {
       }
     }
 
-    if (flySection && flyRect && vw >= 761) {
-      const exit = stageExit(flyRect, vh);
-      if (exit === "below") applyFlyStage(0);
-      else if (exit === "above") applyFlyStage(1);
-      else {
-        const s = clamp01(-flyRect.top / Math.max(1, flyRect.height - vh));
-        applyFlyStage(s);
-        if (vw > 1080) {
-          const n = orbitCards.length;
-          orbitCards.forEach((card, i) => {
-            const cfg = ORBIT_VECTORS[i] || ORBIT_VECTORS[0];
-            const p_i = clamp(1800 + s * (2600 + (n - 1) * 800) - i * 800, 0, 4700);
-            const rawK = 1200 / Math.max(1, 5200 - p_i);
-            const ok = clamp(rawK, 0.72, 1.12);
-            const depth = p_i / 4700;
-            const radial = 0.78 + depth * 0.22;
-            let ox = cfg.ax * radial;
-            const oy = cfg.ay * radial;
-            const oo = 0.42 + depth * 0.32;
-            const or = cfg.rot + (depth - 0.5) * 8;
-            if (quoteBox) {
-              const halfW = (card.offsetWidth * ok) / 2;
-              const halfH = (card.offsetHeight * ok) / 2;
-              const gap = 28;
-              const cx = vw / 2 + (ox / 100) * vw;
-              const cy = vh / 2 + (oy / 100) * vh;
-              const overlaps =
-                cx + halfW > quoteBox.left - gap &&
-                cx - halfW < quoteBox.right + gap &&
-                cy + halfH > quoteBox.top - gap &&
-                cy - halfH < quoteBox.bottom + gap;
-              if (overlaps) {
-                const dir = ox <= 0 ? -1 : 1;
-                const targetCx = dir < 0 ? quoteBox.left - gap - halfW : quoteBox.right + gap + halfW;
-                const pushed = ((targetCx - vw / 2) / vw) * 100;
-                const maxOut = ((vw / 2 - halfW * 0.28) / vw) * 100;
-                ox = dir < 0 ? Math.max(-maxOut, Math.min(ox, pushed)) : Math.min(maxOut, Math.max(ox, pushed));
-              }
-            }
-            card.style.setProperty("--ox", ox.toFixed(2));
-            card.style.setProperty("--oy", oy.toFixed(2));
-            card.style.setProperty("--ok", ok.toFixed(3));
-            card.style.setProperty("--oo", clamp(oo, 0.22, 0.78).toFixed(3));
-            card.style.setProperty("--or", or.toFixed(2));
-          });
-        }
-        const targetIdx = Math.min(flyQuotes.length - 1, Math.floor(s * flyQuotes.length));
-        if (targetIdx !== reviewIdx) applyReviewContent(targetIdx);
-      }
+    if (flySection && flyRect && !prefersReducedMotion) {
+      const s = clamp01(-flyRect.top / Math.max(1, flyRect.height - vh));
+      applyFlyStage(s);
     }
 
     if (vaultReel && vaultTrack && vaultRect && vaultTravel > 0) {

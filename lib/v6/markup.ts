@@ -301,87 +301,103 @@ export const V6_MARKUP = `<a class="skip-link" href="#main-content">Skip to cont
       </div>
     </section>
 
-    <!-- 4. TESTIMONIALS "FLY" STAGE (Dark forest, centered serif quote, orbiting snapshots, 01/05 switcher) -->
-    <section class="fly" id="reviews" data-nav-theme="dark" style="--fly-p: 0;">
+    <!-- 4. TESTIMONIALS FLY STAGE -->
+    <section class="fly" id="reviews" data-fly data-nav="dark" data-nav-theme="dark" style="--p: 0; --m1: 0; --m2: 0;" aria-label="Client testimonials">
       <div class="fly__stick">
-      <!-- Orbiting floating candid / work cards -->
-      <div class="fly__orbit-cards" aria-hidden="true">
-        <figure class="orbit-card orbit-card--1"><img src="/v6/assets/work-instant-lead-tap.svg" alt=""></figure>
-        <figure class="orbit-card orbit-card--2"><img src="/v6/assets/work-american-life.svg" alt=""></figure>
-        <figure class="orbit-card orbit-card--3"><img src="/v6/assets/work-executive-smash.jpg" alt=""></figure>
-        <figure class="orbit-card orbit-card--4"><img src="/v6/assets/work-demo-agent-suite.jpg" alt=""></figure>
-      </div>
-
-      <div class="wrap fly__inner">
-        <div class="fly__counter">
-          <span class="micro-label" id="review-counter">TESTIMONIALS &middot; 01 / 05</span>
-          <div class="fly__bar"><span id="review-bar-fill"></span></div>
+        <div class="fly__grid" aria-hidden="true"></div>
+        <p class="fly__head">
+          <span>TESTIMONIALS · <span data-fly-n>01</span> / 05</span>
+          <span class="fly__bar"></span>
+        </p>
+        <figure class="fly__item is-wide" style="--ax:-0.85;--ay:-0.62;--s:2;--r:16/10">
+          <figcaption>Instant Lead Tap</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-instant-lead-tap.svg" alt="Instant Lead Tap outbound engine" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:0.9;--ay:-0.58;--s:-3;--r:16/10">
+          <figcaption>American Life Insurance</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-american-life.svg" alt="American Life Insurance CRM architecture" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:-0.92;--ay:0.08;--s:5;--r:16/10">
+          <figcaption>ELE Logistics</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-ele-logistics.svg" alt="ELE Logistics driver recruitment funnel" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:0.94;--ay:0.12;--s:-2;--r:16/10">
+          <figcaption>Virtual Sales Dream</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-virtual-sales-dream.svg" alt="Virtual Sales Dream member portal" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:-0.82;--ay:0.78;--s:4;--r:16/10">
+          <figcaption>TeemAI Rebuild</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-teemai-rebuild.svg" alt="TeemAI HTML to GoHighLevel rebuild" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:0.84;--ay:0.74;--s:-4;--r:16/10">
+          <figcaption>StealthSeminar API</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-stealthseminar-api.svg" alt="StealthSeminar to GoHighLevel webhook bridge" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:-0.98;--ay:-0.9;--s:6;--r:16/10">
+          <figcaption>Executive Smash</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-executive-smash.jpg" alt="Executive Smash Repairs voice and CRM pipeline" width="800" height="450"></div>
+        </figure>
+        <figure class="fly__item is-wide" style="--ax:0.98;--ay:0.92;--s:-1;--r:16/10">
+          <figcaption>Demo Agent Suite</figcaption>
+          <div class="fly__pic"><img src="/v6/assets/work-demo-agent-suite.jpg" alt="Voice AI demo agent suite" width="800" height="450"></div>
+        </figure>
+        <div class="fly__quotes" aria-live="polite">
+          <figure class="fly__q is-on">
+            <span class="fly__logo-text">The Office Manager</span>
+            <blockquote>
+              <p>"MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation."</p>
+            </blockquote>
+            <figcaption>
+              <strong>Chris Cantell</strong>
+              <span>The Office Manager · Upwork</span>
+              <span class="fly__avatar" aria-hidden="true">CC</span>
+            </figcaption>
+          </figure>
+          <figure class="fly__q">
+            <span class="fly__logo-text">American Life Insurance</span>
+            <blockquote>
+              <p>"I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding."</p>
+            </blockquote>
+            <figcaption>
+              <strong>Samantha Venegas</strong>
+              <span>American Life Insurance · Upwork</span>
+              <span class="fly__avatar" aria-hidden="true">SV</span>
+            </figcaption>
+          </figure>
+          <figure class="fly__q">
+            <span class="fly__logo-text">Storybook Experience</span>
+            <blockquote>
+              <p>"Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish."</p>
+            </blockquote>
+            <figcaption>
+              <strong>Greg Pitre</strong>
+              <span>Storybook Experience · Upwork</span>
+              <span class="fly__avatar" aria-hidden="true">GP</span>
+            </figcaption>
+          </figure>
+          <figure class="fly__q">
+            <span class="fly__logo-text">Aptoro</span>
+            <blockquote>
+              <p>"Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner."</p>
+            </blockquote>
+            <figcaption>
+              <strong>Ardy</strong>
+              <span>Aptoro · Direct client</span>
+              <span class="fly__avatar" aria-hidden="true">AR</span>
+            </figcaption>
+          </figure>
+          <figure class="fly__q">
+            <span class="fly__logo-text">GoHighLevel Deliverability</span>
+            <blockquote>
+              <p>"Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again."</p>
+            </blockquote>
+            <figcaption>
+              <strong>Upwork Client</strong>
+              <span>Mailgun setup for GoHighLevel · Upwork</span>
+              <span class="fly__avatar" aria-hidden="true">UC</span>
+            </figcaption>
+          </figure>
         </div>
-
-        <div class="fly__stage" id="review-stage" aria-live="polite">
-          <article class="fly__q is-on" data-review="0">
-            <div class="fly__company" id="review-company">The Office Manager</div>
-            <blockquote class="fly__quote" id="review-quote">
-              "MD is an absolute pleasure to work with. He is talented, polite and enthusiastic. His communication is excellent and I look forward to working with him long term. I give him my strongest recommendation."
-            </blockquote>
-            <div class="fly__author">
-              <strong id="review-name">CHRIS CANTELL</strong>
-              <span id="review-role">THE OFFICE MANAGER &middot; UPWORK</span>
-            </div>
-            <div class="fly__avatar-badge" id="review-initials">CC</div>
-          </article>
-          <article class="fly__q" data-review="1">
-            <div class="fly__company">American Life Insurance</div>
-            <blockquote class="fly__quote">
-              "I can't recommend this developer highly enough. From start to finish, he went far beyond what was originally outlined in the project. The level of support, professionalism, and attention to detail was outstanding."
-            </blockquote>
-            <div class="fly__author">
-              <strong>SAMANTHA VENEGAS</strong>
-              <span>AMERICAN LIFE INSURANCE &middot; UPWORK</span>
-            </div>
-            <div class="fly__avatar-badge">SV</div>
-          </article>
-          <article class="fly__q" data-review="2">
-            <div class="fly__company">Storybook Experience</div>
-            <blockquote class="fly__quote">
-              "Fantastic experience working with MD. He helped me completely recreate a website inside GHL, and his communication and work ethic were outstanding from start to finish."
-            </blockquote>
-            <div class="fly__author">
-              <strong>GREG PITRE</strong>
-              <span>STORYBOOK EXPERIENCE &middot; UPWORK</span>
-            </div>
-            <div class="fly__avatar-badge">GP</div>
-          </article>
-          <article class="fly__q" data-review="3">
-            <div class="fly__company">Aptoro</div>
-            <blockquote class="fly__quote">
-              "Abdullah did an excellent job supporting us with our GoHighLevel (GHL) project. He was highly professional, communicated clearly, and delivered all tasks in a timely and efficient manner."
-            </blockquote>
-            <div class="fly__author">
-              <strong>ARDY</strong>
-              <span>APTORO &middot; DIRECT CLIENT</span>
-            </div>
-            <div class="fly__avatar-badge">AR</div>
-          </article>
-          <article class="fly__q" data-review="4">
-            <div class="fly__company">GoHighLevel Deliverability</div>
-            <blockquote class="fly__quote">
-              "Md knows his stuff and delivered exactly what I needed. I would definitely rehire him again."
-            </blockquote>
-            <div class="fly__author">
-              <strong>UPWORK CLIENT</strong>
-              <span>MAILGUN SETUP FOR GOHIGHLEVEL &middot; UPWORK</span>
-            </div>
-            <div class="fly__avatar-badge">UC</div>
-          </article>
-        </div>
-
-        <div class="fly__controls">
-          <button class="fly__nav-btn" type="button" id="review-prev" aria-label="Previous testimonial">&larr;</button>
-          <div class="fly__dots" id="review-dots" role="tablist" aria-label="Choose testimonial"></div>
-          <button class="fly__nav-btn" type="button" id="review-next" aria-label="Next testimonial">&rarr;</button>
-        </div>
-      </div>
       </div>
     </section>
 
