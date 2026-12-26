@@ -1,60 +1,30 @@
-import {
-  getSiteShell,
-  getNavLinksAdmin,
-  type NavLink,
-  type SiteShell,
-} from "@/lib/supabase/site-content";
-import { SiteShellForm } from "./site-shell-form";
-import { NavLinksManager } from "./nav-links-manager";
+import { getV6HomeContentAdmin } from "@/lib/supabase/v6-content";
+import { V6DefaultsNotice } from "@/components/admin/v6/v6-defaults-notice";
+import { ContactFooterForm } from "./contact-footer-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSiteShellPage() {
-  let shell: SiteShell | null = null;
-  let links: NavLink[] = [];
-  let error: string | null = null;
-
-  try {
-    [shell, links] = await Promise.all([getSiteShell(), getNavLinksAdmin()]);
-  } catch (e) {
-    console.error("[Admin] Failed to load site shell:", e);
-    error = e instanceof Error ? e.message : "Failed to load site shell.";
-  }
+  const { content, tableReady, updatedAt } = await getV6HomeContentAdmin();
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Header &amp; Footer</h1>
+        <h1 className="text-2xl font-bold">Let&apos;s Talk &amp; Footer</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Site shell copy plus every navigation link group. Changes apply across
-          the public site.
+          The four-step Let&apos;s Talk brief, its options and handoff state,
+          plus the editorial dark footer.
         </p>
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          {error}
-        </div>
+      {!tableReady && <V6DefaultsNotice />}
+      {updatedAt && (
+        <p className="text-xs text-muted-foreground">
+          Last saved: {new Date(updatedAt).toLocaleString("en-US")}
+        </p>
       )}
 
-      <section>
-        <h2 className="mb-4 text-lg font-semibold">Site shell</h2>
-        {shell ? (
-          <SiteShellForm shell={shell} />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No site shell row found. Run the seed migration to create it.
-          </p>
-        )}
-      </section>
-
-      <section>
-        <h2 className="mb-1 text-lg font-semibold">Navigation links</h2>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Publish, reorder, edit or remove links in each area.
-        </p>
-        <NavLinksManager links={links} />
-      </section>
+      <ContactFooterForm content={content} />
     </div>
   );
 }

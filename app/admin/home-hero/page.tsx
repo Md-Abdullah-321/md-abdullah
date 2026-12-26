@@ -1,67 +1,30 @@
-import {
-  getHomeHero,
-  getHomeStatsAdmin,
-  getTestimonialOptions,
-  type HomeHeroWithTrust,
-  type HomeStat,
-  type TestimonialOption,
-} from "@/lib/supabase/site-content";
-import { HomeHeroForm } from "./home-hero-form";
-import { HomeStatsManager } from "./home-stats-manager";
+import { getV6HomeContentAdmin } from "@/lib/supabase/v6-content";
+import { V6DefaultsNotice } from "@/components/admin/v6/v6-defaults-notice";
+import { HeroNavForm } from "./hero-nav-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHomeHeroPage() {
-  let hero: HomeHeroWithTrust | null = null;
-  let stats: HomeStat[] = [];
-  let testimonials: TestimonialOption[] = [];
-  let error: string | null = null;
-
-  try {
-    [hero, stats, testimonials] = await Promise.all([
-      getHomeHero(),
-      getHomeStatsAdmin(),
-      getTestimonialOptions(),
-    ]);
-  } catch (e) {
-    console.error("[Admin] Failed to load home hero:", e);
-    error = e instanceof Error ? e.message : "Failed to load home hero.";
-  }
+  const { content, tableReady, updatedAt } = await getV6HomeContentAdmin();
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Home hero</h1>
+        <h1 className="text-2xl font-bold">Hero &amp; Nav</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Hero copy, calls to action, the video facade, trust quote and the
-          stat strip.
+          The top navigation, mobile menu, Hero copy, trust badges, tool strip
+          and intro video.
         </p>
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          {error}
-        </div>
+      {!tableReady && <V6DefaultsNotice />}
+      {updatedAt && (
+        <p className="text-xs text-muted-foreground">
+          Last saved: {new Date(updatedAt).toLocaleString("en-US")}
+        </p>
       )}
 
-      <section>
-        <h2 className="mb-4 text-lg font-semibold">Hero content</h2>
-        {hero ? (
-          <HomeHeroForm hero={hero} testimonials={testimonials} />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No home hero row found. Run the seed migration to create it.
-          </p>
-        )}
-      </section>
-
-      <section>
-        <h2 className="mb-1 text-lg font-semibold">Stat strip</h2>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Add, edit, reorder, publish or remove the trust stats.
-        </p>
-        <HomeStatsManager stats={stats} />
-      </section>
+      <HeroNavForm content={content} />
     </div>
   );
 }

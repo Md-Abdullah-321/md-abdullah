@@ -1,44 +1,30 @@
-import {
-  getVoiceDemoAdmin,
-  type VoiceDemo,
-} from "@/lib/supabase/voice-demo-content";
-import { AdminErrorState } from "@/components/admin";
-import { VoiceDemoForm } from "./voice-demo-form";
+import { getV6HomeContentAdmin } from "@/lib/supabase/v6-content";
+import { V6DefaultsNotice } from "@/components/admin/v6/v6-defaults-notice";
+import { VoiceAiForm } from "./voice-ai-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminVoiceDemoPage() {
-  let demo: VoiceDemo | null = null;
-  let error: string | null = null;
-
-  try {
-    demo = await getVoiceDemoAdmin();
-  } catch (e) {
-    console.error("[Admin] Failed to load voice demo:", e);
-    error = e instanceof Error ? e.message : "Failed to load the voice demo.";
-  }
+  const { content, tableReady, updatedAt } = await getV6HomeContentAdmin();
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Voice AI demo</h1>
+        <h1 className="text-2xl font-bold">Voice AI &amp; Capabilities</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Recorded voice-agent samples, with an optional live ElevenLabs agent
-          that stays off until you add an agent ID.
+          The audio studio, transcripts, three capability rows and the
+          four-column editorial index.
         </p>
       </div>
 
-      {error && <AdminErrorState message={error} />}
-
-      {demo ? (
-        <VoiceDemoForm demo={demo} />
-      ) : (
-        !error && (
-          <p className="text-sm text-muted-foreground">
-            No voice demo row found. Run migration 044 to create it.
-          </p>
-        )
+      {!tableReady && <V6DefaultsNotice />}
+      {updatedAt && (
+        <p className="text-xs text-muted-foreground">
+          Last saved: {new Date(updatedAt).toLocaleString("en-US")}
+        </p>
       )}
+
+      <VoiceAiForm content={content} />
     </div>
   );
 }
