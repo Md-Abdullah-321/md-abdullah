@@ -32,25 +32,40 @@ function extOf(file: File, mime: string): string {
   return "mp3";
 }
 
-/** URL field with an inline uploader for the public `site-audio` bucket. */
+/**
+ * URL field with an inline uploader for the public `site-audio` bucket.
+ *
+ * Works uncontrolled with `defaultValue` or controlled with `value` and
+ * `onChange`.
+ */
 export function AudioUploadField({
   label,
   name,
   defaultValue,
   hint,
   idPrefix,
+  value,
+  onChange,
 }: {
   label: string;
   name: string;
   defaultValue?: string | null;
   hint?: string;
   idPrefix?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const id = idPrefix ? `${idPrefix}-${name}` : name;
+  const currentUrl = value !== undefined ? value : url;
+
+  function updateUrl(next: string) {
+    setUrl(next);
+    onChange?.(next);
+  }
 
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -98,7 +113,7 @@ export function AudioUploadField({
           return;
         }
         const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-        setUrl(data.publicUrl);
+        updateUrl(data.publicUrl);
       } catch {
         setError("Upload failed. Check your connection and try again.");
       }
@@ -115,8 +130,8 @@ export function AudioUploadField({
         name={name}
         type="url"
         inputMode="url"
-        value={url}
-        onChange={(event) => setUrl(event.target.value)}
+        value={currentUrl}
+        onChange={(event) => updateUrl(event.target.value)}
         className={inputClass}
         placeholder="/audio/voice-demo/sample.mp3"
       />
@@ -130,10 +145,10 @@ export function AudioUploadField({
         >
           {pending ? "Uploading…" : "Upload audio"}
         </button>
-        {url && (
+        {currentUrl && (
           <button
             type="button"
-            onClick={() => setUrl("")}
+            onClick={() => updateUrl("")}
             className="rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-xs hover:bg-accent hover:text-foreground"
           >
             Remove

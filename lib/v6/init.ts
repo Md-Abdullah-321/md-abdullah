@@ -1,11 +1,18 @@
 import Lenis from "lenis";
+import { DEFAULT_V6_HOME_CONTENT, type V6VoiceTrack } from "./content";
+
+export interface V6RuntimeConfig {
+  tracks?: V6VoiceTrack[];
+  introVideoEmbedUrl?: string;
+  recipientEmail?: string;
+}
 
 /**
  * Boots the approved v6 landing interactions: Lenis, scroll choreography,
- * voice studio, survey handoff, and the intro video modal.
+ * voice studio, Let's Talk handoff, and the intro video modal.
  * Returns a cleanup function for React Strict Mode remounts.
  */
-export function initV6Home(): () => void {
+export function initV6Home(runtime?: V6RuntimeConfig): () => void {
   const cleanups: Array<() => void> = [];
   let destroyed = false;
   const on = (
@@ -19,7 +26,12 @@ export function initV6Home(): () => void {
     cleanups.push(() => target.removeEventListener(type, listener, options));
   };
 
-  const CAP_EMBED_URL = "https://cap.so/embed/mqtf291b8cnr3ma?autoplay=1";
+  const introVideoEmbedUrl =
+    runtime?.introVideoEmbedUrl?.trim() ||
+    DEFAULT_V6_HOME_CONTENT.hero.introVideoEmbedUrl;
+  const recipientEmail =
+    runtime?.recipientEmail?.trim() ||
+    DEFAULT_V6_HOME_CONTENT.contact.recipientEmail;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
   const clamp01 = (v: number) => clamp(v, 0, 1);
@@ -239,15 +251,12 @@ export function initV6Home(): () => void {
   const vaultCards = Array.from(document.querySelectorAll<HTMLElement>(".vault-card"));
   const vaultCounter = document.getElementById("vault-counter");
   const vaultActiveName = document.getElementById("vault-active-name");
-  const VAULT_TITLES = [
-    "ELE Logistics Funnel",
-    "Instant Lead Tap Engine",
-    "Virtual Sales Dream Portal",
-    "TeemAI GHL Rebuild",
-    "StealthSeminar Live API",
-    "Executive Smash Repairs",
-    "American Life Insurance",
-  ];
+  const VAULT_TITLES = vaultCards.map(
+    (card) =>
+      card.dataset.hudTitle ||
+      card.querySelector("h3")?.textContent?.trim() ||
+      "",
+  );
   const footRise = document.getElementById("foot-rise");
   const countNodes = Array.from(document.querySelectorAll<HTMLElement>("#about [data-count]"));
   const aboutStats = Array.from(document.querySelectorAll<HTMLElement>("#about .ed-stat"));
@@ -538,66 +547,11 @@ export function initV6Home(): () => void {
     rafId = requestAnimationFrame(raf);
   }
 
-  /* 7. PLAYABLE VOICE AI STUDIO (3 Real MP3 Recordings + Live Transcript Highlight Sync + ARIA Label) */
-  const DEMOS = [
-    {
-      id: "roofing-emergency",
-      title: "Emergency Roof Repair",
-      duration: "00:43",
-      durationSec: 43.44,
-      tag: "Trades Receptionist · 00:43",
-      audioUrl: "/audio/voice-demo/emergency-roof-repair.mp3",
-      transcript: [
-        { speaker: "AI Agent", start: 0, end: 3.04, text: "Hello, you've reached James Neill Roofing Repair. How can I help you?" },
-        { speaker: "Caller", start: 4.72, end: 10.56, text: "Yeah, so we need to have a roof done. Roof fix, got some broken tiles. Is that something you can help with?" },
-        { speaker: "AI Agent", start: 11.14, end: 18.82, text: "Yes, we can help with that. We handle roof repairs and shingle replacement. So broken tiles are right in our wheelhouse. Could you tell me where the property is located?" },
-        { speaker: "Caller", start: 19.88, end: 21.26, text: "Yeah, it's in Jacksonville." },
-        { speaker: "AI Agent", start: 21.94, end: 28.22, text: "Great, Jacksonville is right in our service area. Can you tell me a bit more about the damage? Like where on the roof you're seeing the broken tiles?" },
-        { speaker: "Caller", start: 29, end: 36.26, text: "Right in the middle. An eagle was flying over and dropped a rock, and it went right through the roof." },
-        { speaker: "AI Agent", start: 36.7, end: 43.44, text: "Oh, wow, that's a first. We can definitely take a look at that. Would you like to set up a roof inspection so we can assess the damage?" }
-      ]
-    },
-    {
-      id: "dental-aligners",
-      title: "Dental Clear Aligners Inquiry",
-      duration: "01:25",
-      durationSec: 85.24,
-      tag: "Dental Clinic · 01:25",
-      audioUrl: "/audio/voice-demo/dental-treatment-enquiry.mp3",
-      transcript: [
-        { speaker: "AI Agent", start: 0, end: 3.22, text: "Hello, you've reached Downtown Houston Dental. How can I help you?" },
-        { speaker: "Caller", start: 4.08, end: 15.78, text: "Yes, hello there. I'm just phoning because I saw that on your website that you're offering Invisalign. So I've been wanting to straighten my teeth without metal braces. Could you tell me a bit about how it works?" },
-        { speaker: "AI Agent", start: 16.64, end: 34.12, text: "Great question. Invisalign uses a series of clear, custom-made trays that gently shift your teeth into place, and you swap to a new set every couple of weeks with check-ins along the way. Most treatment takes around 12 months, and the aligners are removable, so there are no food restrictions. Would you like to know whether you might be a good candidate?" },
-        { speaker: "Caller", start: 35.14, end: 36.8, text: "Yeah, that would be good to know. Thank you." },
-        { speaker: "AI Agent", start: 37.5, end: 53.48, text: "Invisalign can help with mild to moderate issues like crooked or crowded teeth, gaps, and bite problems such as overbite or underbite. The best way to confirm is a consultation with Dr. Johnson, who would examine your teeth and create a custom plan. Would you like me to tell you more about what happens at that consultation?" },
-        { speaker: "Caller", start: 56.44, end: 62.26, text: "Possibly. I've just moved into the area, so I'm just getting basic information at the moment." },
-        { speaker: "AI Agent", start: 63.78, end: 74.06, text: "No problem at all. Take your time. We're right at 910 Louisiana Street, Suite 190, easy to reach through the downtown tunnel system. Is there anything else you'd like to know while you're getting settled in?" },
-        { speaker: "Caller", start: 74.7, end: 76.24, text: "No, that's all for now. Thank you." },
-        { speaker: "AI Agent", start: 77.8, end: 85.24, text: "You're very welcome. Feel free to reach out anytime, and we'd be glad to help whenever you're ready. Have a great day." }
-      ]
-    },
-    {
-      id: "dental-hours",
-      title: "Dental Hours & Questions Only",
-      duration: "01:22",
-      durationSec: 82.23,
-      tag: "FAQ & Routing · 01:22",
-      audioUrl: "/audio/voice-demo/dental-hours-and-booking.mp3",
-      transcript: [
-        { speaker: "Caller", start: 0, end: 1.7, text: "Hello, is anyone there?" },
-        { speaker: "AI Agent", start: 2.52, end: 8.42, text: "Hello there, and welcome to Louth Dental Care. I'm here and happy to help. What can I do for you today?" },
-        { speaker: "Caller", start: 9.44, end: 13.74, text: "Yeah, I was just checking to see what your opening hours were." },
-        { speaker: "AI Agent", start: 14.54, end: 27.32, text: "Of course. We're open Monday to Friday from 8 in the morning until 8 in the evening. On Saturdays we're open from 9 until half past 4, and on Sundays from 9 until half past 12. Is there anything else you'd like to know?" },
-        { speaker: "Caller", start: 28.86, end: 31.34, text: "Yeah, are you able to book appointments?" },
-        { speaker: "AI Agent", start: 32.5, end: 43.5, text: "I'm not able to book appointments myself, but our team can help you with that. You can give us a call on 01507 601 367, and they'll get you sorted." },
-        { speaker: "AI Agent", start: 44.12, end: 47.8, text: "Would you like the phone number written down, or is there anything else I can help with?" },
-        { speaker: "Caller", start: 48.86, end: 50.08, text: "Yeah, write it down, please." },
-        { speaker: "AI Agent", start: 50.8, end: 65.18, text: "Sure thing. The number is 01507 601 367. You can also email us at info at louthdentalcare.co.uk if that's easier. Is there anything else I can help you with today?" },
-        { speaker: "Caller", start: 65.92, end: 70.66, text: "Yeah, so what do you do? Hygienist?" },
-        { speaker: "AI Agent", start: 71.58, end: 82.23, text: "Yes, we do offer hygiene services here at Louth Dental Care." }
-      ]
-    }
-  ];
+  /* 7. PLAYABLE VOICE AI STUDIO (Recorded MP3 tracks + Live Transcript Highlight Sync + ARIA Label) */
+  const DEMOS: V6VoiceTrack[] =
+    runtime?.tracks && runtime.tracks.length > 0
+      ? runtime.tracks
+      : DEFAULT_V6_HOME_CONTENT.voiceStudio.tracks;
 
   const audio = document.getElementById("voice-audio") as HTMLAudioElement | null;
   const playBtn = document.getElementById("voice-play-btn");
@@ -915,7 +869,7 @@ export function initV6Home(): () => void {
   loadDemo(DEMOS[0], false);
 
 
-  /* 9. INTERACTIVE 4-STEP SURVEY CONTACT FORM (Strict Validation + Honest Ready-to-Send Handoff) */
+  /* 9. INTERACTIVE 4-STEP LET'S TALK CONTACT FORM (Strict Validation + Honest Ready-to-Send Handoff) */
   const surveyForm = document.getElementById("project-survey-form") as HTMLFormElement | null;
   const panes = Array.from(document.querySelectorAll<HTMLElement>(".survey-pane"));
   const stepBadge = document.getElementById("survey-step-badge");
@@ -931,6 +885,7 @@ export function initV6Home(): () => void {
   const doneSummary = document.getElementById("done-summary");
   const doneMailto = document.getElementById("done-mailto");
   const doneCopy = document.getElementById("done-copy");
+  const defaultCopyLabel = (doneCopy?.textContent || "COPY BRIEF").trim();
 
   const surveyState = {
     step: 1,
@@ -1096,8 +1051,20 @@ export function initV6Home(): () => void {
     if (doneMailto) {
       const subject = encodeURIComponent("Project Brief from " + nameVal + ": " + (surveyState.need || "Automation Inquiry"));
       const body = encodeURIComponent(compiledBriefText);
-      doneMailto.setAttribute("href", "mailto:abdullah.dev.it@gmail.com?subject=" + subject + "&body=" + body);
+      doneMailto.setAttribute("href", "mailto:" + recipientEmail + "?subject=" + subject + "&body=" + body);
     }
+    void fetch("/api/v6-lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: nameVal,
+        reach: reachVal,
+        need: surveyState.need,
+        stage: surveyState.stage,
+        timeline: surveyState.timeline,
+        note: noteVal,
+      }),
+    }).catch(() => {});
     showStep(5);
   });
 
@@ -1106,9 +1073,9 @@ export function initV6Home(): () => void {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(compiledBriefText).then(() => {
         doneCopy.textContent = "COPIED";
-        setTimeout(() => { doneCopy.textContent = "COPY BRIEF"; }, 2200);
+        setTimeout(() => { doneCopy.textContent = defaultCopyLabel; }, 2200);
       }).catch(() => {
-        doneCopy.textContent = "COPY BRIEF";
+        doneCopy.textContent = defaultCopyLabel;
       });
     }
   });
@@ -1398,7 +1365,7 @@ export function initV6Home(): () => void {
   function openVideo() {
     if (!vModal || !vIframe) return;
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    vIframe.src = CAP_EMBED_URL;
+    vIframe.src = introVideoEmbedUrl;
     vModal.hidden = false;
     requestAnimationFrame(() => vModal.classList.add("is-open"));
     document.body.style.overflow = "hidden";

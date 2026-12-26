@@ -1141,6 +1141,23 @@ html:has(.v6-home) {
   }
 }
 
+/* Optional admin-enabled lines. Hidden unless content is provided. */
+.v6-home .vault__eyebrow {
+  display: block;
+  margin-bottom: 14px;
+}
+.v6-home .social__eyebrow {
+  margin: 0 0 12px;
+}
+.v6-home .vault__sub,
+.v6-home .social__sub {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  font-size: 15px;
+  line-height: 1.55;
+  opacity: 0.78;
+}
+
 /* Buttons, nav, reveals, modal, footer motion */
 .v6-home .btn-solid,
 .v6-home .btn-outline {
@@ -1649,37 +1666,6 @@ html:has(.v6-home) {
     gap: clamp(8px, 2.4vw, 12px);
   }
   .v6-home .nav .nav__right > .btn-solid {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: clamp(32px, 8.2vw, 38px);
-    height: clamp(32px, 8.2vw, 38px);
-    padding: 0 clamp(12px, 3.6vw, 16px);
-    border: 1px solid rgba(245, 244, 238, 0.35);
-    border-radius: 999px;
-    background: rgba(6, 16, 12, 0.55);
-    color: var(--paper);
-    font-size: clamp(10px, 2.7vw, 12px);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    box-shadow: none;
-  }
-  .v6-home .nav .nav__right > .btn-solid:hover {
-    background: rgba(6, 16, 12, 0.72);
-    transform: none;
-    box-shadow: none;
-  }
-  .v6-home .nav .nav__right > .btn-solid .btn-label {
-    transition: none;
-  }
-  .v6-home .nav .nav__right > .btn-solid:hover .btn-label,
-  .v6-home .nav .nav__right > .btn-solid:focus-visible .btn-label {
-    transform: none;
-  }
-  .v6-home .nav .nav__right > .btn-solid .btn-label::after {
     display: none;
   }
   .v6-home .nav[data-theme] .nav__burger {

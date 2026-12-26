@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
+import { getV6HomeContentAdmin } from "@/lib/supabase/v6-content";
 import { adminNav, adminNavGroups } from "@/components/admin/nav-config";
 import {
   emptySummary,
@@ -28,14 +29,12 @@ interface Lead {
 }
 
 interface ContentStats {
-  projects: number;
-  publishedProjects: number;
-  services: number;
-  publishedServices: number;
-  videos: number;
-  testimonials: number;
-  publishedTestimonials: number;
-  proof: number;
+  caseStudies: number;
+  publishedCaseStudies: number;
+  v6Projects: number;
+  v6Testimonials: number;
+  v6VoiceTracks: number;
+  v6CarouselPhotos: number;
   newMessages: number;
 }
 
@@ -44,14 +43,12 @@ interface AnalyticsSettingsRow {
 }
 
 const EMPTY_CONTENT: ContentStats = {
-  projects: 0,
-  publishedProjects: 0,
-  services: 0,
-  publishedServices: 0,
-  videos: 0,
-  testimonials: 0,
-  publishedTestimonials: 0,
-  proof: 0,
+  caseStudies: 0,
+  publishedCaseStudies: 0,
+  v6Projects: 0,
+  v6Testimonials: 0,
+  v6VoiceTracks: 0,
+  v6CarouselPhotos: 0,
   newMessages: 0,
 };
 
@@ -134,47 +131,54 @@ async function loadSummary(
 
 async function loadContent(
   supabase: Awaited<ReturnType<typeof createClient>>,
-): Promise<{ stats: ContentStats; leads: Lead[] }> {
+): Promise<{
+  stats: ContentStats;
+  v6TableReady: boolean;
+  v6UpdatedAt: string | null;
+  leads: Lead[];
+}> {
   try {
-    const [projects, services, videos, testimonials, proof, newMessages, leads] =
-      await Promise.all([
-        supabase.from("projects").select("id, published"),
-        supabase.from("services").select("id, published"),
-        supabase.from("videos").select("id", { count: "exact", head: true }),
-        supabase.from("testimonials").select("id, published"),
-        supabase.from("proof_items").select("id", { count: "exact", head: true }),
-        supabase
-          .from("contact_submissions")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "new"),
-        supabase
-          .from("contact_submissions")
-          .select("id, name, company, email, message, status, created_at")
-          .order("created_at", { ascending: false })
-          .limit(8),
-      ]);
+    const [caseStudies, newMessages, leads, v6] = await Promise.all([
+      supabase.from("case_studies").select("id, published"),
+      supabase
+        .from("contact_submissions")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new"),
+      supabase
+        .from("contact_submissions")
+        .select("id, name, company, email, message, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(8),
+      getV6HomeContentAdmin(),
+    ]);
 
-    const projectRows = projects.data ?? [];
-    const serviceRows = services.data ?? [];
-    const testimonialRows = testimonials.data ?? [];
+    const caseStudyRows = (caseStudies.data ?? []) as {
+      id: string;
+      published: boolean | null;
+    }[];
 
     return {
       stats: {
-        projects: projectRows.length,
-        publishedProjects: projectRows.filter((row) => row.published).length,
-        services: serviceRows.length,
-        publishedServices: serviceRows.filter((row) => row.published).length,
-        videos: videos.count ?? 0,
-        testimonials: testimonialRows.length,
-        publishedTestimonials: testimonialRows.filter((row) => row.published)
+        caseStudies: caseStudyRows.length,
+        publishedCaseStudies: caseStudyRows.filter((row) => row.published)
           .length,
-        proof: proof.count ?? 0,
+        v6Projects: v6.content.vault.projects.length,
+        v6Testimonials: v6.content.testimonials.items.length,
+        v6VoiceTracks: v6.content.voiceStudio.tracks.length,
+        v6CarouselPhotos: v6.content.social.carouselPhotos.length,
         newMessages: newMessages.count ?? 0,
       },
+      v6TableReady: v6.tableReady,
+      v6UpdatedAt: v6.updatedAt,
       leads: (leads.data ?? []) as Lead[],
     };
   } catch {
-    return { stats: EMPTY_CONTENT, leads: [] };
+    return {
+      stats: EMPTY_CONTENT,
+      v6TableReady: false,
+      v6UpdatedAt: null,
+      leads: [],
+    };
   }
 }
 
@@ -197,11 +201,11 @@ async function loadSettings(
 
 function buildCounts(stats: ContentStats): Record<string, string> {
   return {
-    "/admin/projects": `${stats.publishedProjects}/${stats.projects} published`,
-    "/admin/services": `${stats.publishedServices}/${stats.services} published`,
-    "/admin/videos": `${stats.videos} videos`,
-    "/admin/testimonials": `${stats.publishedTestimonials}/${stats.testimonials} published`,
-    "/admin/proof": `${stats.proof} items`,
+    "/admin/projects": `${stats.v6Projects} builds`,
+    "/admin/testimonials": `${stats.v6Testimonials} quotes`,
+    "/admin/voice-demo": `${stats.v6VoiceTracks} tracks`,
+    "/admin/social": `${stats.v6CarouselPhotos} photos`,
+    "/admin/case-studies": `${stats.publishedCaseStudies}/${stats.caseStudies} published`,
     "/admin/messages":
       stats.newMessages > 0 ? `${stats.newMessages} new` : "No new",
   };
@@ -220,13 +224,53 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
   const supabase = await createClient();
   const [
     { summary, ok, error: summaryError },
-    { stats, leads },
+    { stats, v6TableReady, v6UpdatedAt, leads },
     settings,
   ] = await Promise.all([
     loadSummary(supabase, days),
     loadContent(supabase),
     loadSettings(supabase),
   ]);
+
+  const v6Cards: { label: string; value: string; href: string }[] = [
+    {
+      label: "Vault projects",
+      value: String(stats.v6Projects),
+      href: "/admin/projects",
+    },
+    {
+      label: "Client quotes",
+      value: String(stats.v6Testimonials),
+      href: "/admin/testimonials",
+    },
+    {
+      label: "Voice tracks",
+      value: String(stats.v6VoiceTracks),
+      href: "/admin/voice-demo",
+    },
+    {
+      label: "Carousel photos",
+      value: String(stats.v6CarouselPhotos),
+      href: "/admin/social",
+    },
+    {
+      label: "Case studies",
+      value: `${stats.publishedCaseStudies}/${stats.caseStudies}`,
+      href: "/admin/case-studies",
+    },
+    {
+      label: "Content last saved",
+      value: v6UpdatedAt
+        ? new Date(v6UpdatedAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          })
+        : v6TableReady
+          ? "Defaults"
+          : "Migration 052 needed",
+      href: "/admin/home-hero",
+    },
+  ];
 
   const { totals } = summary;
   const conversion =
@@ -384,6 +428,52 @@ export default async function AdminDashboard(props: PageProps<"/admin">) {
             )}
           </div>
         ))}
+      </section>
+
+      {!v6TableReady && (
+        <div
+          className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm"
+          role="status"
+        >
+          <p className="font-medium">v6 landing defaults are active.</p>
+          <p className="mt-1 text-muted-foreground">
+            Run <code>supabase/migrations/052_v6_home_content.sql</code> in
+            Supabase to enable saving landing edits.
+          </p>
+        </div>
+      )}
+
+      <section aria-labelledby="v6-content-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="v6-content-heading" className="text-lg font-semibold">
+              v6 landing page
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Live landing content counts and the Case Studies library.
+            </p>
+          </div>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Open live landing
+          </Link>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {v6Cards.map((card) => (
+            <Link
+              key={card.label}
+              href={card.href}
+              className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-accent"
+            >
+              <p className="text-xs text-muted-foreground">{card.label}</p>
+              <p className="mt-1 text-lg font-semibold">{card.value}</p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section aria-labelledby="traffic-heading">
