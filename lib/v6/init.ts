@@ -491,52 +491,57 @@ export function initV6Home(): () => void {
       id: "roofing-emergency",
       title: "Emergency Roof Repair",
       duration: "00:43",
-      durationSec: 43,
+      durationSec: 43.44,
       tag: "Trades Receptionist · 00:43",
       audioUrl: "/audio/voice-demo/emergency-roof-repair.mp3",
       transcript: [
-        { speaker: "AI Agent", text: "Hello, you've reached James Neill Roofing Repair. How can I help you?" },
-        { speaker: "Caller", text: "We need to have a roof fixed. Got some broken tiles. Is that something you can help with?" },
-        { speaker: "AI Agent", text: "Yes, we can help with that. We handle roof repairs and shingle replacement, so broken tiles are right in our wheelhouse. Could you tell me where the property is located?" },
-        { speaker: "Caller", text: "Yeah, it's in Jacksonville." },
-        { speaker: "AI Agent", text: "Great, Jacksonville is right in our service area. Can you tell me a bit more about the damage, like where on the roof you're seeing the broken tiles?" },
-        { speaker: "Caller", text: "Right in the middle. An eagle was flying over and dropped a rock, and it went right through the roof." },
-        { speaker: "AI Agent", text: "Oh wow, that's a first. We can definitely take a look at that. Would you like to set up a roof inspection so we can assess the damage?" }
+        { speaker: "AI Agent", start: 0, end: 3.04, text: "Hello, you've reached James Neill Roofing Repair. How can I help you?" },
+        { speaker: "Caller", start: 4.72, end: 10.56, text: "Yeah, so we need to have a roof done. Roof fix, got some broken tiles. Is that something you can help with?" },
+        { speaker: "AI Agent", start: 11.14, end: 18.82, text: "Yes, we can help with that. We handle roof repairs and shingle replacement. So broken tiles are right in our wheelhouse. Could you tell me where the property is located?" },
+        { speaker: "Caller", start: 19.88, end: 21.26, text: "Yeah, it's in Jacksonville." },
+        { speaker: "AI Agent", start: 21.94, end: 28.22, text: "Great, Jacksonville is right in our service area. Can you tell me a bit more about the damage? Like where on the roof you're seeing the broken tiles?" },
+        { speaker: "Caller", start: 29, end: 36.26, text: "Right in the middle. An eagle was flying over and dropped a rock, and it went right through the roof." },
+        { speaker: "AI Agent", start: 36.7, end: 43.44, text: "Oh, wow, that's a first. We can definitely take a look at that. Would you like to set up a roof inspection so we can assess the damage?" }
       ]
     },
     {
       id: "dental-aligners",
       title: "Dental Clear Aligners Inquiry",
       duration: "01:25",
-      durationSec: 85,
+      durationSec: 85.24,
       tag: "Dental Clinic · 01:25",
       audioUrl: "/audio/voice-demo/dental-treatment-enquiry.mp3",
       transcript: [
-        { speaker: "AI Agent", text: "Hello, you've reached Downtown Houston Dental. How can I help you?" },
-        { speaker: "Caller", text: "Yes, hello there. I'm just phoning because I saw on your website that you're offering Invisalign. Could you tell me a bit about how it works?" },
-        { speaker: "AI Agent", text: "Great question. Invisalign uses a series of clear, custom-made trays that gently shift your teeth into place, and you swap to a new set every couple of weeks with check-ins along the way. Most treatment takes around twelve months, and the aligners are removable so there are no food restrictions." },
-        { speaker: "Caller", text: "Yeah, that would be good to know. Thank you." },
-        { speaker: "AI Agent", text: "Invisalign can help with mild to moderate issues like crooked or crowded teeth, gaps, and bite problems. The best way to confirm is a consultation with Dr. Johnson, who would examine your teeth and create a custom plan." },
-        { speaker: "Caller", text: "Possibly. I've just moved into the area, so I'm just getting basic information at the moment." },
-        { speaker: "AI Agent", text: "No problem at all, take your time. We're right at 910 Louisiana Street, Suite 190, easy to reach through the downtown tunnel system. Feel free to reach out anytime." }
+        { speaker: "AI Agent", start: 0, end: 3.22, text: "Hello, you've reached Downtown Houston Dental. How can I help you?" },
+        { speaker: "Caller", start: 4.08, end: 15.78, text: "Yes, hello there. I'm just phoning because I saw that on your website that you're offering Invisalign. So I've been wanting to straighten my teeth without metal braces. Could you tell me a bit about how it works?" },
+        { speaker: "AI Agent", start: 16.64, end: 34.12, text: "Great question. Invisalign uses a series of clear, custom-made trays that gently shift your teeth into place, and you swap to a new set every couple of weeks with check-ins along the way. Most treatment takes around 12 months, and the aligners are removable, so there are no food restrictions. Would you like to know whether you might be a good candidate?" },
+        { speaker: "Caller", start: 35.14, end: 36.8, text: "Yeah, that would be good to know. Thank you." },
+        { speaker: "AI Agent", start: 37.5, end: 53.48, text: "Invisalign can help with mild to moderate issues like crooked or crowded teeth, gaps, and bite problems such as overbite or underbite. The best way to confirm is a consultation with Dr. Johnson, who would examine your teeth and create a custom plan. Would you like me to tell you more about what happens at that consultation?" },
+        { speaker: "Caller", start: 56.44, end: 62.26, text: "Possibly. I've just moved into the area, so I'm just getting basic information at the moment." },
+        { speaker: "AI Agent", start: 63.78, end: 74.06, text: "No problem at all. Take your time. We're right at 910 Louisiana Street, Suite 190, easy to reach through the downtown tunnel system. Is there anything else you'd like to know while you're getting settled in?" },
+        { speaker: "Caller", start: 74.7, end: 76.24, text: "No, that's all for now. Thank you." },
+        { speaker: "AI Agent", start: 77.8, end: 85.24, text: "You're very welcome. Feel free to reach out anytime, and we'd be glad to help whenever you're ready. Have a great day." }
       ]
     },
     {
       id: "dental-hours",
       title: "Dental Hours & Questions Only",
       duration: "01:22",
-      durationSec: 82,
+      durationSec: 82.23,
       tag: "FAQ & Routing · 01:22",
       audioUrl: "/audio/voice-demo/dental-hours-and-booking.mp3",
       transcript: [
-        { speaker: "Caller", text: "Hello? Is anyone there?" },
-        { speaker: "AI Agent", text: "Hello there, and welcome to Louth Dental Care. I'm here and happy to help. What can I do for you today?" },
-        { speaker: "Caller", text: "I was just checking to see what your opening hours were." },
-        { speaker: "AI Agent", text: "Of course. We're open Monday to Friday from eight in the morning until eight in the evening. On Saturdays from nine until half past four, and on Sundays from nine until half past twelve." },
-        { speaker: "Caller", text: "Are you able to book appointments?" },
-        { speaker: "AI Agent", text: "I'm not able to book appointments myself, but our team can help you with that. The number is 01507 601 367, or email info@louthdentalcare.co.uk." },
-        { speaker: "Caller", text: "Do you do hygienist?" },
-        { speaker: "AI Agent", text: "Yes, we do offer hygiene services here at Louth Dental Care. Our hygienists help keep your teeth and gums healthy with professional cleaning and advice." }
+        { speaker: "Caller", start: 0, end: 1.7, text: "Hello, is anyone there?" },
+        { speaker: "AI Agent", start: 2.52, end: 8.42, text: "Hello there, and welcome to Louth Dental Care. I'm here and happy to help. What can I do for you today?" },
+        { speaker: "Caller", start: 9.44, end: 13.74, text: "Yeah, I was just checking to see what your opening hours were." },
+        { speaker: "AI Agent", start: 14.54, end: 27.32, text: "Of course. We're open Monday to Friday from 8 in the morning until 8 in the evening. On Saturdays we're open from 9 until half past 4, and on Sundays from 9 until half past 12. Is there anything else you'd like to know?" },
+        { speaker: "Caller", start: 28.86, end: 31.34, text: "Yeah, are you able to book appointments?" },
+        { speaker: "AI Agent", start: 32.5, end: 43.5, text: "I'm not able to book appointments myself, but our team can help you with that. You can give us a call on 01507 601 367, and they'll get you sorted." },
+        { speaker: "AI Agent", start: 44.12, end: 47.8, text: "Would you like the phone number written down, or is there anything else I can help with?" },
+        { speaker: "Caller", start: 48.86, end: 50.08, text: "Yeah, write it down, please." },
+        { speaker: "AI Agent", start: 50.8, end: 65.18, text: "Sure thing. The number is 01507 601 367. You can also email us at info at louthdentalcare.co.uk if that's easier. Is there anything else I can help you with today?" },
+        { speaker: "Caller", start: 65.92, end: 70.66, text: "Yeah, so what do you do? Hygienist?" },
+        { speaker: "AI Agent", start: 71.58, end: 82.23, text: "Yes, we do offer hygiene services here at Louth Dental Care." }
       ]
     }
   ];
@@ -554,6 +559,12 @@ export function initV6Home(): () => void {
 
   let activeDemo = DEMOS[0];
   let lastActiveTurn = -1;
+  let lastWordIndex = -1;
+  let voiceRaf = 0;
+  let transcriptUserScrollUntil = 0;
+  let transcriptProgrammaticScroll = false;
+  let turnNodes: HTMLElement[] = [];
+  let wordNodes: HTMLElement[][] = [];
 
   function fmtTime(sec: number) {
     const s = Math.max(0, Math.floor(sec || 0));
@@ -562,57 +573,175 @@ export function initV6Home(): () => void {
     return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
   }
 
-  function highlightTranscriptTurn(currentTime: number, duration: number) {
-    if (!transcriptEl) return;
-    const turns = Array.from(transcriptEl.querySelectorAll(".t-turn"));
-    if (!turns.length) return;
-    const dur = Math.max(1, duration || activeDemo.durationSec || 40);
-    const frac = clamp(currentTime / dur, 0, 0.999);
-    const activeIdx = currentTime > 0.05 || (audio && !audio.paused)
-      ? Math.min(turns.length + -1, Math.floor(frac * turns.length))
-      : -1;
+  function escapeTranscript(value: string) {
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-    if (activeIdx === lastActiveTurn) return;
-    lastActiveTurn = activeIdx;
+  function wordWeight(word: string) {
+    const letters = word.replace(/[^A-Za-z0-9']/g, "").length;
+    let weight = Math.max(1, letters);
+    if (/[,;:]/.test(word)) weight += 2.4;
+    if (/[.!?]/.test(word)) weight += 4.2;
+    return weight;
+  }
 
-    turns.forEach((el, idx) => {
-      el.classList.toggle("is-active", idx === activeIdx);
+  function timedWords(text: string, start: number, end: number) {
+    const parts = text.match(/\s+|\S+/g) || [];
+    const weights = parts.map((part) => (/^\s+$/.test(part) ? 0 : wordWeight(part)));
+    const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+    const span = Math.max(0.05, end - start);
+    let cursor = start;
+    return parts.map((part, index) => {
+      const dur = (weights[index] / total) * span;
+      const item = {
+        text: part,
+        space: weights[index] === 0,
+        start: cursor,
+        end: cursor + dur,
+      };
+      cursor += dur;
+      return item;
     });
+  }
 
-    if (activeIdx >= 0 && turns[activeIdx]) {
-      const target = turns[activeIdx];
-      const pad = 12;
-      const cRect = transcriptEl.getBoundingClientRect();
-      const tRect = target.getBoundingClientRect();
-      const relTop = tRect.top-cRect.top + transcriptEl.scrollTop;
-      const relBottom = relTop + tRect.height;
-      const viewTop = transcriptEl.scrollTop;
-      const viewBottom = viewTop + transcriptEl.clientHeight;
-      let nextTop = viewTop;
-      if (activeIdx === 0) {
-        nextTop = 0;
-      } else if (relTop-pad < viewTop) {
-        nextTop = Math.max(0, relTop-pad);
-      } else if (relBottom + pad > viewBottom) {
-        nextTop = relBottom+pad-transcriptEl.clientHeight;
-      }
-      const maxTop = Math.max(0, transcriptEl.scrollHeight-transcriptEl.clientHeight);
-      nextTop = Math.min(Math.max(0, nextTop), maxTop);
-      if (Math.abs(nextTop-viewTop) > 1) {
-        if (typeof transcriptEl.scrollTo === "function") {
-          transcriptEl.scrollTo({ top: nextTop, behavior: "smooth" });
-        } else {
-          transcriptEl.scrollTop = nextTop;
-        }
-      }
-    } else if (activeIdx < 0) {
-      transcriptEl.scrollTop = 0;
+  function turnEnd(turn: (typeof DEMOS)[number]["transcript"][number], index: number) {
+    if (Number.isFinite(turn.end)) return turn.end;
+    const next = activeDemo.transcript[index + 1];
+    return next ? next.start : activeDemo.durationSec;
+  }
+
+  function cacheTranscriptNodes() {
+    if (!transcriptEl) {
+      turnNodes = [];
+      wordNodes = [];
+      return;
     }
+    turnNodes = Array.from(transcriptEl.querySelectorAll<HTMLElement>(".t-turn"));
+    wordNodes = turnNodes.map((turn) => Array.from(turn.querySelectorAll<HTMLElement>(".t-word")));
+  }
+
+  function activeTurnIndex(currentTime: number) {
+    const turns = activeDemo.transcript;
+    if (!turns.length || currentTime < turns[0].start) return -1;
+    for (let i = 0; i < turns.length; i += 1) {
+      const nextStart = turns[i + 1] ? turns[i + 1].start : Number.POSITIVE_INFINITY;
+      if (currentTime >= turns[i].start && currentTime < nextStart) return i;
+    }
+    return turns.length - 1;
+  }
+
+  function activeWordIndex(turnIndex: number, currentTime: number) {
+    const words = wordNodes[turnIndex] || [];
+    if (!words.length) return -1;
+    const turn = activeDemo.transcript[turnIndex];
+    if (currentTime >= turnEnd(turn, turnIndex)) return -1;
+    for (let i = 0; i < words.length; i += 1) {
+      const start = Number(words[i].dataset.start);
+      const end = Number(words[i].dataset.end);
+      if (currentTime >= start && currentTime < end) return i;
+    }
+    return currentTime >= Number(words[words.length - 1].dataset.start) ? words.length - 1 : -1;
+  }
+
+  function scrollActiveTurn(activeIdx: number) {
+    if (!transcriptEl || activeIdx < 0 || !turnNodes[activeIdx]) return;
+    if (performance.now() < transcriptUserScrollUntil) return;
+    const target = turnNodes[activeIdx];
+    const pad = 12;
+    const cRect = transcriptEl.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    const relTop = tRect.top - cRect.top + transcriptEl.scrollTop;
+    const relBottom = relTop + tRect.height;
+    const viewTop = transcriptEl.scrollTop;
+    const viewBottom = viewTop + transcriptEl.clientHeight;
+    let nextTop = viewTop;
+    if (activeIdx === 0) {
+      nextTop = 0;
+    } else if (relTop - pad < viewTop) {
+      nextTop = Math.max(0, relTop - pad);
+    } else if (relBottom + pad > viewBottom) {
+      nextTop = relBottom + pad - transcriptEl.clientHeight;
+    }
+    const maxTop = Math.max(0, transcriptEl.scrollHeight - transcriptEl.clientHeight);
+    nextTop = Math.min(Math.max(0, nextTop), maxTop);
+    if (Math.abs(nextTop - viewTop) <= 1) return;
+    transcriptProgrammaticScroll = true;
+    if (typeof transcriptEl.scrollTo === "function") {
+      transcriptEl.scrollTo({ top: nextTop, behavior: "smooth" });
+    } else {
+      transcriptEl.scrollTop = nextTop;
+    }
+    window.setTimeout(() => {
+      transcriptProgrammaticScroll = false;
+    }, 700);
+  }
+
+  function syncTranscript(currentTime: number) {
+    if (!transcriptEl || !turnNodes.length) return;
+    const activeIdx = activeTurnIndex(currentTime);
+    const wordIdx = activeIdx >= 0 ? activeWordIndex(activeIdx, currentTime) : -1;
+    if (activeIdx === lastActiveTurn && wordIdx === lastWordIndex) return;
+
+    if (activeIdx !== lastActiveTurn) {
+      turnNodes.forEach((el, idx) => {
+        const on = idx === activeIdx;
+        el.classList.toggle("is-active", on);
+        if (!on) {
+          wordNodes[idx]?.forEach((word) => {
+            word.classList.remove("is-current", "is-spoken");
+          });
+        }
+      });
+      lastActiveTurn = activeIdx;
+      scrollActiveTurn(activeIdx);
+    }
+
+    if (activeIdx >= 0) {
+      wordNodes[activeIdx]?.forEach((word, idx) => {
+        word.classList.toggle("is-current", idx === wordIdx);
+        word.classList.toggle("is-spoken", wordIdx >= 0 ? idx < wordIdx : currentTime >= turnEnd(activeDemo.transcript[activeIdx], activeIdx));
+      });
+    }
+    lastWordIndex = wordIdx;
+  }
+
+  function stopVoiceLoop() {
+    if (!voiceRaf) return;
+    cancelAnimationFrame(voiceRaf);
+    voiceRaf = 0;
+  }
+
+  function startVoiceLoop() {
+    if (voiceRaf || !audio) return;
+    const tick = () => {
+      if (destroyed || !audio || audio.paused || audio.ended) {
+        voiceRaf = 0;
+        return;
+      }
+      syncTranscript(audio.currentTime);
+      voiceRaf = requestAnimationFrame(tick);
+    };
+    voiceRaf = requestAnimationFrame(tick);
+  }
+
+  function seekTranscript(time: number) {
+    if (!audio) return;
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : activeDemo.durationSec;
+    audio.currentTime = clamp(time, 0, dur);
+    syncTranscript(audio.currentTime);
+    if (scrubber) scrubber.value = String(audio.currentTime);
+    if (timeEl) timeEl.textContent = fmtTime(audio.currentTime) + " / " + fmtTime(dur);
   }
 
   function loadDemo(demo: (typeof DEMOS)[number], autoPlay: boolean) {
     activeDemo = demo;
     lastActiveTurn = -1;
+    lastWordIndex = -1;
+    stopVoiceLoop();
     if (audio) {
       audio.pause();
       audio.src = demo.audioUrl;
@@ -637,12 +766,20 @@ export function initV6Home(): () => void {
 
     if (transcriptEl) {
       transcriptEl.innerHTML = demo.transcript
-        .map((t, i) => {
-          const cls = t.speaker === "AI Agent" ? "t-speaker--ai" : "t-speaker--caller";
-          return '<div class="t-turn" data-turn-index="' + i + '"><span class="t-speaker ' + cls + '">' + t.speaker + "</span><p>" + t.text + "</p></div>";
+        .map((turn, i) => {
+          const cls = turn.speaker === "AI Agent" ? "t-speaker--ai" : "t-speaker--caller";
+          const end = Number.isFinite(turn.end) ? turn.end : (demo.transcript[i + 1] ? demo.transcript[i + 1].start : demo.durationSec);
+          const words = timedWords(turn.text, turn.start, end)
+            .map((piece) => {
+              if (piece.space) return escapeTranscript(piece.text);
+              return '<span class="t-word" data-start="' + piece.start.toFixed(3) + '" data-end="' + piece.end.toFixed(3) + '">' + escapeTranscript(piece.text) + "</span>";
+            })
+            .join("");
+          return '<div class="t-turn" data-turn-index="' + i + '" data-start="' + turn.start + '" data-end="' + end + '"><span class="t-speaker ' + cls + '">' + escapeTranscript(turn.speaker) + "</span><p>" + words + "</p></div>";
         })
         .join("");
       transcriptEl.scrollTop = 0;
+      cacheTranscriptNodes();
     }
 
     if (autoPlay && audio) {
@@ -671,17 +808,22 @@ export function initV6Home(): () => void {
       if (playIcon) playIcon.innerHTML = "&#10074;&#10074;";
       if (playBtn) playBtn.setAttribute("aria-label", "Pause audio");
       if (eq) eq.classList.add("is-playing");
-      highlightTranscriptTurn(audio.currentTime, Number.isFinite(audio.duration) ? audio.duration : activeDemo.durationSec);
+      syncTranscript(audio.currentTime);
+      startVoiceLoop();
     });
     on(audio, "pause", () => {
+      stopVoiceLoop();
       if (playIcon) playIcon.innerHTML = "&#9654;";
       if (playBtn) playBtn.setAttribute("aria-label", "Play audio");
       if (eq) eq.classList.remove("is-playing");
+      syncTranscript(audio.currentTime);
     });
     on(audio, "ended", () => {
+      stopVoiceLoop();
       if (playIcon) playIcon.innerHTML = "&#9654;";
       if (playBtn) playBtn.setAttribute("aria-label", "Play audio");
       if (eq) eq.classList.remove("is-playing");
+      syncTranscript(audio.currentTime);
     });
     on(audio, "timeupdate", () => {
       const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : activeDemo.durationSec;
@@ -690,17 +832,32 @@ export function initV6Home(): () => void {
         scrubber.value = String(audio.currentTime);
       }
       if (timeEl) timeEl.textContent = fmtTime(audio.currentTime) + " / " + fmtTime(dur);
-      highlightTranscriptTurn(audio.currentTime, dur);
+      syncTranscript(audio.currentTime);
+    });
+    on(audio, "seeked", () => {
+      syncTranscript(audio.currentTime);
     });
   }
 
   on(scrubber, "input", () => {
-    if (audio && scrubber) {
-      audio.currentTime = Number(scrubber.value);
-      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : activeDemo.durationSec;
-      highlightTranscriptTurn(audio.currentTime, dur);
-    }
+    if (audio && scrubber) seekTranscript(Number(scrubber.value));
   });
+
+  on(transcriptEl, "click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const word = target.closest(".t-word");
+    const turn = target.closest(".t-turn");
+    const raw = word?.getAttribute("data-start") || turn?.getAttribute("data-start");
+    const time = raw == null ? NaN : Number(raw);
+    if (!Number.isFinite(time)) return;
+    seekTranscript(time);
+  });
+
+  on(transcriptEl, "scroll", () => {
+    if (transcriptProgrammaticScroll) return;
+    transcriptUserScrollUntil = performance.now() + 2200;
+  }, { passive: true });
 
   loadDemo(DEMOS[0], false);
 
@@ -1219,6 +1376,7 @@ export function initV6Home(): () => void {
     cleanups.forEach((fn) => fn());
     revObs?.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
+    stopVoiceLoop();
     if (lenis) lenis.destroy();
     document.body.style.overflow = "";
   };

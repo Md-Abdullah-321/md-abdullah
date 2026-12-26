@@ -1109,8 +1109,21 @@ html:has(.v6-home) body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(61, 220, 132, 0.35) rgba(255, 255, 255, 0.04);
 }
-.v6-home .t-turn { font-size: 14.5px; line-height: 1.55; }
+.v6-home .transcript-body::-webkit-scrollbar {
+  width: 8px;
+}
+.v6-home .transcript-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+.v6-home .transcript-body::-webkit-scrollbar-thumb {
+  background: rgba(61, 220, 132, 0.35);
+  border-radius: 999px;
+}
+.v6-home .t-turn { font-size: 14.5px; line-height: 1.55; cursor: pointer; }
 .v6-home .t-speaker {
   display: block;
   font-size: 10px;
@@ -1122,6 +1135,25 @@ html:has(.v6-home) body {
 .v6-home .t-speaker--ai { color: var(--emerald); }
 .v6-home .t-speaker--caller { color: var(--amber); }
 .v6-home .t-turn p { margin: 0; color: rgba(245, 244, 238, 0.9); }
+.v6-home .t-word {
+  border-radius: 4px;
+  transition: color 0.12s ease, background-color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+}
+.v6-home .t-turn.is-active .t-word {
+  color: #f5f4ee;
+  opacity: 0.58;
+}
+.v6-home .t-turn.is-active .t-word.is-spoken {
+  color: #f5f4ee;
+  opacity: 1;
+}
+.v6-home .t-turn.is-active .t-word.is-current {
+  color: #3ddc84;
+  opacity: 1;
+  background: rgba(61, 220, 132, 0.16);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.08);
+}
 
 /* 3 Numbered Capability Rows */
 .v6-home .themes-list {
@@ -2272,7 +2304,7 @@ html:has(.v6-home) body {
   border-left-color: var(--emerald);
 }
 .v6-home .t-turn.is-active p {
-  color: var(--paper);
+  color: #f5f4ee;
 }
 
 /* 4. PINNED HORIZONTAL PROJECTS VAULT REEL (3800px desktop) */
